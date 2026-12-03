@@ -1,107 +1,48 @@
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useMemo } from "react";
 import { Link } from "react-router-dom";
-import { Heart, Star, Truck, Clock, Plus, Check } from "lucide-react";
 import type { Product } from "../../types/domain";
-import Badge from "../ui/Badge";
-import { useCartStore } from "../../store/cartStore";
-import { useFavoritesStore } from "../../store/favoritesStore";
-import { useUiStore } from "../../store/uiStore";
+import { useProjectsStore } from "../../store/projectsStore";
+import { useReviewsStore } from "../../store/reviewsStore";
+import { mergeReviews, averageRating } from "../../lib/reviews";
+import { MOCK_PRODUCT_REVIEWS } from "../../data/mockSeed";
+import StarRating from "../ui/StarRating";
 
 export default function ProductCard({ product, className = "" }: { product: Product; className?: string }) {
-  const hasDiscount = Boolean(product.compareAtPrice && product.compareAtPrice > product.price);
-  const [added, setAdded] = useState(false);
-  const timeoutRef = useRef<number | undefined>(undefined);
-
-  const addItem = useCartStore((s) => s.addItem);
-  const isFavorite = useFavoritesStore((s) => s.isProductFavorite(product.id));
-  const toggleFavorite = useFavoritesStore((s) => s.toggleProduct);
-  const openQuickView = useUiStore((s) => s.openQuickView);
-
-  useEffect(() => () => window.clearTimeout(timeoutRef.current), []);
-
-  function handleQuickAdd(e: MouseEvent) {
-    e.preventDefault();
-    e.stopPropagation();
-    if (product.customizable) {
-      openQuickView(product.id);
-      return;
-    }
-    setAdded(true);
-    addItem({ product });
-    window.clearTimeout(timeoutRef.current);
-    timeoutRef.current = window.setTimeout(() => setAdded(false), 1400);
-  }
-
-  const etaOrShipping =
-    product.shipping === "local"
-      ? product.localEtaLabel ?? product.city
-      : product.shipping === "nationwide"
-        ? "الشحن خلال ١-٣ أيام"
-        : "توصيل محلي أو شحن";
+  const project = useProjectsStore((s) => s.projects.find((p) => p.id === product.projectId));
+  const userReviews = useReviewsStore((s) => s.byProduct[product.id]);
+  const { average, count } = useMemo(
+    () => averageRating(mergeReviews(userReviews, MOCK_PRODUCT_REVIEWS[product.id] ?? [])),
+    [userReviews, product.id]
+  );
+  const href = useMemo(
+    () => (project ? `/shop/${project.slug}/product/${product.id}` : "#"),
+    [project, product.id]
+  );
 
   return (
-    <div className={`w-40 shrink-0 text-start ${className}`}>
-      <div className="relative h-40 w-40 overflow-hidden rounded-2xl bg-warm-beige">
-        <Link to={`/product/${product.id}`} className="block h-full w-full">
-          <img src={product.image} alt="" className="h-full w-full object-cover" loading="lazy" />
-        </Link>
-
-        <button
-          type="button"
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            toggleFavorite(product.id);
-          }}
-          aria-label={isFavorite ? "إزالة من المفضلة" : "إضافة للمفضلة"}
-          className="absolute end-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-ink backdrop-blur-sm transition-transform active:scale-90"
-        >
-          <Heart
-            size={16}
-            strokeWidth={1.75}
-            fill={isFavorite ? "#c98a6b" : "none"}
-            className={isFavorite ? "text-terracotta" : "text-ink"}
-          />
-        </button>
-
-        <button
-          type="button"
-          onClick={handleQuickAdd}
-          aria-label={product.customizable ? "عرض خيارات التخصيص" : "إضافة سريعة للسلة"}
-          className={`absolute bottom-2 end-2 flex h-8 w-8 items-center justify-center rounded-full shadow-card transition-all duration-200 active:scale-90 ${
-            added ? "bg-deep-green text-white" : "bg-white text-deep-green"
-          }`}
-        >
-          {added ? <Check size={16} strokeWidth={2.25} /> : <Plus size={16} strokeWidth={2.25} />}
-        </button>
-
-        {hasDiscount && (
-          <span className="absolute start-2 top-2">
-            <Badge tone="terracotta">خصم</Badge>
-          </span>
-        )}
-      </div>
-
-      <Link to={`/product/${product.id}`} className="block">
-        <p className="text-body-sm mt-2.5 line-clamp-1 font-semibold text-ink">{product.name}</p>
-        <p className="text-caption mt-0.5 line-clamp-1 text-ink-muted">{product.businessName}</p>
-        <p className="text-caption mt-1 flex items-center gap-1 text-deep-green">
-          {product.shipping === "local" ? <Clock size={11} /> : <Truck size={11} />}
-          <span className="truncate">{etaOrShipping}</span>
-        </p>
-
-        <div className="mt-1.5 flex items-center justify-between">
-          <div className="flex items-baseline gap-1.5">
-            <span className="text-body font-extrabold text-deep-green">{product.price} ر.س</span>
-            {hasDiscount && (
-              <span className="text-caption text-ink-muted/70 line-through">{product.compareAtPrice} ر.س</span>
-            )}
-          </div>
-          <div className="flex items-center gap-0.5 text-caption text-ink-muted">
-            <Star size={12} fill="#c98a6b" strokeWidth={0} />
-            {product.rating}
-          </div>
+    <div className={`w-40 shrink-0 ${className}`}>
+      <Link to={href} className="block">
+        <div className="relative h-40 w-40 overflow-hidden rounded-2xl bg-warm-beige">
+          <img src={product.images[0]} alt="" className="h-full w-full object-cover" loading="lazy" />
+          {product.availability === "unavailable" && (
+            <span className="absolute inset-0 flex items-center justify-center bg-ink/50 text-caption font-bold text-white">
+              غير متوفر حاليًا
+            </span>
+          )}
         </div>
+      </Link>
+      <Link to={href} className="mt-2.5 block">
+        <p className="text-body-sm truncate font-semibold text-ink">{product.name}</p>
+        {project && <p className="text-caption truncate text-ink-muted">{project.name}</p>}
+        {count > 0 && (
+          <div className="mt-1 flex items-center gap-1">
+            <StarRating value={average} size={11} />
+            <span className="text-caption text-ink-muted">({count})</span>
+          </div>
+        )}
+        <p className="text-body-sm mt-1 font-extrabold text-deep-green">
+          {product.price != null ? `${product.price} ر.س` : "السعر عند التواصل"}
+        </p>
       </Link>
     </div>
   );

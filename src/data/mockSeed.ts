@@ -1,5 +1,7 @@
-import type { Address, Order, PaymentMethodOption } from "../types/domain";
-import { PRODUCTS, BUSINESSES } from "./mock";
+import type { Banner, Report, Review } from "../types/domain";
+import banner2 from "../assets/photos/banner-2.jpg";
+import flowers1 from "../assets/photos/flowers-1.jpg";
+import coffee1 from "../assets/photos/coffee-1.jpg";
 
 export const MOCK_CITIES: string[] = [
   "الرياض",
@@ -10,175 +12,152 @@ export const MOCK_CITIES: string[] = [
   "المدينة المنورة",
   "الطائف",
   "أبها",
+  "الأحساء",
+  "القصيم",
+  "تبوك",
+  "حائل",
+  "نجران",
+  "جازان",
+  "ينبع",
 ];
 
-export const MOCK_ADDRESSES: Address[] = [
+export const MOCK_BANNERS: Banner[] = [
   {
-    id: "addr1",
-    label: "المنزل",
-    city: "الرياض",
-    district: "حي النرجس",
-    street: "شارع الأمير تركي بن عبدالعزيز",
-    buildingNo: "٢٤١٨",
-    lat: 24.7743,
-    lng: 46.6389,
-    isDefault: true,
+    id: "banner1",
+    image: banner2,
+    title: "مشروعك يستحق أن يُكتشف",
+    linkLabel: "أنشئ متجرك مجانًا",
+    linkTo: "/join",
   },
   {
-    id: "addr2",
-    label: "العمل",
-    city: "الرياض",
-    district: "حي العليا",
-    street: "طريق الملك فهد",
-    buildingNo: "٧٧٠٠",
-    lat: 24.6948,
-    lng: 46.6852,
+    id: "banner2",
+    image: flowers1,
+    title: "ورود وتنسيقات طازجة من مشاريع محلية",
+    linkLabel: "استكشف الآن",
+    linkTo: "/explore?category=flowers",
+  },
+  {
+    id: "banner3",
+    image: coffee1,
+    title: "قهوة مختصة محمصة محليًا",
+    linkLabel: "تصفّحي المشاريع",
+    linkTo: "/explore?category=coffee",
   },
 ];
 
-export const MOCK_PAYMENT_METHODS: PaymentMethodOption[] = [
-  { id: "pm1", type: "mada", label: "مدى •••• 4421", isDefault: true },
-  { id: "pm2", type: "cod", label: "الدفع عند الاستلام" },
-];
-
-export interface MockNotification {
-  id: string;
-  title: string;
-  body: string;
-  date: string;
-  read: boolean;
+function reviews(list: [string, number, string, string][]): Review[] {
+  return list.map(([authorName, rating, comment, date], i) => ({
+    id: `rv${i}_${authorName}`,
+    authorName,
+    rating,
+    comment,
+    date,
+  }));
 }
 
-export const MOCK_NOTIFICATIONS: MockNotification[] = [
-  {
-    id: "n1",
-    title: "طلبك في الطريق",
-    body: "المندوب سعيد بدأ توصيل طلبك من مطبخ ريم المنزلي.",
-    date: "2026-11-27",
-    read: false,
-  },
-  {
-    id: "n2",
-    title: "عرض جديد",
-    body: "خصم ١٠٪ على كل طلباتك من زهرة الرياض اليوم فقط.",
-    date: "2026-11-26",
-    read: false,
-  },
-  {
-    id: "n3",
-    title: "تم تسليم طلبك",
-    body: "نتمنى إنك استمتعت بطلبك من حلويات أم سلطان — قيّمي تجربتك.",
-    date: "2026-11-20",
-    read: true,
-  },
-];
+export const MOCK_PROJECT_REVIEWS: Record<string, Review[]> = {
+  proj1: reviews([
+    ["نورة العتيبي", 5, "الطلب وصل طازج وبتغليف أنيق، أنصح فيه لأي مناسبة.", "2026-11-02"],
+    ["سارة القحطاني", 5, "تعامل راقي وسرعة بالرد على واتساب، البقلاوة لذيذة جدًا.", "2026-10-18"],
+  ]),
+  proj2: reviews([
+    ["منيرة الدوسري", 5, "ثبات الرائحة ممتاز والتغليف فخم، تجربة توصيل سلسة.", "2026-11-10"],
+    ["عبدالله الزهراني", 4, "عطر مميز بس تمنيت يرد أسرع على الاستفسارات.", "2026-09-27"],
+  ]),
+  proj3: reviews([
+    ["هند المالكي", 5, "القطعة أجمل من الصور الحقيقية، فخورة إني دعمت مشروع محلي.", "2026-10-30"],
+    ["فهد العنزي", 4, "جودة عالية، وصلت متأخرة شوي عن الموعد المتفق عليه.", "2026-08-14"],
+  ]),
+  proj4: reviews([
+    ["لمى الشهري", 5, "القطع فخمة وتوصل بعلبة هدية جاهزة، تجربة شراء ممتازة.", "2026-11-05"],
+  ]),
+  proj5: reviews([
+    ["عبير الحربي", 5, "الورد وصل خلال أقل من ساعة وريحته حلوة جدًا، شكرًا لكم.", "2026-11-14"],
+    ["تركي آل سعيد", 5, "رتبت توصيل مفاجأة لزوجتي ووصلت بالوقت المحدد بالضبط.", "2026-10-22"],
+  ]),
+  proj6: reviews([
+    ["أمل غازي", 5, "المندي بالضبط زي البيت، وصل سخن ومعبّى بعناية.", "2026-11-08"],
+    ["ماجد القرني", 4, "طعم ممتاز، بس يفضل الطلب قبل بيوم بالمناسبات المزدحمة.", "2026-09-19"],
+  ]),
+  proj7: reviews([
+    ["دانة المطيري", 5, "سوّوا لي توزيعات مناسبة تخرج الأخت وكانت فخمة ومرتبة.", "2026-11-11"],
+    ["سلطانة آل حمد", 5, "تجاوبهم سريع على واتساب والتخصيص بالضبط زي ما طلبت.", "2026-10-09"],
+  ]),
+  proj8: reviews([
+    ["بندر الحارثي", 5, "جودة الجلد ممتازة وريحته طبيعية، يستاهل السعر.", "2026-10-26"],
+  ]),
+  proj9: reviews([
+    ["سلطان الزهراني", 5, "القهوة طازجة التحميص فعلًا وريحتها رهيبة.", "2026-11-20"],
+    ["وجدان العتيبي", 4, "نكهة ممتازة، تمنيت أحجام عبوات أكبر.", "2026-10-30"],
+  ]),
+  proj10: reviews([
+    ["جود القحطاني", 5, "ريحة الشموع تدوم طويل وما تسبب صداع، منتج راقي.", "2026-11-24"],
+  ]),
+  proj11: reviews([
+    ["هيا الدوسري", 5, "بشرتي تحسنت بعد أسبوعين من الاستخدام، منتج طبيعي فعلًا.", "2026-09-02"],
+  ]),
+  proj12: reviews([
+    ["نوف الشريف", 5, "لوحة فنية مبهرة وتفاصيلها دقيقة جدًا.", "2026-10-15"],
+  ]),
+};
 
-function findProduct(id: string) {
-  const p = PRODUCTS.find((p) => p.id === id);
-  if (!p) throw new Error(`mockSeed: unknown product id ${id}`);
-  return p;
-}
-function findBusiness(id: string) {
-  const b = BUSINESSES.find((b) => b.id === id);
-  if (!b) throw new Error(`mockSeed: unknown business id ${id}`);
-  return b;
-}
+export const MOCK_PRODUCT_REVIEWS: Record<string, Review[]> = {
+  p1: reviews([
+    ["غادة المحمدي", 5, "أفضل تمر محشي جربته، الحشوة سخية والشوكولاتة بجودة عالية.", "2026-11-03"],
+    ["يوسف الدخيل", 5, "قدمتها لضيوفي وانبهروا، التغليف أنيق جدًا.", "2026-10-15"],
+  ]),
+  p2: reviews([
+    ["عائشة النمر", 5, "قرمشة البقلاوة رهيبة وكمية الفستق سخية.", "2026-10-28"],
+  ]),
+  p4: reviews([
+    ["نجلاء السهلي", 5, "طعم بيتي أصيل والدجاج طري جدًا.", "2026-11-09"],
+  ]),
+  p5: reviews([
+    ["ماجد الشمري", 5, "علبة فخمة ومناسبة جدًا كهدية، وثبات الرائحة رهيب.", "2026-10-11"],
+  ]),
+  p7: reviews([
+    ["لولوة القحطاني", 5, "الورد طازج جدًا ووصل أسرع من المتوقع.", "2026-11-13"],
+  ]),
+  p8: reviews([
+    ["جواهر العساف", 5, "أجمل باقة استلمتها، الألوان والتغليف فخمين جدًا.", "2026-11-07"],
+  ]),
+  p9: reviews([
+    ["سلمى باهبري", 5, "قطعة فنية حقيقية، تناسب أي ديكور منزلي.", "2026-10-24"],
+  ]),
+  p12: reviews([
+    ["شيخة الرويلي", 5, "تصميم مميز ومو شايفته بأي مكان ثاني.", "2026-11-04"],
+  ]),
+  p14: reviews([
+    ["أثير الرشودي", 5, "التخصيص بالاسم طلع فخم، والسعر مناسب جدًا بالكمية.", "2026-11-12"],
+  ]),
+  p16: reviews([
+    ["فيصل الحربي", 5, "حبوب طازجة فعلًا وتُطحن أمامك، نكهة رهيبة.", "2026-11-22"],
+  ]),
+  p18: reviews([
+    ["ريم الصالح", 5, "رائحة العود هادئة وثابتة، تناسب المجالس.", "2026-11-25"],
+  ]),
+  p20: reviews([
+    ["دلال العمري", 4, "خفيف على البشرة وما سبب لي أي حساسية.", "2026-09-05"],
+  ]),
+};
 
-const p1 = findProduct("p1");
-const p2 = findProduct("p2");
-const p4 = findProduct("p4");
-const p7 = findProduct("p7");
-const b1 = findBusiness("b1");
-const b5 = findBusiness("b5");
-const b6 = findBusiness("b6");
-
-export const MOCK_ORDERS: Order[] = [
+export const MOCK_REPORTS: Report[] = [
   {
-    id: "order_seed_1",
-    orderGroupId: "group_seed_1",
-    businessId: b1.id,
-    businessName: b1.name,
-    businessLogo: b1.logoImage,
-    items: [
-      { productId: p1.id, name: p1.name, image: p1.image, price: p1.price, quantity: 2 },
-      { productId: p2.id, name: p2.name, image: p2.image, price: p2.price, quantity: 1 },
-    ],
-    status: "delivered",
-    statusHistory: [
-      { status: "placed", at: "2026-11-18T10:00:00" },
-      { status: "accepted", at: "2026-11-18T10:05:00" },
-      { status: "preparing", at: "2026-11-18T10:20:00" },
-      { status: "ready", at: "2026-11-18T12:30:00" },
-      { status: "delivering", at: "2026-11-18T12:45:00" },
-      { status: "delivered", at: "2026-11-18T13:20:00" },
-    ],
-    shippingMode: "local",
-    deliveryTiming: "now",
-    addressSnapshot: MOCK_ADDRESSES[0],
-    paymentMethodLabel: "مدى •••• 4421",
-    subtotal: p1.price * 2 + p2.price,
-    deliveryFee: 0,
-    discount: 0,
-    total: p1.price * 2 + p2.price,
-    placedAt: "2026-11-18T10:00:00",
-    rating: {
-      productRatings: { [p1.id]: 5, [p2.id]: 5 },
-      businessRating: 5,
-      courierRating: 5,
-      comment: "تجربة ممتازة ووصل كل شي طازج.",
-    },
+    id: "report1",
+    projectId: "proj16",
+    projectName: "متجر الهدايا السريعة",
+    reason: "fraud-suspicion",
+    details: "عدة عملاء أبلغوا بعدم الرد على واتساب بعد الاتفاق على الطلب.",
+    reportedAt: "2026-11-20",
+    resolved: false,
   },
   {
-    id: "order_seed_2",
-    orderGroupId: "group_seed_2",
-    businessId: b5.id,
-    businessName: b5.name,
-    businessLogo: b5.logoImage,
-    items: [{ productId: p7.id, name: p7.name, image: p7.image, price: p7.price, quantity: 1 }],
-    status: "delivered",
-    statusHistory: [
-      { status: "placed", at: "2026-11-10T16:00:00" },
-      { status: "accepted", at: "2026-11-10T16:02:00" },
-      { status: "preparing", at: "2026-11-10T16:10:00" },
-      { status: "ready", at: "2026-11-10T16:30:00" },
-      { status: "delivering", at: "2026-11-10T16:35:00" },
-      { status: "delivered", at: "2026-11-10T17:00:00" },
-    ],
-    shippingMode: "local",
-    deliveryTiming: "now",
-    addressSnapshot: MOCK_ADDRESSES[0],
-    paymentMethodLabel: "الدفع عند الاستلام",
-    subtotal: p7.price,
-    deliveryFee: 0,
-    discount: 12,
-    total: p7.price - 12,
-    placedAt: "2026-11-10T16:00:00",
-    rating: { productRatings: { [p7.id]: 5 }, businessRating: 5, comment: "باقة جميلة جدًا ووصلت بسرعة." },
-  },
-  {
-    id: "order_seed_3",
-    orderGroupId: "group_seed_3",
-    businessId: b6.id,
-    businessName: b6.name,
-    businessLogo: b6.logoImage,
-    items: [{ productId: p4.id, name: p4.name, image: p4.image, price: p4.price, quantity: 1 }],
-    status: "delivering",
-    statusHistory: [
-      { status: "placed", at: "2026-11-28T11:00:00" },
-      { status: "accepted", at: "2026-11-28T11:04:00" },
-      { status: "preparing", at: "2026-11-28T11:15:00" },
-      { status: "ready", at: "2026-11-28T13:45:00" },
-      { status: "delivering", at: "2026-11-28T14:00:00" },
-    ],
-    shippingMode: "local",
-    deliveryTiming: "now",
-    addressSnapshot: MOCK_ADDRESSES[0],
-    paymentMethodLabel: "مدى •••• 4421",
-    subtotal: p4.price,
-    deliveryFee: 15,
-    discount: 0,
-    total: p4.price + 15,
-    courier: { name: "سعيد الدوسري", phone: "+966 50 123 4567", etaLabel: "خلال ١٥ دقيقة" },
-    placedAt: "2026-11-28T11:00:00",
+    id: "report2",
+    projectId: "proj15",
+    projectName: "الحرف السريعة",
+    reason: "fake-project",
+    details: "الصور المستخدمة تبدو مأخوذة من متجر آخر بدون توضيح واضح للمنتجات الفعلية.",
+    reportedAt: "2026-11-19",
+    resolved: true,
   },
 ];

@@ -1,207 +1,123 @@
-export type CategoryId =
-  | "home-food"
-  | "sweets"
-  | "fashion"
-  | "accessories"
-  | "perfume"
-  | "flowers"
-  | "handmade"
-  | "favors"
-  | "other";
+/** A plain string, not a strict union — categories are admin-manageable data
+ * (add/edit/delete from the admin dashboard), not a fixed enum. The 12
+ * starter ids are seeded in `data/mock.ts`. */
+export type CategoryId = string;
 
 export interface Category {
   id: CategoryId;
   label: string;
   image: string;
+  /** Present on subcategories only — points at a parentless "main" category.
+   * Projects/products still reference a leaf (sub)category id, same as before. */
+  parentId?: CategoryId;
 }
 
-export type ShippingMode = "local" | "nationwide" | "both";
+// ---------------------------------------------------------------------------
+// Project (a home-business's listing — was "Business")
+// ---------------------------------------------------------------------------
 
-export interface Review {
-  id: string;
-  author: string;
-  rating: number;
-  comment: string;
-  date: string;
+export type ProjectStatus = "pending" | "accepted" | "needs-info" | "rejected" | "suspended";
+
+export interface SocialLinks {
+  whatsappNumber: string;
+  instagram?: string;
+  tiktok?: string;
+  snapchat?: string;
 }
 
-export interface Business {
+export interface ProjectStats {
+  visits: number;
+  productViews: number;
+  whatsappClicks: number;
+}
+
+export interface Project {
   id: string;
+  slug: string;
   name: string;
+  logoImage: string;
+  coverImage: string;
   city: string;
   category: CategoryId;
-  coverImage: string;
-  logoImage: string;
   description: string;
-  rating: number;
-  ratingCount: number;
-  isNew?: boolean;
-  shipping: ShippingMode;
-  isOpenNow: boolean;
-  prepTimeLabel: string;
-  reviews: Review[];
+  status: ProjectStatus;
+  isFeatured?: boolean;
+  /** ISO date — drives the "انضمت حديثًا" section. */
+  joinedAt: string;
+  deliveryOptions: {
+    delivery: boolean;
+    pickup: boolean;
+  };
+  workingHoursLabel?: string;
+  social: SocialLinks;
+  stats: ProjectStats;
+  ownerName: string;
+  ownerEmail: string;
+  ownerPhone: string;
 }
+
+// ---------------------------------------------------------------------------
+// Product
+// ---------------------------------------------------------------------------
 
 export interface ProductVariantGroup {
   label: string;
   options: string[];
 }
 
-export interface ProductSpec {
-  label: string;
-  value: string;
-}
+export type ProductAvailability = "available" | "unavailable";
 
 export interface Product {
   id: string;
+  projectId: string;
   name: string;
-  businessName: string;
-  businessId: string;
-  category: CategoryId;
-  price: number;
-  compareAtPrice?: number;
-  /** = images[0] — kept so existing single-image consumers keep working. */
-  image: string;
   images: string[];
+  /** undefined → show "السعر عند التواصل" instead of a price. */
+  price?: number;
   description: string;
-  specs?: ProductSpec[];
+  category: CategoryId;
   variants?: ProductVariantGroup[];
-  city: string;
-  shipping: ShippingMode;
-  rating: number;
-  ratingCount: number;
-  /** Drives the "الأكثر طلبًا" / most-ordered sort — mock popularity signal. */
-  orderCount: number;
-  reviews: Review[];
-  /** Local orders only — mock ETA copy, e.g. "التوصيل خلال ٢-٣ ساعات". */
-  localEtaLabel?: string;
+  availability: ProductAvailability;
   prepTimeLabel?: string;
-  /** Requires the seller to confirm details before fulfillment — quick-add
-   * opens the product sheet instead of adding straight to cart. */
-  customizable?: boolean;
-  allowScheduledDelivery?: boolean;
+  isHidden?: boolean;
+  isFeatured?: boolean;
+  sortOrder: number;
+  viewCount: number;
+  createdAt: string;
 }
 
-export interface PromoSlide {
+// ---------------------------------------------------------------------------
+// Reviews (self-reported — no purchase verification exists in this model)
+// ---------------------------------------------------------------------------
+
+export interface Review {
+  id: string;
+  authorName: string;
+  rating: number;
+  comment: string;
+  date: string;
+}
+
+// ---------------------------------------------------------------------------
+// Admin content
+// ---------------------------------------------------------------------------
+
+export interface Banner {
   id: string;
   image: string;
-  eyebrow: string;
   title: string;
+  linkLabel: string;
+  linkTo: string;
 }
 
-// ---------------------------------------------------------------------------
-// Address / payment
-// ---------------------------------------------------------------------------
+export type ReportReason = "inappropriate-content" | "fraud-suspicion" | "fake-project" | "other";
 
-export interface Address {
+export interface Report {
   id: string;
-  label: string;
-  city: string;
-  district: string;
-  street: string;
-  buildingNo?: string;
-  additionalDirections?: string;
-  /** Mock pin coordinates — cosmetic only, no real geocoding. */
-  lat: number;
-  lng: number;
-  isDefault?: boolean;
-}
-
-export type PaymentMethodType = "mada" | "apple-pay" | "card" | "cod";
-
-export interface PaymentMethodOption {
-  id: string;
-  type: PaymentMethodType;
-  label: string;
-  isDefault?: boolean;
-}
-
-// ---------------------------------------------------------------------------
-// Cart
-// ---------------------------------------------------------------------------
-
-export interface CartItem {
-  /** Line id: productId + serialized variant selections, so the same product
-   * with different variants/notes gets its own line. */
-  id: string;
-  productId: string;
-  businessId: string;
-  businessName: string;
-  businessLogo: string;
-  name: string;
-  image: string;
-  price: number;
-  quantity: number;
-  note?: string;
-  variantSelections?: Record<string, string>;
-  shipping: ShippingMode;
-  city: string;
-  localEtaLabel?: string;
-}
-
-// ---------------------------------------------------------------------------
-// Orders (6-stage status, exact Arabic labels in lib/orderStatus.ts)
-// ---------------------------------------------------------------------------
-
-export type OrderStatus =
-  | "placed"
-  | "accepted"
-  | "preparing"
-  | "ready"
-  | "delivering"
-  | "delivered";
-
-export interface Courier {
-  name: string;
-  phone: string;
-  photo?: string;
-  etaLabel?: string;
-}
-
-export interface OrderItem {
-  productId: string;
-  name: string;
-  image: string;
-  price: number;
-  quantity: number;
-  note?: string;
-  variantSelections?: Record<string, string>;
-}
-
-export interface OrderRating {
-  productRatings?: Record<string, number>;
-  businessRating?: number;
-  courierRating?: number;
-  comment?: string;
-}
-
-export interface ReportedProblem {
-  reason: string;
+  projectId: string;
+  projectName: string;
+  reason: ReportReason;
   details: string;
   reportedAt: string;
-}
-
-export interface Order {
-  id: string;
-  /** Ties sibling orders placed from one checkout (one per business) together. */
-  orderGroupId: string;
-  businessId: string;
-  businessName: string;
-  businessLogo: string;
-  items: OrderItem[];
-  status: OrderStatus;
-  statusHistory: { status: OrderStatus; at: string }[];
-  shippingMode: "local" | "nationwide";
-  deliveryTiming: "now" | { scheduledFor: string };
-  addressSnapshot: Address;
-  paymentMethodLabel: string;
-  subtotal: number;
-  deliveryFee: number;
-  discount: number;
-  total: number;
-  /** Set once status reaches "delivering" — local orders only. */
-  courier?: Courier;
-  placedAt: string;
-  rating?: OrderRating;
-  reportedProblem?: ReportedProblem;
+  resolved: boolean;
 }

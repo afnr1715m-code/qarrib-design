@@ -1,13 +1,13 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
-export default function useScrollTopOnRouteChange<T extends HTMLElement>() {
-  const ref = useRef<T>(null);
+/** Scrolls the window to the top on every route change — now a normal
+ * scrolling website, not a bounded "phone frame" with its own scroll
+ * container. */
+export default function useScrollTopOnRouteChange() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    ref.current?.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0 });
   }, [pathname]);
-
-  return ref;
 }

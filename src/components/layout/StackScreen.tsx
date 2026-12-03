@@ -10,10 +10,10 @@ export default function StackScreen({
   children: ReactNode;
 }) {
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex min-h-svh flex-col">
       {header}
-      <div className="scrollbar-none flex-1 overflow-y-auto">{children}</div>
-      {footer && <div className="border-t border-line bg-white p-4 shadow-float">{footer}</div>}
+      <div className="flex-1">{children}</div>
+      {footer && <div className="sticky bottom-0 border-t border-line bg-white p-4 shadow-float">{footer}</div>}
     </div>
   );
 }

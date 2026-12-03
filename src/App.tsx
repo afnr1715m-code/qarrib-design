@@ -1,82 +1,81 @@
-import { useState } from "react";
 import { Routes, Route } from "react-router-dom";
-import SplashScreen from "./components/SplashScreen";
-import TabShellLayout from "./components/layout/TabShellLayout";
+import PublicLayout from "./components/layout/PublicLayout";
+import SellerDashboardLayout from "./components/layout/SellerDashboardLayout";
+import AdminLayout from "./components/layout/AdminLayout";
+import RoleSwitcher from "./components/RoleSwitcher";
+
 import HomeScreen from "./screens/home/HomeScreen";
 import ExploreScreen from "./screens/explore/ExploreScreen";
-import StoreScreen from "./screens/store/StoreScreen";
+import CategoryLandingScreen from "./screens/category/CategoryLandingScreen";
+import ShopScreen from "./screens/shop/ShopScreen";
 import ProductDetailScreen from "./screens/product/ProductDetailScreen";
-import CartScreen from "./screens/cart/CartScreen";
-import CheckoutScreen from "./screens/checkout/CheckoutScreen";
-import CheckoutSuccessScreen from "./screens/checkout/CheckoutSuccessScreen";
-import OrdersScreen from "./screens/orders/OrdersScreen";
-import OrderDetailScreen from "./screens/orders/OrderDetailScreen";
-import OrderTrackingScreen from "./screens/orders/OrderTrackingScreen";
-import RateOrderScreen from "./screens/orders/RateOrderScreen";
-import ReportProblemScreen from "./screens/orders/ReportProblemScreen";
-import AccountScreen from "./screens/account/AccountScreen";
-import LoginScreen from "./screens/account/LoginScreen";
-import ProfileScreen from "./screens/account/ProfileScreen";
-import AddressListScreen from "./screens/account/AddressListScreen";
-import AddressFormScreen from "./screens/account/AddressFormScreen";
-import FavoritesScreen from "./screens/account/FavoritesScreen";
-import NotificationsScreen from "./screens/account/NotificationsScreen";
-import PaymentMethodsScreen from "./screens/account/PaymentMethodsScreen";
-import PaymentMethodFormScreen from "./screens/account/PaymentMethodFormScreen";
-import HelpScreen from "./screens/account/HelpScreen";
-import LegalScreen from "./screens/account/LegalScreen";
-import JoinScreen from "./screens/account/JoinScreen";
+import JoinWizardScreen from "./screens/join/JoinWizardScreen";
+import LoginScreen from "./screens/auth/LoginScreen";
+import LegalScreen from "./screens/info/LegalScreen";
+import FaqScreen from "./screens/info/FaqScreen";
+import ContactScreen from "./screens/info/ContactScreen";
+import ReportAbuseScreen from "./screens/info/ReportAbuseScreen";
 import NotFoundScreen from "./screens/NotFoundScreen";
-import ProductQuickView from "./components/ProductQuickView";
-import { useUiStore } from "./store/uiStore";
-import { PRODUCTS } from "./data/mock";
+
+import DashboardHome from "./screens/dashboard/DashboardHome";
+import DashboardProducts from "./screens/dashboard/DashboardProducts";
+import DashboardProductForm from "./screens/dashboard/DashboardProductForm";
+import DashboardShopSettings from "./screens/dashboard/DashboardShopSettings";
+import DashboardStats from "./screens/dashboard/DashboardStats";
+
+import AdminOverview from "./screens/admin/AdminOverview";
+import AdminProjects from "./screens/admin/AdminProjects";
+import AdminProjectDetail from "./screens/admin/AdminProjectDetail";
+import AdminCategories from "./screens/admin/AdminCategories";
+import AdminCities from "./screens/admin/AdminCities";
+import AdminBanners from "./screens/admin/AdminBanners";
+import AdminFeatured from "./screens/admin/AdminFeatured";
+import AdminReports from "./screens/admin/AdminReports";
+import AdminSettings from "./screens/admin/AdminSettings";
 
 export default function App() {
-  const [showSplash, setShowSplash] = useState(true);
-  const quickViewProductId = useUiStore((s) => s.quickViewProductId);
-  const closeQuickView = useUiStore((s) => s.closeQuickView);
-  const quickViewProduct = quickViewProductId ? PRODUCTS.find((p) => p.id === quickViewProductId) ?? null : null;
-
   return (
-    <main className="flex min-h-svh items-center justify-center bg-[#e9e3d6] p-0 sm:p-10">
-      <div className="relative h-svh w-full overflow-hidden bg-warm-cream sm:h-[844px] sm:max-h-[92svh] sm:w-[390px] sm:rounded-[2.75rem] sm:shadow-float sm:ring-8 sm:ring-ink/90">
-        <Routes>
-          <Route element={<TabShellLayout />}>
-            <Route index element={<HomeScreen />} />
-            <Route path="explore" element={<ExploreScreen />} />
-            <Route path="cart" element={<CartScreen />} />
-            <Route path="orders" element={<OrdersScreen />} />
-            <Route path="account" element={<AccountScreen />} />
-          </Route>
-
-          <Route path="store/:businessId" element={<StoreScreen />} />
-          <Route path="product/:productId" element={<ProductDetailScreen />} />
-          <Route path="checkout" element={<CheckoutScreen />} />
-          <Route path="checkout/success/:orderGroupId" element={<CheckoutSuccessScreen />} />
-          <Route path="orders/:orderId" element={<OrderDetailScreen />} />
-          <Route path="orders/:orderId/tracking" element={<OrderTrackingScreen />} />
-          <Route path="orders/:orderId/rate" element={<RateOrderScreen />} />
-          <Route path="orders/:orderId/report" element={<ReportProblemScreen />} />
-          <Route path="account/login" element={<LoginScreen />} />
-          <Route path="account/profile" element={<ProfileScreen />} />
-          <Route path="account/addresses" element={<AddressListScreen />} />
-          <Route path="account/addresses/new" element={<AddressFormScreen />} />
-          <Route path="account/addresses/:id/edit" element={<AddressFormScreen />} />
-          <Route path="account/favorites" element={<FavoritesScreen />} />
-          <Route path="account/notifications" element={<NotificationsScreen />} />
-          <Route path="account/payment-methods" element={<PaymentMethodsScreen />} />
-          <Route path="account/payment-methods/new" element={<PaymentMethodFormScreen />} />
-          <Route path="account/help" element={<HelpScreen />} />
-          <Route path="account/legal/:doc" element={<LegalScreen />} />
-          <Route path="account/join/:role" element={<JoinScreen />} />
-
+    <>
+      <Routes>
+        <Route element={<PublicLayout />}>
+          <Route index element={<HomeScreen />} />
+          <Route path="explore" element={<ExploreScreen />} />
+          <Route path="category/:categoryId" element={<CategoryLandingScreen />} />
+          <Route path="shop/:slug" element={<ShopScreen />} />
+          <Route path="shop/:slug/product/:productId" element={<ProductDetailScreen />} />
+          <Route path="join" element={<JoinWizardScreen />} />
+          <Route path="login" element={<LoginScreen />} />
+          <Route path="terms" element={<LegalScreen doc="terms" />} />
+          <Route path="privacy" element={<LegalScreen doc="privacy" />} />
+          <Route path="faq" element={<FaqScreen />} />
+          <Route path="contact" element={<ContactScreen />} />
+          <Route path="report" element={<ReportAbuseScreen />} />
           <Route path="*" element={<NotFoundScreen />} />
-        </Routes>
+        </Route>
 
-        <ProductQuickView product={quickViewProduct} onClose={closeQuickView} />
+        <Route path="dashboard" element={<SellerDashboardLayout />}>
+          <Route index element={<DashboardHome />} />
+          <Route path="products" element={<DashboardProducts />} />
+          <Route path="products/new" element={<DashboardProductForm />} />
+          <Route path="products/:id/edit" element={<DashboardProductForm />} />
+          <Route path="shop" element={<DashboardShopSettings />} />
+          <Route path="stats" element={<DashboardStats />} />
+        </Route>
 
-        {showSplash && <SplashScreen onFinish={() => setShowSplash(false)} />}
-      </div>
-    </main>
+        <Route path="admin" element={<AdminLayout />}>
+          <Route index element={<AdminOverview />} />
+          <Route path="projects" element={<AdminProjects />} />
+          <Route path="projects/:id" element={<AdminProjectDetail />} />
+          <Route path="categories" element={<AdminCategories />} />
+          <Route path="cities" element={<AdminCities />} />
+          <Route path="banners" element={<AdminBanners />} />
+          <Route path="featured" element={<AdminFeatured />} />
+          <Route path="reports" element={<AdminReports />} />
+          <Route path="settings" element={<AdminSettings />} />
+        </Route>
+      </Routes>
+
+      <RoleSwitcher />
+    </>
   );
 }

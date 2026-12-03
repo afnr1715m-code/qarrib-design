@@ -1,0 +1,88 @@
+import { useMemo } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { Check, X, AlertTriangle, Ban, Star, ExternalLink, MapPin, Phone, Mail } from "lucide-react";
+import { useProjectsStore } from "../../store/projectsStore";
+import { useProductsStore } from "../../store/productsStore";
+import { useCategoriesStore } from "../../store/categoriesStore";
+import { PROJECT_STATUS_LABEL } from "../../lib/projectStatus";
+import Badge from "../../components/ui/Badge";
+import Button from "../../components/ui/Button";
+import NotFoundScreen from "../NotFoundScreen";
+
+export default function AdminProjectDetail() {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const project = useProjectsStore((s) => s.projects.find((p) => p.id === id));
+  const setStatus = useProjectsStore((s) => s.setStatus);
+  const setFeatured = useProjectsStore((s) => s.setFeatured);
+  const allProducts = useProductsStore((s) => s.products);
+  const products = useMemo(() => allProducts.filter((p) => p.projectId === id), [allProducts, id]);
+  const categoryLabel = useCategoriesStore((s) => s.categories.find((c) => c.id === project?.category)?.label);
+
+  if (!project) return <NotFoundScreen />;
+
+  return (
+    <div className="mx-auto max-w-3xl">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-h1 text-ink">{project.name}</h1>
+        <Badge tone={project.status === "accepted" ? "green" : "sage"}>{PROJECT_STATUS_LABEL[project.status]}</Badge>
+      </div>
+
+      <div className="mb-5 flex items-center gap-4">
+        <img src={project.coverImage} alt="" className="h-24 w-32 rounded-2xl object-cover" />
+        <div>
+          <p className="text-body-sm text-ink">{categoryLabel} · {project.city}</p>
+          <p className="text-caption text-ink-muted">انضم بتاريخ {project.joinedAt}</p>
+        </div>
+      </div>
+
+      <p className="text-body-sm mb-5 leading-relaxed text-ink-muted">{project.description}</p>
+
+      <div className="mb-5 flex flex-col gap-2 rounded-2xl border border-line bg-white p-4">
+        <p className="text-caption flex items-center gap-1.5 text-ink-muted">
+          <Phone size={13} /> {project.ownerPhone} ({project.ownerName})
+        </p>
+        <p className="text-caption flex items-center gap-1.5 text-ink-muted" dir="ltr">
+          <Mail size={13} /> {project.ownerEmail}
+        </p>
+        <p className="text-caption flex items-center gap-1.5 text-ink-muted">
+          <MapPin size={13} /> رابط المتجر: qarrib.sa/shop/{project.slug}
+        </p>
+      </div>
+
+      <div className="mb-6 flex flex-wrap gap-2">
+        <Button variant="primary" size="sm" icon={<Check size={14} />} onClick={() => setStatus(project.id, "accepted")}>
+          قبول
+        </Button>
+        <Button variant="outline" size="sm" icon={<AlertTriangle size={14} />} onClick={() => setStatus(project.id, "needs-info")}>
+          طلب استكمال بيانات
+        </Button>
+        <Button variant="outline" size="sm" icon={<X size={14} />} onClick={() => setStatus(project.id, "rejected")}>
+          رفض
+        </Button>
+        <Button variant="outline" size="sm" icon={<Ban size={14} />} onClick={() => setStatus(project.id, "suspended")}>
+          إيقاف
+        </Button>
+        <Button variant="outline" size="sm" icon={<Star size={14} />} onClick={() => setFeatured(project.id, !project.isFeatured)}>
+          {project.isFeatured ? "إلغاء التمييز" : "تمييز المشروع"}
+        </Button>
+        {project.status === "accepted" && (
+          <Button variant="ghost" size="sm" icon={<ExternalLink size={14} />} onClick={() => navigate(`/shop/${project.slug}`)}>
+            معاينة الصفحة
+          </Button>
+        )}
+      </div>
+
+      <p className="text-body-sm mb-3 font-semibold text-ink">منتجات المشروع ({products.length})</p>
+      <div className="flex flex-col gap-2">
+        {products.map((p) => (
+          <div key={p.id} className="flex items-center gap-3 rounded-xl border border-line bg-white p-2.5">
+            <img src={p.images[0]} alt="" className="h-10 w-10 rounded-lg object-cover" />
+            <p className="text-body-sm flex-1 truncate text-ink">{p.name}</p>
+            <span className="text-caption text-ink-muted">{p.price != null ? `${p.price} ر.س` : "عند التواصل"}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

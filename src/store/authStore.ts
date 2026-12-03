@@ -1,38 +1,26 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-export const DEMO_OTP_CODE = "1234";
+export type Role = "visitor" | "seller" | "admin";
 
 interface AuthState {
-  isLoggedIn: boolean;
-  phone: string | null;
-  name: string;
-  pendingPhone: string | null;
-  requestOtp: (phone: string) => void;
-  verifyOtp: (code: string) => boolean;
+  role: Role;
+  /** The mock seller's own project id, once logged in as a seller. */
+  currentProjectId: string | null;
+  loginAsSeller: (projectId: string) => void;
+  loginAsAdmin: () => void;
   logout: () => void;
-  updateName: (name: string) => void;
 }
 
 export const useAuthStore = create<AuthState>()(
   persist(
-    (set, get) => ({
-      isLoggedIn: false,
-      phone: null,
-      name: "",
-      pendingPhone: null,
+    (set) => ({
+      role: "visitor",
+      currentProjectId: null,
 
-      requestOtp: (phone) => set({ pendingPhone: phone }),
-
-      verifyOtp: (code) => {
-        if (code !== DEMO_OTP_CODE) return false;
-        set({ isLoggedIn: true, phone: get().pendingPhone, pendingPhone: null });
-        return true;
-      },
-
-      logout: () => set({ isLoggedIn: false, phone: null, pendingPhone: null }),
-
-      updateName: (name) => set({ name }),
+      loginAsSeller: (projectId) => set({ role: "seller", currentProjectId: projectId }),
+      loginAsAdmin: () => set({ role: "admin", currentProjectId: null }),
+      logout: () => set({ role: "visitor", currentProjectId: null }),
     }),
     { name: "qarrib.auth" }
   )
