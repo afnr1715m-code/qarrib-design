@@ -18,3 +18,7 @@ export function productInquiryMessage(productName: string, productUrl: string): 
 export function shopInquiryMessage(projectName: string, shopUrl: string): string {
   return `مرحبًا، شاهدت متجر ${projectName} على منصة قَرِّب وأرغب في الاستفسار عن منتجاتكم.\n\nرابط المتجر: ${shopUrl}`;
 }
+
+export function reportFollowUpMessage(projectName: string): string {
+  return `مرحبًا، معك فريق منصة قَرِّب بخصوص البلاغ الذي قدّمتيه عن "${projectName}".`;
+}

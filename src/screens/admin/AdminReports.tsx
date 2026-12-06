@@ -1,5 +1,6 @@
-import { Flag, Check, Store, User } from "lucide-react";
+import { Flag, Check, Store, User, MessageCircle } from "lucide-react";
 import { useReportsStore } from "../../store/reportsStore";
+import { buildWhatsAppLink, reportFollowUpMessage } from "../../lib/whatsapp";
 import type { ReportStatus } from "../../types/domain";
 import Badge from "../../components/ui/Badge";
 import EmptyState from "../../components/ui/EmptyState";
@@ -55,6 +56,28 @@ export default function AdminReports() {
                 </div>
                 <p className="text-caption font-semibold text-ink-muted">{REASON_LABEL[r.reason]}</p>
                 <p className="text-body-sm text-ink-muted">{r.details}</p>
+
+                <div className="flex items-center justify-between gap-2 rounded-xl bg-warm-cream px-3 py-2">
+                  {r.reporterName || r.reporterPhone ? (
+                    <div className="text-caption text-ink">
+                      <span className="font-semibold">{r.reporterName || "بدون اسم"}</span>
+                      {r.reporterPhone && <span className="text-ink-muted"> · {r.reporterPhone}</span>}
+                    </div>
+                  ) : (
+                    <p className="text-caption text-ink-muted">لم يشارك بيانات تواصل</p>
+                  )}
+                  {r.reporterPhone && (
+                    <a
+                      href={buildWhatsAppLink(r.reporterPhone, reportFollowUpMessage(r.projectName))}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-caption flex shrink-0 items-center gap-1 font-semibold text-deep-green"
+                    >
+                      <MessageCircle size={13} /> تواصل عبر واتساب
+                    </a>
+                  )}
+                </div>
+
                 <div className="flex items-center justify-between">
                   <span className="text-caption text-ink-muted">{r.reportedAt}</span>
                   {next && (

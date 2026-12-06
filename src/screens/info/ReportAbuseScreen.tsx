@@ -20,8 +20,13 @@ export default function ReportAbuseScreen() {
   const allProjects = useProjectsStore((s) => s.projects);
   const addReport = useReportsStore((s) => s.addReport);
   const role = useAuthStore((s) => s.role);
+  const currentProjectId = useAuthStore((s) => s.currentProjectId);
   const reporterType = role === "seller" ? "seller" : "customer";
   const projects = useMemo(() => allProjects.filter((p) => p.status === "accepted"), [allProjects]);
+  const ownProject = useMemo(
+    () => (role === "seller" ? allProjects.find((p) => p.id === currentProjectId) : undefined),
+    [role, currentProjectId, allProjects]
+  );
 
   const preselectedSlug = searchParams.get("project");
   const preselected = useMemo(
@@ -33,6 +38,8 @@ export default function ReportAbuseScreen() {
   const [projectId, setProjectId] = useState<string | null>(preselected?.id ?? null);
   const [reason, setReason] = useState<ReportReason>("inappropriate-content");
   const [details, setDetails] = useState("");
+  const [reporterName, setReporterName] = useState(ownProject?.ownerName ?? "");
+  const [reporterPhone, setReporterPhone] = useState(ownProject?.ownerPhone ?? "");
   const [submitted, setSubmitted] = useState(false);
 
   const matches = useMemo(
@@ -43,7 +50,15 @@ export default function ReportAbuseScreen() {
 
   function handleSubmit() {
     if (!selectedProject) return;
-    addReport({ projectId: selectedProject.id, projectName: selectedProject.name, reporterType, reason, details });
+    addReport({
+      projectId: selectedProject.id,
+      projectName: selectedProject.name,
+      reporterType,
+      reporterName: reporterName.trim() || undefined,
+      reporterPhone: reporterPhone.trim() || undefined,
+      reason,
+      details,
+    });
     setSubmitted(true);
   }
 
@@ -112,6 +127,33 @@ export default function ReportAbuseScreen() {
             className="text-body-sm mt-1.5 w-full resize-none rounded-xl border border-line bg-white px-3.5 py-2.5 outline-none focus:border-primary-green"
           />
         </label>
+
+        <div className="rounded-2xl border border-line bg-warm-cream p-4">
+          <p className="text-body-sm font-semibold text-ink">بياناتك للتواصل (اختياري)</p>
+          <p className="text-caption mt-1 mb-3 text-ink-muted">
+            اتركي اسمك ورقم جوالك إذا تبين فريق قَرِّب يتواصل معك بخصوص هذا البلاغ.
+          </p>
+          <div className="flex flex-col gap-3">
+            <label className="block">
+              <span className="text-caption font-semibold text-ink-muted">اسمك</span>
+              <input
+                value={reporterName}
+                onChange={(e) => setReporterName(e.target.value)}
+                placeholder="مثال: نورة"
+                className="text-body-sm mt-1 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 outline-none focus:border-primary-green"
+              />
+            </label>
+            <label className="block">
+              <span className="text-caption font-semibold text-ink-muted">رقم الجوال / واتساب</span>
+              <input
+                value={reporterPhone}
+                onChange={(e) => setReporterPhone(e.target.value)}
+                placeholder="05xxxxxxxx"
+                className="text-body-sm mt-1 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 outline-none focus:border-primary-green"
+              />
+            </label>
+          </div>
+        </div>
 
         <Button variant="primary" size="lg" disabled={!selectedProject || !details.trim()} onClick={handleSubmit}>
           إرسال البلاغ

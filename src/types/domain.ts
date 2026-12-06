@@ -119,6 +119,8 @@ export interface Report {
   projectId: string;
   projectName: string;
   reporterType: ReporterType;
+  reporterName?: string;
+  reporterPhone?: string;
   reason: ReportReason;
   details: string;
   reportedAt: string;
