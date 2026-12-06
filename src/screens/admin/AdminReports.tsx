@@ -1,5 +1,6 @@
-import { Flag, Check } from "lucide-react";
+import { Flag, Check, Store, User } from "lucide-react";
 import { useReportsStore } from "../../store/reportsStore";
+import type { ReportStatus } from "../../types/domain";
 import Badge from "../../components/ui/Badge";
 import EmptyState from "../../components/ui/EmptyState";
 
@@ -10,9 +11,26 @@ const REASON_LABEL: Record<string, string> = {
   other: "أخرى",
 };
 
+const STATUS_LABEL: Record<ReportStatus, string> = {
+  new: "جديد",
+  "in-review": "قيد المراجعة",
+  resolved: "تمت المعالجة",
+};
+
+const STATUS_TONE: Record<ReportStatus, "terracotta" | "dark" | "sage"> = {
+  new: "terracotta",
+  "in-review": "dark",
+  resolved: "sage",
+};
+
+const NEXT_STATUS: Record<Exclude<ReportStatus, "resolved">, { status: ReportStatus; label: string }> = {
+  new: { status: "in-review", label: "ابدأي المراجعة" },
+  "in-review": { status: "resolved", label: "تمت المعالجة" },
+};
+
 export default function AdminReports() {
   const reports = useReportsStore((s) => s.reports);
-  const resolveReport = useReportsStore((s) => s.resolveReport);
+  const setReportStatus = useReportsStore((s) => s.setReportStatus);
 
   return (
     <div className="flex flex-col gap-5">
@@ -22,28 +40,36 @@ export default function AdminReports() {
         <EmptyState icon={<Flag size={26} />} title="لا توجد بلاغات" />
       ) : (
         <div className="flex flex-col gap-2.5">
-          {reports.map((r) => (
-            <div key={r.id} className="flex flex-col gap-2 rounded-2xl border border-line bg-white p-4">
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-body-sm font-semibold text-ink">{r.projectName}</p>
-                <Badge tone={r.resolved ? "sage" : "terracotta"}>{r.resolved ? "تمت المعالجة" : "جديد"}</Badge>
+          {reports.map((r) => {
+            const next = r.status === "resolved" ? null : NEXT_STATUS[r.status];
+            return (
+              <div key={r.id} className="flex flex-col gap-2 rounded-2xl border border-line bg-white p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-body-sm font-semibold text-ink">{r.projectName}</p>
+                  <div className="flex items-center gap-1.5">
+                    <Badge tone="sage" icon={r.reporterType === "seller" ? <Store size={11} /> : <User size={11} />}>
+                      {r.reporterType === "seller" ? "من المتجر" : "من زائر"}
+                    </Badge>
+                    <Badge tone={STATUS_TONE[r.status]}>{STATUS_LABEL[r.status]}</Badge>
+                  </div>
+                </div>
+                <p className="text-caption font-semibold text-ink-muted">{REASON_LABEL[r.reason]}</p>
+                <p className="text-body-sm text-ink-muted">{r.details}</p>
+                <div className="flex items-center justify-between">
+                  <span className="text-caption text-ink-muted">{r.reportedAt}</span>
+                  {next && (
+                    <button
+                      type="button"
+                      onClick={() => setReportStatus(r.id, next.status)}
+                      className="text-caption flex items-center gap-1 font-semibold text-deep-green"
+                    >
+                      <Check size={13} /> {next.label}
+                    </button>
+                  )}
+                </div>
               </div>
-              <p className="text-caption font-semibold text-ink-muted">{REASON_LABEL[r.reason]}</p>
-              <p className="text-body-sm text-ink-muted">{r.details}</p>
-              <div className="flex items-center justify-between">
-                <span className="text-caption text-ink-muted">{r.reportedAt}</span>
-                {!r.resolved && (
-                  <button
-                    type="button"
-                    onClick={() => resolveReport(r.id)}
-                    className="text-caption flex items-center gap-1 font-semibold text-deep-green"
-                  >
-                    <Check size={13} /> تمت المعالجة
-                  </button>
-                )}
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

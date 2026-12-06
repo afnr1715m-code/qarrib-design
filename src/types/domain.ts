@@ -111,13 +111,16 @@ export interface Banner {
 }
 
 export type ReportReason = "inappropriate-content" | "fraud-suspicion" | "fake-project" | "other";
+export type ReporterType = "customer" | "seller";
+export type ReportStatus = "new" | "in-review" | "resolved";
 
 export interface Report {
   id: string;
   projectId: string;
   projectName: string;
+  reporterType: ReporterType;
   reason: ReportReason;
   details: string;
   reportedAt: string;
-  resolved: boolean;
+  status: ReportStatus;
 }

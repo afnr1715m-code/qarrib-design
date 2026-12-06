@@ -1,13 +1,13 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import type { Report } from "../types/domain";
+import type { Report, ReportStatus } from "../types/domain";
 import { makeId } from "../lib/id";
 import { MOCK_REPORTS } from "../data/mockSeed";
 
 interface ReportsState {
   reports: Report[];
-  addReport: (input: Omit<Report, "id" | "reportedAt" | "resolved">) => void;
-  resolveReport: (id: string) => void;
+  addReport: (input: Omit<Report, "id" | "reportedAt" | "status">) => void;
+  setReportStatus: (id: string, status: ReportStatus) => void;
 }
 
 export const useReportsStore = create<ReportsState>()(
@@ -18,13 +18,13 @@ export const useReportsStore = create<ReportsState>()(
       addReport: (input) =>
         set({
           reports: [
-            { ...input, id: makeId("report"), reportedAt: new Date().toISOString().slice(0, 10), resolved: false },
+            { ...input, id: makeId("report"), reportedAt: new Date().toISOString().slice(0, 10), status: "new" },
             ...get().reports,
           ],
         }),
 
-      resolveReport: (id) =>
-        set({ reports: get().reports.map((r) => (r.id === id ? { ...r, resolved: true } : r)) }),
+      setReportStatus: (id, status) =>
+        set({ reports: get().reports.map((r) => (r.id === id ? { ...r, status } : r)) }),
     }),
     { name: "qarrib.reports" }
   )

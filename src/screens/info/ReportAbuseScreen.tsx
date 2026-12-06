@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Flag } from "lucide-react";
 import { useProjectsStore } from "../../store/projectsStore";
 import { useReportsStore } from "../../store/reportsStore";
+import { useAuthStore } from "../../store/authStore";
 import type { ReportReason } from "../../types/domain";
 import PillTabs from "../../components/ui/PillTabs";
 import Button from "../../components/ui/Button";
@@ -16,6 +17,8 @@ const REASONS: { value: ReportReason; label: string }[] = [
 export default function ReportAbuseScreen() {
   const allProjects = useProjectsStore((s) => s.projects);
   const addReport = useReportsStore((s) => s.addReport);
+  const role = useAuthStore((s) => s.role);
+  const reporterType = role === "seller" ? "seller" : "customer";
   const projects = useMemo(() => allProjects.filter((p) => p.status === "accepted"), [allProjects]);
 
   const [query, setQuery] = useState("");
@@ -32,7 +35,7 @@ export default function ReportAbuseScreen() {
 
   function handleSubmit() {
     if (!selectedProject) return;
-    addReport({ projectId: selectedProject.id, projectName: selectedProject.name, reason, details });
+    addReport({ projectId: selectedProject.id, projectName: selectedProject.name, reporterType, reason, details });
     setSubmitted(true);
   }
 
@@ -51,7 +54,10 @@ export default function ReportAbuseScreen() {
   return (
     <div className="mx-auto max-w-xl px-4 py-10 md:px-8">
       <h1 className="text-h1 mb-2 text-ink">الإبلاغ عن مشكلة</h1>
-      <p className="text-body-sm mb-6 text-ink-muted">أبلغينا عن أي مشروع يخالف سياسات المنصة.</p>
+      <p className="text-body-sm mb-1 text-ink-muted">أبلغينا عن أي مشروع يخالف سياسات المنصة.</p>
+      <p className="text-caption mb-6 font-semibold text-deep-green">
+        {reporterType === "seller" ? "بتقدّمين هذا البلاغ كصاحبة مشروع مسجّلة." : "بتقدّمين هذا البلاغ كزائرة."}
+      </p>
 
       <div className="flex flex-col gap-4">
         <label className="relative block">
