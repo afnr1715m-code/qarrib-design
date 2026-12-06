@@ -111,28 +111,27 @@ export default function ShopScreen() {
         </div>
 
         <div className="mt-3 flex flex-col gap-3 pb-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h1 className="text-h1 text-ink">{project.name}</h1>
-              {count > 0 && (
-                <div className="mt-1 flex items-center gap-1.5">
-                  <StarRating value={average} />
-                  <span className="text-caption text-ink-muted">
-                    {average} ({count} تقييم)
-                  </span>
-                </div>
-              )}
-            </div>
-            <a
-              href={waLink}
-              target="_blank"
-              rel="noreferrer"
-              onClick={() => incrementStat(project.id, "whatsappClicks")}
-              className="flex items-center gap-2 rounded-full bg-deep-green px-5 py-2.5 text-body-sm font-bold text-white transition-transform active:scale-95"
-            >
-              <MessageCircle size={16} /> تواصل عبر واتساب
-            </a>
+          <div>
+            <h1 className="text-h1 text-ink">{project.name}</h1>
+            {count > 0 && (
+              <div className="mt-1 flex items-center gap-1.5">
+                <StarRating value={average} />
+                <span className="text-caption text-ink-muted">
+                  {average} ({count} تقييم)
+                </span>
+              </div>
+            )}
           </div>
+
+          <a
+            href={waLink}
+            target="_blank"
+            rel="noreferrer"
+            onClick={() => incrementStat(project.id, "whatsappClicks")}
+            className="flex items-center justify-center gap-2 rounded-full bg-deep-green px-6 py-3.5 text-body font-bold text-white transition-transform active:scale-95 sm:w-fit"
+          >
+            <MessageCircle size={19} /> تواصل عبر واتساب
+          </a>
 
           <p className="text-body-sm text-ink-muted">{project.description}</p>
 
@@ -206,7 +205,7 @@ export default function ShopScreen() {
           {filteredProducts.length === 0 ? (
             <EmptyState icon={<StoreIcon size={26} />} title="لا توجد منتجات مطابقة" />
           ) : (
-            <div className="flex flex-wrap gap-4">
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
               {filteredProducts.map((p) => (
                 <ProductCard key={p.id} product={p} />
               ))}

@@ -10,7 +10,13 @@ import Badge from "../ui/Badge";
 import InitialsAvatar from "../ui/InitialsAvatar";
 import StarRating from "../ui/StarRating";
 
-export default function ProjectCard({ project, className = "" }: { project: Project; className?: string }) {
+export default function ProjectCard({
+  project,
+  className = "w-56 shrink-0",
+}: {
+  project: Project;
+  className?: string;
+}) {
   const categoryLabel = useCategoriesStore((s) => s.categories.find((c) => c.id === project.category)?.label);
   const userReviews = useReviewsStore((s) => s.byProject[project.id]);
   const { average, count } = useMemo(
@@ -21,7 +27,7 @@ export default function ProjectCard({ project, className = "" }: { project: Proj
   return (
     <Link
       to={`/shop/${project.slug}`}
-      className={`block w-56 shrink-0 overflow-hidden rounded-2xl bg-white shadow-card text-start ${className}`}
+      className={`block overflow-hidden rounded-2xl bg-white shadow-card text-start ${className}`}
     >
       <div className="relative h-32 w-full overflow-hidden bg-warm-beige">
         <img src={project.coverImage} alt="" className="h-full w-full object-cover" loading="lazy" />

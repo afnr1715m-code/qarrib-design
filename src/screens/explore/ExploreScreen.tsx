@@ -201,15 +201,15 @@ export default function ExploreScreen() {
       {resultCount === 0 ? (
         <EmptyState icon={<Search size={26} />} title="لا توجد نتائج" body="جربي تغيير كلمات البحث أو الفلاتر." />
       ) : mode === "products" ? (
-        <div className="flex flex-wrap gap-4">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
           {resultsProducts.map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}
         </div>
       ) : (
-        <div className="flex flex-wrap gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
           {resultsProjects.map((p) => (
-            <ProjectCard key={p.id} project={p} />
+            <ProjectCard key={p.id} project={p} className="w-full" />
           ))}
         </div>
       )}

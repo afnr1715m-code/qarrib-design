@@ -20,9 +20,9 @@ export default function ProductCard({ product, className = "" }: { product: Prod
   );
 
   return (
-    <div className={`w-40 shrink-0 ${className}`}>
+    <div className={className}>
       <Link to={href} className="block">
-        <div className="relative h-40 w-40 overflow-hidden rounded-2xl bg-warm-beige">
+        <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-warm-beige">
           <img src={product.images[0]} alt="" className="h-full w-full object-cover" loading="lazy" />
           {product.availability === "unavailable" && (
             <span className="absolute inset-0 flex items-center justify-center bg-ink/50 text-caption font-bold text-white">

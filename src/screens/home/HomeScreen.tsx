@@ -22,7 +22,6 @@ export default function HomeScreen() {
   const categories = useCategoriesStore((s) => s.categories);
   const cities = useCitiesStore((s) => s.cities);
   const selectedCity = usePreferencesStore((s) => s.selectedCity);
-  const setSelectedCity = usePreferencesStore((s) => s.setSelectedCity);
 
   const [query, setQuery] = useState("");
   const [heroCity, setHeroCity] = useState(selectedCity ?? "");
@@ -45,12 +44,6 @@ export default function HomeScreen() {
       .sort((a, b) => b.viewCount - a.viewCount)
       .slice(0, 8);
   }, [products, accepted]);
-
-  const cityGroups = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const p of accepted) counts.set(p.city, (counts.get(p.city) ?? 0) + 1);
-    return cities.filter((c) => counts.has(c)).map((c) => ({ city: c, count: counts.get(c)! }));
-  }, [accepted, cities]);
 
   function handleHeroSearch() {
     const params = new URLSearchParams();
@@ -128,32 +121,16 @@ export default function HomeScreen() {
           </section>
         )}
 
-        <section>
-          <SectionHeader
-            title="مشاريع بالقرب منك"
-            subtitle={selectedCity ? `في ${selectedCity}` : "اختاري مدينتك لرؤية أقرب المشاريع إليك"}
-          />
-          {nearYou.length > 0 ? (
+        {selectedCity && nearYou.length > 0 && (
+          <section>
+            <SectionHeader title="مشاريع بالقرب منك" subtitle={`في ${selectedCity}`} />
             <div className="scrollbar-none mt-4 flex gap-4 overflow-x-auto pb-1">
               {nearYou.map((p) => (
                 <ProjectCard key={p.id} project={p} />
               ))}
             </div>
-          ) : (
-            <div className="mt-4 flex flex-wrap gap-2">
-              {cities.slice(0, 8).map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => setSelectedCity(c)}
-                  className="text-body-sm rounded-full border border-line bg-white px-4 py-1.5 font-semibold text-ink transition-colors hover:border-primary-green"
-                >
-                  {c}
-                </button>
-              ))}
-            </div>
-          )}
-        </section>
+          </section>
+        )}
 
         <section>
           <SectionHeader title="انضمت حديثًا" onSeeAll={() => navigate("/explore?sort=newest")} />
@@ -166,26 +143,9 @@ export default function HomeScreen() {
 
         <section>
           <SectionHeader title="منتجات مختارة" onSeeAll={() => navigate("/explore?mode=products")} />
-          <div className="mt-4 flex flex-wrap gap-4">
+          <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
             {selectedProducts.map((p) => (
               <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
-        </section>
-
-        <section>
-          <SectionHeader title="استكشف حسب المدينة" />
-          <div className="mt-4 flex flex-wrap gap-2.5">
-            {cityGroups.map(({ city, count }) => (
-              <button
-                key={city}
-                type="button"
-                onClick={() => navigate(`/explore?city=${encodeURIComponent(city)}`)}
-                className="text-body-sm flex items-center gap-1.5 rounded-full border border-line bg-white px-4 py-2 font-semibold text-ink transition-colors hover:border-primary-green"
-              >
-                {city}
-                <span className="text-caption text-ink-muted">({count})</span>
-              </button>
             ))}
           </div>
         </section>
@@ -193,18 +153,21 @@ export default function HomeScreen() {
         {/* How it works */}
         <section className="rounded-3xl bg-light-sage/30 p-6 md:p-10">
           <SectionHeader title="كيف تطلبين من قَرِّب؟" />
-          <div className="mt-6 grid gap-6 sm:grid-cols-3">
+          <div className="mt-6 flex flex-col gap-4 sm:grid sm:grid-cols-3 sm:gap-6">
             {[
               { icon: Search, title: "استكشفي", body: "تصفّحي آلاف المشاريع والمنتجات المحلية حسب المدينة والتصنيف." },
               { icon: Store, title: "تعرّفي على المشروع", body: "ادخلي صفحة المتجر وشوفي المنتجات والتفاصيل والتقييمات." },
               { icon: MessageCircleMore, title: "تواصلي مباشرة", body: "أرسلي رسالة واتساب جاهزة لصاحب المشروع واتفقوا على التفاصيل." },
             ].map((step) => (
-              <div key={step.title} className="flex flex-col items-center gap-2 text-center">
-                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white text-deep-green shadow-card">
-                  <step.icon size={22} />
+              <div key={step.title} className="flex items-center gap-3 text-start sm:flex-col sm:items-center sm:gap-2 sm:text-center">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-deep-green shadow-card sm:h-14 sm:w-14">
+                  <step.icon size={18} className="sm:hidden" />
+                  <step.icon size={22} className="hidden sm:block" />
                 </span>
-                <p className="text-h3 text-ink">{step.title}</p>
-                <p className="text-body-sm text-ink-muted">{step.body}</p>
+                <div>
+                  <p className="text-body font-semibold text-ink sm:text-h3">{step.title}</p>
+                  <p className="text-caption text-ink-muted sm:text-body-sm">{step.body}</p>
+                </div>
               </div>
             ))}
           </div>

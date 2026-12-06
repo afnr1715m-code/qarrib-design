@@ -163,7 +163,9 @@ export default function ProductDetailScreen() {
             <h2 className="text-h2 mb-3 text-ink">منتجات أخرى من نفس المشروع</h2>
             <div className="scrollbar-none flex gap-4 overflow-x-auto pb-1">
               {similar.map((p) => (
-                <ProductCard key={p.id} product={p} />
+                <div key={p.id} className="w-40 shrink-0">
+                  <ProductCard product={p} />
+                </div>
               ))}
             </div>
           </div>

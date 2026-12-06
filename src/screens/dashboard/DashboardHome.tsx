@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Copy, Share2, Eye, ExternalLink, Clock, AlertTriangle, XCircle, Ban, Package, MousePointerClick, Users } from "lucide-react";
+import { Copy, Share2, Eye, ExternalLink, Clock, AlertTriangle, XCircle, Ban, MousePointerClick, Users } from "lucide-react";
 import { useAuthStore } from "../../store/authStore";
 import { useProjectsStore } from "../../store/projectsStore";
 import { useProductsStore } from "../../store/productsStore";
@@ -62,19 +62,19 @@ export default function DashboardHome() {
         <p className="text-body-sm text-ink-muted">هذا ملخص أداء متجرك على قَرِّب.</p>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3">
         {[
-          { icon: Package, label: "المنتجات", value: products.length },
-          { icon: Users, label: "زيارات المتجر", value: project.stats.visits },
-          { icon: Eye, label: "مشاهدات المنتجات", value: project.stats.productViews },
-          { icon: MousePointerClick, label: "نقرات واتساب", value: project.stats.whatsappClicks },
+          { icon: Users, label: "زيارات متجرك", value: project.stats.visits },
+          { icon: MousePointerClick, label: "تواصل عبر واتساب", value: project.stats.whatsappClicks },
         ].map((stat) => (
-          <div key={stat.label} className="flex flex-col gap-2 rounded-2xl border border-line bg-white p-4">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-warm-beige text-deep-green">
-              <stat.icon size={16} />
+          <div key={stat.label} className="flex items-center gap-3 rounded-2xl border border-line bg-white p-4">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-warm-beige text-deep-green">
+              <stat.icon size={17} />
             </span>
-            <p className="text-h2 text-ink">{stat.value.toLocaleString("ar-SA")}</p>
-            <p className="text-caption text-ink-muted">{stat.label}</p>
+            <div>
+              <p className="text-h2 text-ink">{stat.value.toLocaleString("ar-SA")}</p>
+              <p className="text-caption text-ink-muted">{stat.label}</p>
+            </div>
           </div>
         ))}
       </div>
@@ -131,7 +131,7 @@ export default function DashboardHome() {
           </div>
         )}
         <Link to="/dashboard/products" className="text-body-sm mt-3 inline-block font-semibold text-deep-green">
-          إدارة المنتجات ←
+          إدارة المنتجات ({products.length}) ←
         </Link>
       </div>
     </div>

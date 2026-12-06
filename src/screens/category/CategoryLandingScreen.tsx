@@ -90,7 +90,7 @@ export default function CategoryLandingScreen() {
               title="منتجات مختارة"
               onSeeAll={() => navigate(`/explore?mode=products&category=${category.id}`)}
             />
-            <div className="mt-4 flex flex-wrap gap-4">
+            <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
               {categoryProducts.map((p) => (
                 <ProductCard key={p.id} product={p} />
               ))}

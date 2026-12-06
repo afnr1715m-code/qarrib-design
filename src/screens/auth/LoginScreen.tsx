@@ -15,7 +15,7 @@ export default function LoginScreen() {
   const loginAsAdmin = useAuthStore((s) => s.loginAsAdmin);
 
   const [role, setRole] = useState<Role>("seller");
-  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
 
   function handleSubmit() {
@@ -24,7 +24,7 @@ export default function LoginScreen() {
       navigate("/admin");
       return;
     }
-    const match = projects.find((p) => p.ownerEmail.toLowerCase() === email.trim().toLowerCase());
+    const match = projects.find((p) => p.ownerPhone.replace(/\D/g, "") === phone.replace(/\D/g, ""));
     loginAsSeller(match?.id ?? projects[0]?.id ?? "proj1");
     navigate("/dashboard");
   }
@@ -50,13 +50,12 @@ export default function LoginScreen() {
 
       <div className="flex w-full flex-col gap-4">
         <label className="block">
-          <span className="text-body-sm font-semibold text-ink">البريد الإلكتروني</span>
+          <span className="text-body-sm font-semibold text-ink">رقم الجوال</span>
           <input
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
             dir="ltr"
-            type="email"
-            placeholder="you@example.com"
+            placeholder="05xxxxxxxx"
             className="text-body-sm mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 outline-none focus:border-primary-green"
           />
         </label>
@@ -71,7 +70,7 @@ export default function LoginScreen() {
             className="text-body-sm mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 outline-none focus:border-primary-green"
           />
         </label>
-        <p className="text-caption text-ink-muted">هذه معاينة توضيحية — أي بريد وكلمة مرور تعملان لتسجيل الدخول.</p>
+        <p className="text-caption text-ink-muted">هذه معاينة توضيحية — أي رقم جوال وكلمة مرور تعملان لتسجيل الدخول.</p>
 
         <Button variant="primary" size="lg" fullWidth onClick={handleSubmit}>
           دخول
