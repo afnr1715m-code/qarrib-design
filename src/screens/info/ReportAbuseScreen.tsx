@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Flag } from "lucide-react";
 import { useProjectsStore } from "../../store/projectsStore";
 import { useReportsStore } from "../../store/reportsStore";
@@ -15,14 +16,21 @@ const REASONS: { value: ReportReason; label: string }[] = [
 ];
 
 export default function ReportAbuseScreen() {
+  const [searchParams] = useSearchParams();
   const allProjects = useProjectsStore((s) => s.projects);
   const addReport = useReportsStore((s) => s.addReport);
   const role = useAuthStore((s) => s.role);
   const reporterType = role === "seller" ? "seller" : "customer";
   const projects = useMemo(() => allProjects.filter((p) => p.status === "accepted"), [allProjects]);
 
+  const preselectedSlug = searchParams.get("project");
+  const preselected = useMemo(
+    () => (preselectedSlug ? projects.find((p) => p.slug === preselectedSlug) : undefined),
+    [preselectedSlug, projects]
+  );
+
   const [query, setQuery] = useState("");
-  const [projectId, setProjectId] = useState<string | null>(null);
+  const [projectId, setProjectId] = useState<string | null>(preselected?.id ?? null);
   const [reason, setReason] = useState<ReportReason>("inappropriate-content");
   const [details, setDetails] = useState("");
   const [submitted, setSubmitted] = useState(false);

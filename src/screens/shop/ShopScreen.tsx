@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
-import { ArrowRight, MapPin, Clock, Truck, Store as StoreIcon, Share2, AtSign, Send } from "lucide-react";
+import { useParams, useNavigate, Link } from "react-router-dom";
+import { ArrowRight, MapPin, Clock, Truck, Store as StoreIcon, Share2, AtSign, Send, Flag } from "lucide-react";
 import { MessageCircle } from "lucide-react";
 import { useProjectsStore } from "../../store/projectsStore";
 import { useProductsStore } from "../../store/productsStore";
@@ -180,6 +180,13 @@ export default function ShopScreen() {
               )}
             </div>
           )}
+
+          <Link
+            to={`/report?project=${project.slug}`}
+            className="text-caption flex w-fit items-center gap-1 font-semibold text-ink-muted hover:text-terracotta"
+          >
+            <Flag size={12} /> الإبلاغ عن هذا المتجر
+          </Link>
         </div>
 
         {shopCategories.length > 1 && (
