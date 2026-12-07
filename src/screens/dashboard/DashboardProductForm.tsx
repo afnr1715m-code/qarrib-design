@@ -33,6 +33,7 @@ export default function DashboardProductForm() {
 
   const [name, setName] = useState(existing?.name ?? "");
   const [price, setPrice] = useState(existing?.price?.toString() ?? "");
+  const [salePrice, setSalePrice] = useState(existing?.salePrice?.toString() ?? "");
   const [description, setDescription] = useState(existing?.description ?? "");
   const mainCategories = getMainCategories(categories);
   const [category, setCategory] = useState(existing?.category ?? getSubcategories(categories, mainCategories[0]?.id ?? "other")[0]?.id ?? "other");
@@ -82,6 +83,7 @@ export default function DashboardProductForm() {
     const payload = {
       name: name.trim(),
       price: price.trim() ? Number(price) : undefined,
+      salePrice: salePrice.trim() ? Number(salePrice) : undefined,
       description: description.trim(),
       category,
       availability,
@@ -134,16 +136,33 @@ export default function DashboardProductForm() {
           />
         </label>
 
-        <label className="block">
-          <span className="text-body-sm font-semibold text-ink">السعر (اتركه فارغًا لعرض «السعر عند التواصل»)</span>
-          <input
-            value={price}
-            onChange={(e) => setPrice(e.target.value.replace(/[^\d.]/g, ""))}
-            dir="ltr"
-            placeholder="مثال: 85"
-            className="text-body-sm mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 outline-none focus:border-primary-green"
-          />
-        </label>
+        <div className="grid grid-cols-2 gap-3">
+          <label className="block">
+            <span className="text-body-sm font-semibold text-ink">السعر (اتركه فارغًا لعرض «السعر عند التواصل»)</span>
+            <input
+              value={price}
+              onChange={(e) => setPrice(e.target.value.replace(/[^\d.]/g, ""))}
+              dir="ltr"
+              placeholder="مثال: 85"
+              className="text-body-sm mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 outline-none focus:border-primary-green"
+            />
+          </label>
+          <label className="block">
+            <span className="text-body-sm font-semibold text-ink">السعر بعد الخصم (اختياري)</span>
+            <input
+              value={salePrice}
+              onChange={(e) => setSalePrice(e.target.value.replace(/[^\d.]/g, ""))}
+              dir="ltr"
+              placeholder="مثال: 65"
+              className="text-body-sm mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 outline-none focus:border-primary-green"
+            />
+          </label>
+        </div>
+        {salePrice.trim() && price.trim() && Number(salePrice) >= Number(price) && (
+          <p className="text-caption -mt-2 font-semibold text-terracotta">
+            لازم السعر بعد الخصم يكون أقل من السعر الأصلي عشان يظهر كخصم.
+          </p>
+        )}
 
         <label className="block">
           <span className="text-body-sm font-semibold text-ink">الوصف</span>

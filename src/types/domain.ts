@@ -78,6 +78,8 @@ export interface Product {
   images: string[];
   /** undefined → show "السعر عند التواصل" instead of a price. */
   price?: number;
+  /** Discounted price — shown alongside a struck-through `price` when lower than it. */
+  salePrice?: number;
   description: string;
   category: CategoryId;
   variants?: ProductVariantGroup[];

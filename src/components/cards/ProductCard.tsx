@@ -5,6 +5,7 @@ import { useProjectsStore } from "../../store/projectsStore";
 import { useReviewsStore } from "../../store/reviewsStore";
 import { mergeReviews, averageRating } from "../../lib/reviews";
 import { MOCK_PRODUCT_REVIEWS } from "../../data/mockSeed";
+import { hasDiscount, discountPercent } from "../../lib/price";
 import StarRating from "../ui/StarRating";
 
 export default function ProductCard({ product, className = "" }: { product: Product; className?: string }) {
@@ -29,6 +30,11 @@ export default function ProductCard({ product, className = "" }: { product: Prod
               غير متوفر حاليًا
             </span>
           )}
+          {hasDiscount(product) && (
+            <span className="absolute top-2 start-2 rounded-full bg-terracotta px-2 py-0.5 text-caption font-bold text-white">
+              خصم {discountPercent(product)}٪
+            </span>
+          )}
         </div>
       </Link>
       <Link to={href} className="mt-2.5 block">
@@ -40,9 +46,16 @@ export default function ProductCard({ product, className = "" }: { product: Prod
             <span className="text-caption text-ink-muted">({count})</span>
           </div>
         )}
-        <p className="text-body-sm mt-1 font-extrabold text-deep-green">
-          {product.price != null ? `${product.price} ر.س` : "السعر عند التواصل"}
-        </p>
+        {hasDiscount(product) ? (
+          <p className="mt-1 flex items-center gap-1.5">
+            <span className="text-body-sm font-extrabold text-deep-green">{product.salePrice} ر.س</span>
+            <span className="text-caption text-ink-muted line-through">{product.price} ر.س</span>
+          </p>
+        ) : (
+          <p className="text-body-sm mt-1 font-extrabold text-deep-green">
+            {product.price != null ? `${product.price} ر.س` : "السعر عند التواصل"}
+          </p>
+        )}
       </Link>
     </div>
   );

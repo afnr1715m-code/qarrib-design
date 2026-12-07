@@ -1,5 +1,6 @@
 import type { Category, CategoryId, Product, Project } from "../types/domain";
 import { categoryMatches } from "./categoryHierarchy";
+import { effectivePrice } from "./price";
 
 export type SortKey = "newest" | "featured" | "most-visited";
 export type DeliveryFilter = "all" | "delivery" | "pickup";
@@ -67,8 +68,9 @@ export function filterProducts(
     if (filters.city !== "all" && project.city !== filters.city) return false;
     if (filters.delivery === "delivery" && !project.deliveryOptions.delivery) return false;
     if (filters.delivery === "pickup" && !project.deliveryOptions.pickup) return false;
-    if (filters.priceMin != null && (p.price == null || p.price < filters.priceMin)) return false;
-    if (filters.priceMax != null && (p.price == null || p.price > filters.priceMax)) return false;
+    const price = effectivePrice(p);
+    if (filters.priceMin != null && (price == null || price < filters.priceMin)) return false;
+    if (filters.priceMax != null && (price == null || price > filters.priceMax)) return false;
     return true;
   });
 

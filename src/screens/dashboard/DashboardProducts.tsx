@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Plus, Pencil, Trash2, EyeOff, Eye, ArrowUp, ArrowDown, Package } from "lucide-react";
 import { useAuthStore } from "../../store/authStore";
 import { useProductsStore } from "../../store/productsStore";
+import { hasDiscount } from "../../lib/price";
 import Button from "../../components/ui/Button";
 import EmptyState from "../../components/ui/EmptyState";
 
@@ -46,8 +47,17 @@ export default function DashboardProducts() {
               <div className="min-w-0 flex-1">
                 <p className="text-body-sm truncate font-semibold text-ink">{p.name}</p>
                 <p className="text-caption text-ink-muted">
-                  {p.price != null ? `${p.price} ر.س` : "السعر عند التواصل"} ·{" "}
-                  {p.availability === "available" ? "متوفر" : "غير متوفر"}
+                  {hasDiscount(p) ? (
+                    <>
+                      <span className="font-semibold text-deep-green">{p.salePrice} ر.س</span>{" "}
+                      <span className="line-through">{p.price} ر.س</span>
+                    </>
+                  ) : p.price != null ? (
+                    `${p.price} ر.س`
+                  ) : (
+                    "السعر عند التواصل"
+                  )}{" "}
+                  · {p.availability === "available" ? "متوفر" : "غير متوفر"}
                   {p.isHidden && " · مخفي"}
                 </p>
               </div>

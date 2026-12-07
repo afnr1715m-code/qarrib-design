@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Check, X, AlertTriangle, Ban, Star, ExternalLink, MapPin, Phone, Mail, BadgeCheck } from "lucide-react";
+import { hasDiscount } from "../../lib/price";
 import { useProjectsStore } from "../../store/projectsStore";
 import { useProductsStore } from "../../store/productsStore";
 import { useCategoriesStore } from "../../store/categoriesStore";
@@ -95,7 +96,9 @@ export default function AdminProjectDetail() {
           <div key={p.id} className="flex items-center gap-3 rounded-xl border border-line bg-white p-2.5">
             <img src={p.images[0]} alt="" className="h-10 w-10 rounded-lg object-cover" />
             <p className="text-body-sm flex-1 truncate text-ink">{p.name}</p>
-            <span className="text-caption text-ink-muted">{p.price != null ? `${p.price} ر.س` : "عند التواصل"}</span>
+            <span className="text-caption text-ink-muted">
+              {hasDiscount(p) ? `${p.salePrice} ر.س (بدل ${p.price})` : p.price != null ? `${p.price} ر.س` : "عند التواصل"}
+            </span>
           </div>
         ))}
       </div>
