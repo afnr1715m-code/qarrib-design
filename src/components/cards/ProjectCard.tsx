@@ -47,7 +47,9 @@ export default function ProjectCard({
             )}
           </span>
           <p className="text-body truncate font-semibold text-ink">{project.name}</p>
-          {project.maroofNumber && <BadgeCheck size={14} className="shrink-0 text-deep-green" aria-label="موثّقة" />}
+          {project.maroofNumber && (
+            <BadgeCheck size={17} className="shrink-0" fill="#0a6e3d" stroke="white" strokeWidth={2} aria-label="موثّقة" />
+          )}
         </div>
         <p className="text-caption mt-2 flex items-center gap-1 text-ink-muted">
           <StoreIcon size={11} /> {categoryLabel} · {project.city}

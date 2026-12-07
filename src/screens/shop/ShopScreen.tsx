@@ -115,8 +115,8 @@ export default function ShopScreen() {
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-h1 text-ink">{project.name}</h1>
               {project.maroofNumber && (
-                <span className="text-caption flex items-center gap-1 rounded-full bg-light-sage/60 px-2.5 py-1 font-semibold text-deep-green">
-                  <BadgeCheck size={12} /> موثّقة
+                <span className="text-caption flex items-center gap-1.5 rounded-full bg-deep-green px-2.5 py-1 font-semibold text-white">
+                  <BadgeCheck size={14} fill="white" stroke="#0a6e3d" strokeWidth={2} /> موثّقة
                 </span>
               )}
             </div>
