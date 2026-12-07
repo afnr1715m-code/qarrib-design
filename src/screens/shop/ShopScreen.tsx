@@ -210,7 +210,7 @@ export default function ShopScreen() {
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="ابحثي داخل منتجات هذا المتجر"
+            placeholder="ابحث داخل منتجات هذا المتجر"
             className="text-body-sm w-full max-w-sm rounded-full border border-line bg-white px-4 py-2.5 outline-none focus:border-primary-green"
           />
         </div>

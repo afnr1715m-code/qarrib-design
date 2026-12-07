@@ -71,7 +71,7 @@ export default function HomeScreen() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleHeroSearch()}
-                placeholder="ابحثي عن منتج أو مشروع..."
+                placeholder="ابحث عن منتج أو مشروع..."
                 className="text-body-sm w-full bg-transparent text-ink outline-none placeholder:text-ink-muted"
               />
             </div>
@@ -152,12 +152,12 @@ export default function HomeScreen() {
 
         {/* How it works */}
         <section className="rounded-3xl bg-light-sage/30 p-6 md:p-10">
-          <SectionHeader title="كيف تطلبين من قَرِّب؟" />
+          <SectionHeader title="كيف تطلب من قَرِّب؟" />
           <div className="mt-6 flex flex-col gap-4 sm:grid sm:grid-cols-3 sm:gap-6">
             {[
-              { icon: Search, title: "استكشفي", body: "تصفّحي آلاف المشاريع والمنتجات المحلية حسب المدينة والتصنيف." },
-              { icon: Store, title: "تعرّفي على المشروع", body: "ادخلي صفحة المتجر وشوفي المنتجات والتفاصيل والتقييمات." },
-              { icon: MessageCircleMore, title: "تواصلي مباشرة", body: "أرسلي رسالة واتساب جاهزة لصاحب المشروع واتفقوا على التفاصيل." },
+              { icon: Search, title: "استكشف", body: "تصفّح آلاف المشاريع والمنتجات المحلية حسب المدينة والتصنيف." },
+              { icon: Store, title: "تعرّف على المشروع", body: "ادخل صفحة المتجر وشوف المنتجات والتفاصيل والتقييمات." },
+              { icon: MessageCircleMore, title: "تواصل مباشرة", body: "أرسل رسالة واتساب جاهزة لصاحب المشروع واتفقوا على التفاصيل." },
             ].map((step) => (
               <div key={step.title} className="flex items-center gap-3 text-start sm:flex-col sm:items-center sm:gap-2 sm:text-center">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-deep-green shadow-card sm:h-14 sm:w-14">

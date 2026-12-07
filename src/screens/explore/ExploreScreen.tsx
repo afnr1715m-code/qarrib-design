@@ -83,7 +83,7 @@ export default function ExploreScreen() {
             onFocus={() => setShowSuggestions(true)}
             onBlur={() => window.setTimeout(() => setShowSuggestions(false), 150)}
             onKeyDown={(e) => e.key === "Enter" && commitSearch(filters.query)}
-            placeholder="ابحثي عن منتج أو مشروع منزلي"
+            placeholder="ابحث عن منتج أو مشروع منزلي"
             className="text-body w-full bg-transparent text-ink outline-none placeholder:text-ink-muted"
           />
         </div>
@@ -199,7 +199,7 @@ export default function ExploreScreen() {
       <p className="text-body-sm text-ink-muted">{resultCount} نتيجة</p>
 
       {resultCount === 0 ? (
-        <EmptyState icon={<Search size={26} />} title="لا توجد نتائج" body="جربي تغيير كلمات البحث أو الفلاتر." />
+        <EmptyState icon={<Search size={26} />} title="لا توجد نتائج" body="جرّب تغيير كلمات البحث أو الفلاتر." />
       ) : mode === "products" ? (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
           {resultsProducts.map((p) => (

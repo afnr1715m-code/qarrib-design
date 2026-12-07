@@ -51,7 +51,7 @@ export default function AdminProjects() {
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="ابحثي باسم المشروع"
+          placeholder="ابحث باسم المشروع"
           className="text-body-sm w-full bg-transparent outline-none"
         />
       </div>

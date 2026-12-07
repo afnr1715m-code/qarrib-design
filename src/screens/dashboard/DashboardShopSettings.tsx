@@ -159,7 +159,7 @@ export default function DashboardShopSettings() {
             <BadgeCheck size={15} className="text-deep-green" /> رقم توثيق معروف (اختياري)
           </span>
           <p className="text-caption mt-1 mb-2 text-ink-muted">
-            إذا مسجّلة في منصة "معروف" الحكومية للأسر المنتجة، أضيفي رقم توثيقك ليظهر شارة "موثّقة" في متجرك وتطمّنين عميلاتك أكثر.
+            إذا مسجّل في منصة "معروف" الحكومية للأسر المنتجة، أضف رقم توثيقك ليظهر شارة "موثّقة" في متجرك وتطمّن عملاءك أكثر.
           </p>
           <input
             value={maroofNumber}

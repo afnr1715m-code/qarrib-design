@@ -34,7 +34,7 @@ export default function AdminProjectDetail() {
         <div className="mb-5 flex items-center gap-2 rounded-2xl border border-terracotta bg-terracotta-soft/30 p-3.5">
           <AlertTriangle size={16} className="shrink-0 text-terracotta" />
           <p className="text-body-sm font-semibold text-terracotta">
-            تنبيه: رقم جوال صاحبة هذا المشروع مرتبط بمشروع سابق تم رفضه أو إيقافه — راجعي بعناية قبل القبول.
+            تنبيه: رقم جوال صاحب هذا المشروع مرتبط بمشروع سابق تم رفضه أو إيقافه — راجع بعناية قبل القبول.
           </p>
         </div>
       )}

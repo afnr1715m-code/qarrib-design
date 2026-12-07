@@ -16,7 +16,7 @@ export default function SellerDashboardLayout() {
     <DashboardShell
       navItems={NAV_ITEMS}
       roleOk={role === "seller"}
-      guardTitle="سجّلي دخولك كصاحبة مشروع"
+      guardTitle="سجّل دخولك كصاحب مشروع"
       guardBody="هذه اللوحة مخصصة لأصحاب المشاريع المسجّلين في قَرِّب لإدارة متاجرهم."
     />
   );

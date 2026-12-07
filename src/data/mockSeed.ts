@@ -40,7 +40,7 @@ export const MOCK_BANNERS: Banner[] = [
     id: "banner3",
     image: coffee1,
     title: "قهوة مختصة محمصة محليًا",
-    linkLabel: "تصفّحي المشاريع",
+    linkLabel: "تصفّح المشاريع",
     linkTo: "/explore?category=coffee",
   },
 ];

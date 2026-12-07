@@ -19,7 +19,7 @@ export default function AdminLayout() {
     <DashboardShell
       navItems={NAV_ITEMS}
       roleOk={role === "admin"}
-      guardTitle="سجّلي دخولك كمشرفة"
+      guardTitle="سجّل دخولك كمشرف"
       guardBody="هذه اللوحة مخصصة لفريق إدارة منصة قَرِّب."
     />
   );

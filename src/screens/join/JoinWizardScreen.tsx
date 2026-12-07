@@ -79,7 +79,7 @@ export default function JoinWizardScreen() {
         </span>
         <h1 className="text-h1 text-ink">طلبك قيد المراجعة!</h1>
         <p className="text-body-sm text-ink-muted">
-          شكرًا لانضمامك لقَرِّب. سيقوم فريقنا بمراجعة بيانات مشروعك، وسيتم تفعيل صفحتك بعد الموافقة. تقدرين تضيفين شعار
+          شكرًا لانضمامك لقَرِّب. سيقوم فريقنا بمراجعة بيانات مشروعك، وسيتم تفعيل صفحتك بعد الموافقة. تقدر تضيف شعار
           متجرك ومنتجاتك الآن من لوحة التحكم.
         </p>
         <Button variant="primary" size="lg" onClick={() => navigate("/dashboard")}>
@@ -209,7 +209,7 @@ export default function JoinWizardScreen() {
             />
           </label>
           <p className="text-caption text-ink-muted">
-            تقدرين تضيفين شعار متجرك وصور منتجاتك لاحقًا من لوحة التحكم — خلينا نوافق على مشروعك أول.
+            تقدر تضيف شعار متجرك وصور منتجاتك لاحقًا من لوحة التحكم — خلّنا نوافق على مشروعك أول.
           </p>
           <div className="flex gap-2">
             <Button variant="outline" size="lg" fullWidth onClick={() => setStep(1)}>

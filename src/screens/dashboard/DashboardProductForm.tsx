@@ -135,7 +135,7 @@ export default function DashboardProductForm() {
         </label>
 
         <label className="block">
-          <span className="text-body-sm font-semibold text-ink">السعر (اتركيه فارغًا لعرض «السعر عند التواصل»)</span>
+          <span className="text-body-sm font-semibold text-ink">السعر (اتركه فارغًا لعرض «السعر عند التواصل»)</span>
           <input
             value={price}
             onChange={(e) => setPrice(e.target.value.replace(/[^\d.]/g, ""))}

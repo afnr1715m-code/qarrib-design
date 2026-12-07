@@ -117,7 +117,7 @@ export default function CategoryLandingScreen() {
             icon={<ChevronLeft size={16} />}
             onClick={() => navigate(`/explore?category=${category.id}`)}
           >
-            تصفّحي كل منتجات {category.label}
+            تصفّح كل منتجات {category.label}
           </Button>
         </div>
       </div>

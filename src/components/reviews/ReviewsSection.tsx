@@ -42,7 +42,7 @@ export default function ReviewsSection({
             onClick={() => setOpen(true)}
             className="text-body-sm flex items-center gap-1.5 font-semibold text-deep-green"
           >
-            <MessageSquarePlus size={15} /> أضيفي تقييمك
+            <MessageSquarePlus size={15} /> أضف تقييمك
           </button>
         )}
       </div>
@@ -90,7 +90,7 @@ export default function ReviewsSection({
       )}
 
       {reviews.length === 0 ? (
-        <EmptyState icon={<Star size={22} />} title="لا توجد تقييمات بعد" body="كوني أول من يشارك رأيها." />
+        <EmptyState icon={<Star size={22} />} title="لا توجد تقييمات بعد" body="كن أول من يشارك رأيه." />
       ) : (
         <div className="scrollbar-none flex gap-3 overflow-x-auto pb-1">
           {reviews.map((r) => (

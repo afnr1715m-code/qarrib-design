@@ -37,7 +37,7 @@ export default function DashboardProducts() {
       </div>
 
       {products.length === 0 ? (
-        <EmptyState icon={<Package size={26} />} title="لا توجد منتجات بعد" body="أضيفي أول منتج ليظهر في متجرك." />
+        <EmptyState icon={<Package size={26} />} title="لا توجد منتجات بعد" body="أضف أول منتج ليظهر في متجرك." />
       ) : (
         <div className="flex flex-col gap-2.5">
           {products.map((p, i) => (

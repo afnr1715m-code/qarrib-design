@@ -81,7 +81,7 @@ export default function ReportAbuseScreen() {
       <h1 className="text-h1 mb-2 text-ink">الإبلاغ عن مشكلة</h1>
       <p className="text-body-sm mb-1 text-ink-muted">أبلغينا عن أي مشروع يخالف سياسات المنصة.</p>
       <p className="text-caption mb-6 font-semibold text-deep-green">
-        {reporterType === "seller" ? "بتقدّمين هذا البلاغ كصاحبة مشروع مسجّلة." : "بتقدّمين هذا البلاغ كزائرة."}
+        {reporterType === "seller" ? "بتقدّم هذا البلاغ كصاحب مشروع مسجّل." : "بتقدّم هذا البلاغ كزائر."}
       </p>
 
       <div className="flex flex-col gap-4">
@@ -93,7 +93,7 @@ export default function ReportAbuseScreen() {
               setQuery(e.target.value);
               setProjectId(null);
             }}
-            placeholder="ابحثي عن اسم المشروع..."
+            placeholder="ابحث عن اسم المشروع..."
             className="text-body-sm mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 outline-none focus:border-primary-green"
           />
           {matches.length > 0 && !projectId && (
@@ -133,7 +133,7 @@ export default function ReportAbuseScreen() {
         <div className="rounded-2xl border border-line bg-warm-cream p-4">
           <p className="text-body-sm font-semibold text-ink">بياناتك للتواصل (اختياري)</p>
           <p className="text-caption mt-1 mb-3 text-ink-muted">
-            اتركي اسمك ورقم جوالك إذا تبين فريق قَرِّب يتواصل معك بخصوص هذا البلاغ.
+            اترك اسمك ورقم جوالك إذا تبي فريق قَرِّب يتواصل معك بخصوص هذا البلاغ.
           </p>
           <div className="flex flex-col gap-3">
             <label className="block">

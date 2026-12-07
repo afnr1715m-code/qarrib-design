@@ -25,7 +25,7 @@ const STATUS_TONE: Record<ReportStatus, "terracotta" | "dark" | "sage"> = {
 };
 
 const NEXT_STATUS: Record<Exclude<ReportStatus, "resolved">, { status: ReportStatus; label: string }> = {
-  new: { status: "in-review", label: "ابدأي المراجعة" },
+  new: { status: "in-review", label: "ابدأ المراجعة" },
   "in-review": { status: "resolved", label: "تمت المعالجة" },
 };
 
