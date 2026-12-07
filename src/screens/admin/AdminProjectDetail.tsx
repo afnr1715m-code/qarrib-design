@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { Check, X, AlertTriangle, Ban, Star, ExternalLink, MapPin, Phone, Mail } from "lucide-react";
+import { Check, X, AlertTriangle, Ban, Star, ExternalLink, MapPin, Phone, Mail, BadgeCheck } from "lucide-react";
 import { useProjectsStore } from "../../store/projectsStore";
 import { useProductsStore } from "../../store/productsStore";
 import { useCategoriesStore } from "../../store/categoriesStore";
@@ -28,6 +28,15 @@ export default function AdminProjectDetail() {
         <Badge tone={project.status === "accepted" ? "green" : "sage"}>{PROJECT_STATUS_LABEL[project.status]}</Badge>
       </div>
 
+      {project.isFlagged && (
+        <div className="mb-5 flex items-center gap-2 rounded-2xl border border-terracotta bg-terracotta-soft/30 p-3.5">
+          <AlertTriangle size={16} className="shrink-0 text-terracotta" />
+          <p className="text-body-sm font-semibold text-terracotta">
+            تنبيه: رقم جوال صاحبة هذا المشروع مرتبط بمشروع سابق تم رفضه أو إيقافه — راجعي بعناية قبل القبول.
+          </p>
+        </div>
+      )}
+
       <div className="mb-5 flex items-center gap-4">
         <img src={project.coverImage} alt="" className="h-24 w-32 rounded-2xl object-cover" />
         <div>
@@ -48,6 +57,11 @@ export default function AdminProjectDetail() {
         <p className="text-caption flex items-center gap-1.5 text-ink-muted">
           <MapPin size={13} /> رابط المتجر: qarrib.sa/shop/{project.slug}
         </p>
+        {project.maroofNumber && (
+          <p className="text-caption flex items-center gap-1.5 font-semibold text-deep-green">
+            <BadgeCheck size={13} /> رقم توثيق معروف: {project.maroofNumber}
+          </p>
+        )}
       </div>
 
       <div className="mb-6 flex flex-wrap gap-2">

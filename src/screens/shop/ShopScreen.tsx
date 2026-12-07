@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
-import { ArrowRight, MapPin, Clock, Truck, Store as StoreIcon, Share2, AtSign, Send, Flag } from "lucide-react";
+import { ArrowRight, MapPin, Clock, Truck, Store as StoreIcon, Share2, AtSign, Send, Flag, BadgeCheck } from "lucide-react";
 import { MessageCircle } from "lucide-react";
 import { useProjectsStore } from "../../store/projectsStore";
 import { useProductsStore } from "../../store/productsStore";
@@ -112,7 +112,14 @@ export default function ShopScreen() {
 
         <div className="mt-3 flex flex-col gap-3 pb-6">
           <div>
-            <h1 className="text-h1 text-ink">{project.name}</h1>
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-h1 text-ink">{project.name}</h1>
+              {project.maroofNumber && (
+                <span className="text-caption flex items-center gap-1 rounded-full bg-light-sage/60 px-2.5 py-1 font-semibold text-deep-green">
+                  <BadgeCheck size={12} /> موثّقة
+                </span>
+              )}
+            </div>
             {count > 0 && (
               <div className="mt-1 flex items-center gap-1.5">
                 <StarRating value={average} />

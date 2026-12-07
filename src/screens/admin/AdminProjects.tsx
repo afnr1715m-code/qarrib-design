@@ -91,6 +91,11 @@ export default function AdminProjects() {
                 <p className="text-caption text-ink-muted">{p.city}</p>
               </div>
               <Badge tone={STATUS_TONE[p.status]}>{PROJECT_STATUS_LABEL[p.status]}</Badge>
+              {p.isFlagged && (
+                <Badge tone="terracotta" icon={<AlertTriangle size={11} />}>
+                  رقم له سجل سابق
+                </Badge>
+              )}
               <div className="flex items-center gap-1">
                 <Link to={`/admin/projects/${p.id}`} className="flex h-8 w-8 items-center justify-center rounded-full text-ink-muted" aria-label="عرض">
                   <Eye size={15} />

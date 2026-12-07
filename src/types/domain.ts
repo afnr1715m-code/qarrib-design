@@ -42,6 +42,10 @@ export interface Project {
   description: string;
   status: ProjectStatus;
   isFeatured?: boolean;
+  /** Free government "معروف" registration number for home-based businesses — optional, shown as a verified badge when present. */
+  maroofNumber?: string;
+  /** Set automatically if the owner's phone was already tied to a rejected/suspended project — flags the pending submission for closer admin review. */
+  isFlagged?: boolean;
   /** ISO date — drives the "انضمت حديثًا" section. */
   joinedAt: string;
   deliveryOptions: {

@@ -22,11 +22,18 @@ export const useProjectsStore = create<ProjectsState>()(
 
       addProject: (draft) => {
         const id = makeId("proj");
+        const normalizedPhone = draft.ownerPhone.replace(/\D/g, "");
+        const hasPriorStrike = get().projects.some(
+          (p) =>
+            (p.status === "rejected" || p.status === "suspended") &&
+            p.ownerPhone.replace(/\D/g, "") === normalizedPhone
+        );
         const project: Project = {
           ...draft,
           id,
           status: "pending",
           isFeatured: false,
+          isFlagged: hasPriorStrike,
           joinedAt: new Date().toISOString().slice(0, 10),
           stats: { visits: 0, productViews: 0, whatsappClicks: 0 },
         };

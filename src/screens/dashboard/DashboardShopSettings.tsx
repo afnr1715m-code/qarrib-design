@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ImagePlus, X } from "lucide-react";
+import { ImagePlus, X, BadgeCheck } from "lucide-react";
 import { useAuthStore } from "../../store/authStore";
 import { useProjectsStore } from "../../store/projectsStore";
 import { slugify } from "../../lib/slug";
@@ -32,6 +32,7 @@ export default function DashboardShopSettings() {
   const [slug, setSlug] = useState(project?.slug ?? "");
   const [logoImage, setLogoImage] = useState(project?.logoImage ?? "");
   const [coverImage, setCoverImage] = useState(project?.coverImage ?? "");
+  const [maroofNumber, setMaroofNumber] = useState(project?.maroofNumber ?? "");
   const [saved, setSaved] = useState(false);
 
   if (!project) return null;
@@ -52,6 +53,7 @@ export default function DashboardShopSettings() {
       slug: slugify(slug) || project!.slug,
       logoImage,
       coverImage,
+      maroofNumber: maroofNumber.trim() || undefined,
     });
     setSaved(true);
     window.setTimeout(() => setSaved(false), 1800);
@@ -149,6 +151,22 @@ export default function DashboardShopSettings() {
             onChange={(e) => setWorkingHoursLabel(e.target.value)}
             placeholder="مثال: السبت - الخميس: ٩ص - ٩م"
             className="text-body-sm mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 outline-none focus:border-primary-green"
+          />
+        </label>
+
+        <label className="block rounded-2xl border border-line bg-white p-4">
+          <span className="text-body-sm flex items-center gap-1.5 font-semibold text-ink">
+            <BadgeCheck size={15} className="text-deep-green" /> رقم توثيق معروف (اختياري)
+          </span>
+          <p className="text-caption mt-1 mb-2 text-ink-muted">
+            إذا مسجّلة في منصة "معروف" الحكومية للأسر المنتجة، أضيفي رقم توثيقك ليظهر شارة "موثّقة" في متجرك وتطمّنين عميلاتك أكثر.
+          </p>
+          <input
+            value={maroofNumber}
+            onChange={(e) => setMaroofNumber(e.target.value)}
+            dir="ltr"
+            placeholder="مثال: MAROOF-123456"
+            className="text-body-sm w-full rounded-xl border border-line bg-white px-3.5 py-2.5 outline-none focus:border-primary-green"
           />
         </label>
 

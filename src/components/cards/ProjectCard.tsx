@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
-import { MapPin, Truck, Store as StoreIcon } from "lucide-react";
+import { MapPin, Truck, Store as StoreIcon, BadgeCheck } from "lucide-react";
 import type { Project } from "../../types/domain";
 import { useCategoriesStore } from "../../store/categoriesStore";
 import { useReviewsStore } from "../../store/reviewsStore";
@@ -47,6 +47,7 @@ export default function ProjectCard({
             )}
           </span>
           <p className="text-body truncate font-semibold text-ink">{project.name}</p>
+          {project.maroofNumber && <BadgeCheck size={14} className="shrink-0 text-deep-green" aria-label="موثّقة" />}
         </div>
         <p className="text-caption mt-2 flex items-center gap-1 text-ink-muted">
           <StoreIcon size={11} /> {categoryLabel} · {project.city}
