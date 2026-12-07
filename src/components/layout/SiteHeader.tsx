@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { ChevronDown, Menu, X } from "lucide-react";
+import { ChevronDown, Menu, X, MapPin } from "lucide-react";
 import HorizontalLogo from "../HorizontalLogo";
 import Button from "../ui/Button";
 import { useCategoriesStore } from "../../store/categoriesStore";
 import { useCitiesStore } from "../../store/citiesStore";
 import { usePreferencesStore } from "../../store/preferencesStore";
 import { getMainCategories, getSubcategories } from "../../lib/categoryHierarchy";
+import { detectCity } from "../../lib/geoCity";
 
 function useClickOutside(onOutside: () => void) {
   const ref = useRef<HTMLDivElement>(null);
@@ -74,21 +75,37 @@ function CategoriesMenu() {
   );
 }
 
-function CityMenu() {
+function CityMenu({ prominent = false }: { prominent?: boolean }) {
   const cities = useCitiesStore((s) => s.cities);
   const selectedCity = usePreferencesStore((s) => s.selectedCity);
   const setSelectedCity = usePreferencesStore((s) => s.setSelectedCity);
+  const autoDetectAttempted = usePreferencesStore((s) => s.cityAutoDetectAttempted);
+  const markAutoDetectAttempted = usePreferencesStore((s) => s.markCityAutoDetectAttempted);
   const [open, setOpen] = useState(false);
   const ref = useClickOutside(() => setOpen(false));
+
+  useEffect(() => {
+    if (selectedCity || autoDetectAttempted) return;
+    markAutoDetectAttempted();
+    detectCity(cities).then((city) => {
+      if (city) setSelectedCity(city);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div className="relative" ref={ref}>
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="text-body-sm flex items-center gap-1 font-semibold text-ink transition-colors hover:text-deep-green"
+        className={
+          prominent
+            ? "text-body-sm flex items-center gap-1.5 rounded-full border border-line bg-white px-3.5 py-1.5 font-semibold text-deep-green shadow-card transition-colors hover:border-deep-green"
+            : "text-body-sm flex items-center gap-1 font-semibold text-ink transition-colors hover:text-deep-green"
+        }
       >
-        {selectedCity ?? "كل المدن"}
+        <MapPin size={prominent ? 15 : 14} className={prominent ? "shrink-0" : "hidden"} />
+        {selectedCity ?? "كل مدن المملكة"}
         <ChevronDown size={15} className={`transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
@@ -103,7 +120,7 @@ function CityMenu() {
               !selectedCity ? "text-deep-green" : "text-ink-muted"
             }`}
           >
-            كل المدن
+            كل مدن المملكة
           </button>
           {cities.map((city) => (
             <button
@@ -132,9 +149,12 @@ export default function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-warm-cream/95 backdrop-blur-sm">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 md:h-20 md:px-8">
-        <Link to="/" aria-label="قَرِّب">
-          <HorizontalLogo />
-        </Link>
+        <div className="flex items-center gap-3">
+          <Link to="/" aria-label="قَرِّب">
+            <HorizontalLogo />
+          </Link>
+          <CityMenu prominent />
+        </div>
 
         <nav className="hidden items-center gap-6 md:flex">
           <NavLink
@@ -155,7 +175,6 @@ export default function SiteHeader() {
             استكشف المشاريع
           </NavLink>
           <CategoriesMenu />
-          <CityMenu />
         </nav>
 
         <div className="hidden items-center gap-4 md:flex">
@@ -189,7 +208,6 @@ export default function SiteHeader() {
               استكشف المشاريع
             </Link>
             <CategoriesMenu />
-            <CityMenu />
             <Link to="/login" onClick={() => setMobileOpen(false)} className="text-body-sm font-semibold text-ink">
               تسجيل الدخول
             </Link>
