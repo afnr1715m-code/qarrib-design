@@ -5,6 +5,7 @@ import { useAuthStore } from "../../store/authStore";
 import { useProjectsStore } from "../../store/projectsStore";
 import PillTabs from "../../components/ui/PillTabs";
 import Button from "../../components/ui/Button";
+import BackLink from "../../components/ui/BackLink";
 
 type Role = "seller" | "admin";
 
@@ -30,7 +31,8 @@ export default function LoginScreen() {
   }
 
   return (
-    <div className="mx-auto flex max-w-md flex-col items-center gap-6 px-4 py-16 md:px-8">
+    <div className="mx-auto flex max-w-md flex-col items-center gap-6 px-4 py-10 md:px-8">
+      <BackLink className="me-auto mb-0" />
       <span className="flex h-16 w-16 items-center justify-center rounded-full bg-light-sage/60 text-deep-green">
         {role === "seller" ? <Store size={26} /> : <ShieldCheck size={26} />}
       </span>

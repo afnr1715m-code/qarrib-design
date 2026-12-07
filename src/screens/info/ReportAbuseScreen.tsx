@@ -7,6 +7,7 @@ import { useAuthStore } from "../../store/authStore";
 import type { ReportReason } from "../../types/domain";
 import PillTabs from "../../components/ui/PillTabs";
 import Button from "../../components/ui/Button";
+import BackLink from "../../components/ui/BackLink";
 
 const REASONS: { value: ReportReason; label: string }[] = [
   { value: "inappropriate-content", label: "محتوى غير لائق" },
@@ -76,6 +77,7 @@ export default function ReportAbuseScreen() {
 
   return (
     <div className="mx-auto max-w-xl px-4 py-10 md:px-8">
+      <BackLink />
       <h1 className="text-h1 mb-2 text-ink">الإبلاغ عن مشكلة</h1>
       <p className="text-body-sm mb-1 text-ink-muted">أبلغينا عن أي مشروع يخالف سياسات المنصة.</p>
       <p className="text-caption mb-6 font-semibold text-deep-green">

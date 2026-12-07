@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
+import BackLink from "../../components/ui/BackLink";
 
 const FAQS = [
   {
@@ -33,6 +34,7 @@ export default function FaqScreen() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 md:px-8">
+      <BackLink />
       <h1 className="text-h1 mb-6 text-ink">الأسئلة الشائعة</h1>
       <div className="flex flex-col gap-2.5">
         {FAQS.map((item, idx) => {

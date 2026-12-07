@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { ChevronLeft, Search } from "lucide-react";
+import { ChevronLeft, Search, ArrowRight } from "lucide-react";
 import { useCategoriesStore } from "../../store/categoriesStore";
 import { useProjectsStore } from "../../store/projectsStore";
 import { useProductsStore } from "../../store/productsStore";
@@ -46,6 +46,18 @@ export default function CategoryLandingScreen() {
 
   return (
     <div className="pb-16">
+      <div className="border-b border-line bg-warm-cream">
+        <div className="mx-auto flex max-w-7xl items-center px-4 py-3 md:px-8">
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            className="text-body-sm flex items-center gap-1.5 font-semibold text-ink"
+          >
+            <ArrowRight size={18} /> رجوع
+          </button>
+        </div>
+      </div>
+
       <div className="relative h-48 w-full overflow-hidden bg-warm-beige md:h-64">
         <img src={category.image} alt="" className="h-full w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/20 to-transparent" />

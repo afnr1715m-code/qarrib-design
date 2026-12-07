@@ -7,6 +7,7 @@ import { useCategoriesStore } from "../../store/categoriesStore";
 import { PROJECT_STATUS_LABEL } from "../../lib/projectStatus";
 import Badge from "../../components/ui/Badge";
 import Button from "../../components/ui/Button";
+import BackLink from "../../components/ui/BackLink";
 import NotFoundScreen from "../NotFoundScreen";
 
 export default function AdminProjectDetail() {
@@ -23,6 +24,7 @@ export default function AdminProjectDetail() {
 
   return (
     <div className="mx-auto max-w-3xl">
+      <BackLink />
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-h1 text-ink">{project.name}</h1>
         <Badge tone={project.status === "accepted" ? "green" : "sage"}>{PROJECT_STATUS_LABEL[project.status]}</Badge>

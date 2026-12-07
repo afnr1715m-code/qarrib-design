@@ -1,3 +1,5 @@
+import BackLink from "../../components/ui/BackLink";
+
 const CONTENT: Record<"terms" | "privacy", { title: string; sections: { heading: string; body: string }[] }> = {
   terms: {
     title: "الشروط والأحكام",
@@ -48,6 +50,7 @@ export default function LegalScreen({ doc }: { doc: "terms" | "privacy" }) {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 md:px-8">
+      <BackLink />
       <h1 className="text-h1 mb-6 text-ink">{content.title}</h1>
       <div className="flex flex-col gap-6">
         {content.sections.map((s) => (

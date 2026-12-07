@@ -8,6 +8,7 @@ import { getMainCategories, getSubcategories } from "../../lib/categoryHierarchy
 import type { ProductAvailability, ProductVariantGroup } from "../../types/domain";
 import Button from "../../components/ui/Button";
 import PillTabs from "../../components/ui/PillTabs";
+import BackLink from "../../components/ui/BackLink";
 
 function readAsDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -98,6 +99,7 @@ export default function DashboardProductForm() {
 
   return (
     <div className="mx-auto max-w-2xl">
+      <BackLink />
       <h1 className="text-h1 mb-5 text-ink">{isEdit ? "تعديل المنتج" : "إضافة منتج"}</h1>
 
       <div className="flex flex-col gap-4">

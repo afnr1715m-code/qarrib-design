@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Phone, Mail, MessageCircle } from "lucide-react";
 import Button from "../../components/ui/Button";
+import BackLink from "../../components/ui/BackLink";
 
 export default function ContactScreen() {
   const [name, setName] = useState("");
@@ -9,6 +10,7 @@ export default function ContactScreen() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-10 md:px-8">
+      <BackLink />
       <h1 className="text-h1 mb-3 text-ink">تواصل معنا</h1>
       <p className="text-body-sm mb-6 text-ink-muted">عندك استفسار أو اقتراح؟ فريق قَرِّب يسعد بسماعك.</p>
 
