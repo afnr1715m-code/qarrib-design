@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Check, X, AlertTriangle, Ban, Star, ExternalLink, MapPin, Phone, Mail, BadgeCheck } from "lucide-react";
 import { hasDiscount } from "../../lib/price";
+import { arNum, arDate } from "../../lib/numerals";
 import { useProjectsStore } from "../../store/projectsStore";
 import { useProductsStore } from "../../store/productsStore";
 import { useCategoriesStore } from "../../store/categoriesStore";
@@ -44,7 +45,7 @@ export default function AdminProjectDetail() {
         <img src={project.coverImage} alt="" className="h-24 w-32 rounded-2xl object-cover" />
         <div>
           <p className="text-body-sm text-ink">{categoryLabel} · {project.city}</p>
-          <p className="text-caption text-ink-muted">انضم بتاريخ {project.joinedAt}</p>
+          <p className="text-caption text-ink-muted">انضم بتاريخ {arDate(project.joinedAt)}</p>
         </div>
       </div>
 
@@ -90,14 +91,18 @@ export default function AdminProjectDetail() {
         )}
       </div>
 
-      <p className="text-body-sm mb-3 font-semibold text-ink">منتجات المشروع ({products.length})</p>
+      <p className="text-body-sm mb-3 font-semibold text-ink">منتجات المشروع ({arNum(products.length)})</p>
       <div className="flex flex-col gap-2">
         {products.map((p) => (
           <div key={p.id} className="flex items-center gap-3 rounded-xl border border-line bg-white p-2.5">
             <img src={p.images[0]} alt="" className="h-10 w-10 rounded-lg object-cover" />
             <p className="text-body-sm flex-1 truncate text-ink">{p.name}</p>
             <span className="text-caption text-ink-muted">
-              {hasDiscount(p) ? `${p.salePrice} ر.س (بدل ${p.price})` : p.price != null ? `${p.price} ر.س` : "عند التواصل"}
+              {hasDiscount(p)
+                ? `${arNum(p.salePrice!)} ر.س (بدل ${arNum(p.price!)})`
+                : p.price != null
+                  ? `${arNum(p.price)} ر.س`
+                  : "عند التواصل"}
             </span>
           </div>
         ))}

@@ -8,6 +8,7 @@ import { useCitiesStore } from "../../store/citiesStore";
 import { useSearchHistoryStore } from "../../store/searchHistoryStore";
 import { filterProjects, filterProducts, searchSuggestions, DEFAULT_FILTERS, type ExploreFilters } from "../../lib/search";
 import { getMainCategories, getSubcategories } from "../../lib/categoryHierarchy";
+import { arNum } from "../../lib/numerals";
 import PillTabs from "../../components/ui/PillTabs";
 import ProjectCard from "../../components/cards/ProjectCard";
 import ProductCard from "../../components/cards/ProductCard";
@@ -196,7 +197,7 @@ export default function ExploreScreen() {
         </div>
       )}
 
-      <p className="text-body-sm text-ink-muted">{resultCount} نتيجة</p>
+      <p className="text-body-sm text-ink-muted">{arNum(resultCount)} نتيجة</p>
 
       {resultCount === 0 ? (
         <EmptyState icon={<Search size={26} />} title="لا توجد نتائج" body="جرّب تغيير كلمات البحث أو الفلاتر." />

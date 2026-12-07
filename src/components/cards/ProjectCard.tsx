@@ -6,6 +6,7 @@ import { useCategoriesStore } from "../../store/categoriesStore";
 import { useReviewsStore } from "../../store/reviewsStore";
 import { mergeReviews, averageRating } from "../../lib/reviews";
 import { MOCK_PROJECT_REVIEWS } from "../../data/mockSeed";
+import { arNum } from "../../lib/numerals";
 import Badge from "../ui/Badge";
 import InitialsAvatar from "../ui/InitialsAvatar";
 import StarRating from "../ui/StarRating";
@@ -57,7 +58,7 @@ export default function ProjectCard({
         {count > 0 && (
           <div className="mt-1.5 flex items-center gap-1">
             <StarRating value={average} size={11} />
-            <span className="text-caption text-ink-muted">({count})</span>
+            <span className="text-caption text-ink-muted">({arNum(count)})</span>
           </div>
         )}
         <p className="text-caption mt-1 line-clamp-2 text-ink-muted">{project.description}</p>

@@ -1,4 +1,5 @@
 import type { Review } from "../../types/domain";
+import { arDate } from "../../lib/numerals";
 import StarRating from "../ui/StarRating";
 
 export default function ReviewCard({ review }: { review: Review }) {
@@ -9,7 +10,7 @@ export default function ReviewCard({ review }: { review: Review }) {
         <StarRating value={review.rating} />
       </div>
       <p className="text-body-sm mt-2 text-ink-muted">{review.comment}</p>
-      <p className="text-caption mt-2 text-ink-muted/70">{review.date}</p>
+      <p className="text-caption mt-2 text-ink-muted/70">{arDate(review.date)}</p>
     </div>
   );
 }

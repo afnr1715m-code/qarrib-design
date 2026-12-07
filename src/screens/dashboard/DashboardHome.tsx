@@ -4,6 +4,7 @@ import { Copy, Share2, Eye, ExternalLink, Clock, AlertTriangle, XCircle, Ban, Mo
 import { useAuthStore } from "../../store/authStore";
 import { useProjectsStore } from "../../store/projectsStore";
 import { useProductsStore } from "../../store/productsStore";
+import { arNum } from "../../lib/numerals";
 import Button from "../../components/ui/Button";
 import EmptyState from "../../components/ui/EmptyState";
 
@@ -16,7 +17,7 @@ const STATUS_SCREENS = {
   "needs-info": {
     icon: AlertTriangle,
     title: "يلزم استكمال بعض البيانات",
-    body: "يحتاج فريق المراجعة معلومات إضافية عن مشروعك. تواصلي مع الدعم لمعرفة التفاصيل المطلوبة.",
+    body: "يحتاج فريق المراجعة معلومات إضافية عن مشروعك. تواصل مع الدعم لمعرفة التفاصيل المطلوبة.",
   },
   rejected: {
     icon: XCircle,
@@ -26,7 +27,7 @@ const STATUS_SCREENS = {
   suspended: {
     icon: Ban,
     title: "تم إيقاف متجرك مؤقتًا",
-    body: "تم إيقاف ظهور متجرك على المنصة من قبل الإدارة. تواصلي مع فريق الدعم لمعرفة سبب الإيقاف.",
+    body: "تم إيقاف ظهور متجرك على المنصة من قبل الإدارة. تواصل مع فريق الدعم لمعرفة سبب الإيقاف.",
   },
 } as const;
 
@@ -124,14 +125,14 @@ export default function DashboardHome() {
                 <img src={p.images[0]} alt="" className="h-10 w-10 rounded-lg object-cover" />
                 <p className="text-body-sm flex-1 truncate text-ink">{p.name}</p>
                 <span className="text-caption flex items-center gap-1 text-ink-muted">
-                  <Eye size={12} /> {p.viewCount}
+                  <Eye size={12} /> {arNum(p.viewCount)}
                 </span>
               </div>
             ))}
           </div>
         )}
         <Link to="/dashboard/products" className="text-body-sm mt-3 inline-block font-semibold text-deep-green">
-          إدارة المنتجات ({products.length}) ←
+          إدارة المنتجات ({arNum(products.length)}) ←
         </Link>
       </div>
     </div>

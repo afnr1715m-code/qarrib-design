@@ -4,6 +4,7 @@ import { Plus, Pencil, Trash2, EyeOff, Eye, ArrowUp, ArrowDown, Package } from "
 import { useAuthStore } from "../../store/authStore";
 import { useProductsStore } from "../../store/productsStore";
 import { hasDiscount } from "../../lib/price";
+import { arNum } from "../../lib/numerals";
 import Button from "../../components/ui/Button";
 import EmptyState from "../../components/ui/EmptyState";
 
@@ -49,11 +50,11 @@ export default function DashboardProducts() {
                 <p className="text-caption text-ink-muted">
                   {hasDiscount(p) ? (
                     <>
-                      <span className="font-semibold text-deep-green">{p.salePrice} ر.س</span>{" "}
-                      <span className="line-through">{p.price} ر.س</span>
+                      <span className="font-semibold text-deep-green">{arNum(p.salePrice!)} ر.س</span>{" "}
+                      <span className="line-through">{arNum(p.price!)} ر.س</span>
                     </>
                   ) : p.price != null ? (
-                    `${p.price} ر.س`
+                    `${arNum(p.price)} ر.س`
                   ) : (
                     "السعر عند التواصل"
                   )}{" "}

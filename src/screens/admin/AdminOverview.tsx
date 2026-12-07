@@ -5,6 +5,7 @@ import { useProjectsStore } from "../../store/projectsStore";
 import { useProductsStore } from "../../store/productsStore";
 import { useCategoriesStore } from "../../store/categoriesStore";
 import { adminOverviewStats } from "../../lib/platformStats";
+import { arNum } from "../../lib/numerals";
 import Badge from "../../components/ui/Badge";
 import { PROJECT_STATUS_LABEL } from "../../lib/projectStatus";
 import InitialsAvatar from "../../components/ui/InitialsAvatar";
@@ -47,7 +48,7 @@ export default function AdminOverview() {
           {stats.topCities.map(([city, count]) => (
             <div key={city} className="flex items-center justify-between border-t border-line py-2 first:border-t-0">
               <span className="text-body-sm text-ink">{city}</span>
-              <span className="text-caption text-ink-muted">{count} مشروع</span>
+              <span className="text-caption text-ink-muted">{arNum(count)} مشروع</span>
             </div>
           ))}
         </div>
@@ -58,7 +59,7 @@ export default function AdminOverview() {
           {stats.topCategories.map(([cat, count]) => (
             <div key={cat} className="flex items-center justify-between border-t border-line py-2 first:border-t-0">
               <span className="text-body-sm text-ink">{categoryLabel(cat)}</span>
-              <span className="text-caption text-ink-muted">{count} مشروع</span>
+              <span className="text-caption text-ink-muted">{arNum(count)} مشروع</span>
             </div>
           ))}
         </div>

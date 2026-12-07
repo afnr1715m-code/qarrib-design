@@ -4,6 +4,7 @@ import { useAuthStore } from "../../store/authStore";
 import { useProjectsStore } from "../../store/projectsStore";
 import { useProductsStore } from "../../store/productsStore";
 import { mockTrend, type StatPoint } from "../../lib/platformStats";
+import { arNum } from "../../lib/numerals";
 
 function BarChart({ points, color = "var(--color-deep-green)" }: { points: StatPoint[]; color?: string }) {
   const max = Math.max(...points.map((p) => p.value), 1);
@@ -77,11 +78,11 @@ export default function DashboardStats() {
             {topProducts.map((p, i) => (
               <div key={p.id} className="flex items-center gap-3">
                 <span className="text-caption flex h-6 w-6 items-center justify-center rounded-full bg-warm-beige font-bold text-deep-green">
-                  {i + 1}
+                  {arNum(i + 1)}
                 </span>
                 <img src={p.images[0]} alt="" className="h-9 w-9 rounded-lg object-cover" />
                 <p className="text-body-sm flex-1 truncate text-ink">{p.name}</p>
-                <span className="text-caption text-ink-muted">{p.viewCount} مشاهدة</span>
+                <span className="text-caption text-ink-muted">{arNum(p.viewCount)} مشاهدة</span>
               </div>
             ))}
           </div>

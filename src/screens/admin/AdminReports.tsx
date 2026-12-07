@@ -1,6 +1,7 @@
 import { Flag, Check, Store, User, MessageCircle } from "lucide-react";
 import { useReportsStore } from "../../store/reportsStore";
 import { buildWhatsAppLink, reportFollowUpMessage } from "../../lib/whatsapp";
+import { arDate } from "../../lib/numerals";
 import type { ReportStatus } from "../../types/domain";
 import Badge from "../../components/ui/Badge";
 import EmptyState from "../../components/ui/EmptyState";
@@ -79,7 +80,7 @@ export default function AdminReports() {
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <span className="text-caption text-ink-muted">{r.reportedAt}</span>
+                  <span className="text-caption text-ink-muted">{arDate(r.reportedAt)}</span>
                   {next && (
                     <button
                       type="button"

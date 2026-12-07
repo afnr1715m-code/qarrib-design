@@ -9,6 +9,7 @@ import { useReviewsStore } from "../../store/reviewsStore";
 import { buildWhatsAppLink, shopInquiryMessage } from "../../lib/whatsapp";
 import { mergeReviews, averageRating } from "../../lib/reviews";
 import { MOCK_PROJECT_REVIEWS } from "../../data/mockSeed";
+import { arNum } from "../../lib/numerals";
 import PillTabs from "../../components/ui/PillTabs";
 import ProductCard from "../../components/cards/ProductCard";
 import EmptyState from "../../components/ui/EmptyState";
@@ -124,7 +125,7 @@ export default function ShopScreen() {
               <div className="mt-1 flex items-center gap-1.5">
                 <StarRating value={average} />
                 <span className="text-caption text-ink-muted">
-                  {average} ({count} تقييم)
+                  {arNum(average)} ({arNum(count)} تقييم)
                 </span>
               </div>
             )}

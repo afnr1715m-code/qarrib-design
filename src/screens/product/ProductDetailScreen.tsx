@@ -7,6 +7,7 @@ import { useReviewsStore } from "../../store/reviewsStore";
 import { buildWhatsAppLink, productInquiryMessage } from "../../lib/whatsapp";
 import { mergeReviews, averageRating } from "../../lib/reviews";
 import { hasDiscount, discountPercent } from "../../lib/price";
+import { arNum } from "../../lib/numerals";
 import { MOCK_PRODUCT_REVIEWS } from "../../data/mockSeed";
 import ImageGallery from "../../components/product/ImageGallery";
 import VariantPicker from "../../components/product/VariantPicker";
@@ -104,22 +105,22 @@ export default function ProductDetailScreen() {
             <div className="flex flex-wrap items-center gap-3">
               {hasDiscount(product) ? (
                 <div className="flex items-center gap-2">
-                  <p className="text-display font-extrabold text-deep-green">{product.salePrice} ر.س</p>
-                  <p className="text-body text-ink-muted line-through">{product.price} ر.س</p>
+                  <p className="text-display font-extrabold text-deep-green">{arNum(product.salePrice!)} ر.س</p>
+                  <p className="text-body text-ink-muted line-through">{arNum(product.price!)} ر.س</p>
                   <span className="text-caption rounded-full bg-terracotta px-2 py-0.5 font-bold text-white">
-                    خصم {discountPercent(product)}٪
+                    خصم {arNum(discountPercent(product))}٪
                   </span>
                 </div>
               ) : (
                 <p className="text-display font-extrabold text-deep-green">
-                  {product.price != null ? `${product.price} ر.س` : "السعر عند التواصل"}
+                  {product.price != null ? `${arNum(product.price)} ر.س` : "السعر عند التواصل"}
                 </p>
               )}
               {count > 0 && (
                 <div className="flex items-center gap-1.5">
                   <StarRating value={average} />
                   <span className="text-caption text-ink-muted">
-                    {average} ({count})
+                    {arNum(average)} ({arNum(count)})
                   </span>
                 </div>
               )}

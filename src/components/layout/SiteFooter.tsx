@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { AtSign, Send } from "lucide-react";
 import HorizontalLogo from "../HorizontalLogo";
+import { arNum } from "../../lib/numerals";
 
 const CURRENT_YEAR = new Date().getFullYear();
 
@@ -76,7 +77,7 @@ export default function SiteFooter() {
 
       <div className="border-t border-line px-4 py-4 md:px-8">
         <p className="text-caption mx-auto max-w-7xl text-ink-muted">
-          © {CURRENT_YEAR} قَرِّب — منصة عرض وربط بين العملاء وأصحاب المشاريع المنزلية، ولا تتدخل في عمليات
+          © {arNum(CURRENT_YEAR)} قَرِّب — منصة عرض وربط بين العملاء وأصحاب المشاريع المنزلية، ولا تتدخل في عمليات
           البيع أو الدفع أو التوصيل بين الطرفين.
         </p>
       </div>

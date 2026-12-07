@@ -6,6 +6,7 @@ import { useReviewsStore } from "../../store/reviewsStore";
 import { mergeReviews, averageRating } from "../../lib/reviews";
 import { MOCK_PRODUCT_REVIEWS } from "../../data/mockSeed";
 import { hasDiscount, discountPercent } from "../../lib/price";
+import { arNum } from "../../lib/numerals";
 import StarRating from "../ui/StarRating";
 
 export default function ProductCard({ product, className = "" }: { product: Product; className?: string }) {
@@ -32,7 +33,7 @@ export default function ProductCard({ product, className = "" }: { product: Prod
           )}
           {hasDiscount(product) && (
             <span className="absolute top-2 start-2 rounded-full bg-terracotta px-2 py-0.5 text-caption font-bold text-white">
-              خصم {discountPercent(product)}٪
+              خصم {arNum(discountPercent(product))}٪
             </span>
           )}
         </div>
@@ -43,17 +44,17 @@ export default function ProductCard({ product, className = "" }: { product: Prod
         {count > 0 && (
           <div className="mt-1 flex items-center gap-1">
             <StarRating value={average} size={11} />
-            <span className="text-caption text-ink-muted">({count})</span>
+            <span className="text-caption text-ink-muted">({arNum(count)})</span>
           </div>
         )}
         {hasDiscount(product) ? (
           <p className="mt-1 flex items-center gap-1.5">
-            <span className="text-body-sm font-extrabold text-deep-green">{product.salePrice} ر.س</span>
-            <span className="text-caption text-ink-muted line-through">{product.price} ر.س</span>
+            <span className="text-body-sm font-extrabold text-deep-green">{arNum(product.salePrice!)} ر.س</span>
+            <span className="text-caption text-ink-muted line-through">{arNum(product.price!)} ر.س</span>
           </p>
         ) : (
           <p className="text-body-sm mt-1 font-extrabold text-deep-green">
-            {product.price != null ? `${product.price} ر.س` : "السعر عند التواصل"}
+            {product.price != null ? `${arNum(product.price)} ر.س` : "السعر عند التواصل"}
           </p>
         )}
       </Link>
