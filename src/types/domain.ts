@@ -137,10 +137,18 @@ export interface Report {
 // Customer accounts (optional — for saving favorites only, never required to browse or contact a seller)
 // ---------------------------------------------------------------------------
 
+export interface ContactHistoryEntry {
+  type: "project" | "product";
+  id: string;
+  contactedAt: string;
+}
+
 export interface Customer {
   id: string;
   name: string;
   phone: string;
   favoriteProjectIds: string[];
   favoriteProductIds: string[];
+  /** Products/shops this customer tapped "تواصل عبر واتساب" for — not a real order history, since deals happen off-platform. */
+  contactHistory: ContactHistoryEntry[];
 }

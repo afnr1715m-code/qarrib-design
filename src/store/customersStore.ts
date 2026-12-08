@@ -1,7 +1,9 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import type { Customer } from "../types/domain";
+import type { Customer, ContactHistoryEntry } from "../types/domain";
 import { makeId } from "../lib/id";
+
+const MAX_CONTACT_HISTORY = 50;
 
 interface CustomersState {
   customers: Customer[];
@@ -9,6 +11,7 @@ interface CustomersState {
   findOrCreateByPhone: (name: string, phone: string) => string;
   toggleFavoriteProject: (customerId: string, projectId: string) => void;
   toggleFavoriteProduct: (customerId: string, productId: string) => void;
+  logContact: (customerId: string, type: ContactHistoryEntry["type"], id: string) => void;
 }
 
 function normalizePhone(phone: string) {
@@ -26,7 +29,14 @@ export const useCustomersStore = create<CustomersState>()(
         if (existing) return existing.id;
 
         const id = makeId("customer");
-        const customer: Customer = { id, name: name.trim(), phone, favoriteProjectIds: [], favoriteProductIds: [] };
+        const customer: Customer = {
+          id,
+          name: name.trim(),
+          phone,
+          favoriteProjectIds: [],
+          favoriteProductIds: [],
+          contactHistory: [],
+        };
         set({ customers: [...get().customers, customer] });
         return id;
       },
@@ -57,6 +67,16 @@ export const useCustomersStore = create<CustomersState>()(
                 }
               : c
           ),
+        }),
+
+      logContact: (customerId, type, id) =>
+        set({
+          customers: get().customers.map((c) => {
+            if (c.id !== customerId) return c;
+            const rest = (c.contactHistory ?? []).filter((entry) => !(entry.type === type && entry.id === id));
+            const entry: ContactHistoryEntry = { type, id, contactedAt: new Date().toISOString() };
+            return { ...c, contactHistory: [entry, ...rest].slice(0, MAX_CONTACT_HISTORY) };
+          }),
         }),
     }),
     { name: "qarrib.customers" }

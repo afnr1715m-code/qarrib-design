@@ -6,6 +6,8 @@ import { useProjectsStore } from "../../store/projectsStore";
 import { useProductsStore } from "../../store/productsStore";
 import { useCategoriesStore } from "../../store/categoriesStore";
 import { useReviewsStore } from "../../store/reviewsStore";
+import { useAuthStore } from "../../store/authStore";
+import { useCustomersStore } from "../../store/customersStore";
 import { buildWhatsAppLink, shopInquiryMessage } from "../../lib/whatsapp";
 import { mergeReviews, averageRating } from "../../lib/reviews";
 import { MOCK_PROJECT_REVIEWS } from "../../data/mockSeed";
@@ -28,6 +30,9 @@ export default function ShopScreen() {
   const categories = useCategoriesStore((s) => s.categories);
   const userReviewsByProject = useReviewsStore((s) => s.byProject);
   const addProjectReview = useReviewsStore((s) => s.addProjectReview);
+  const role = useAuthStore((s) => s.role);
+  const currentCustomerId = useAuthStore((s) => s.currentCustomerId);
+  const logContact = useCustomersStore((s) => s.logContact);
 
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
@@ -66,6 +71,11 @@ export default function ShopScreen() {
 
   const shopUrl = typeof window !== "undefined" ? window.location.href : `https://qarrib.sa/shop/${project.slug}`;
   const waLink = buildWhatsAppLink(project.social.whatsappNumber, shopInquiryMessage(project.name, shopUrl));
+
+  function handleWhatsAppClick() {
+    incrementStat(project!.id, "whatsappClicks");
+    if (role === "customer" && currentCustomerId) logContact(currentCustomerId, "project", project!.id);
+  }
 
   function handleShare() {
     if (navigator.share) {
@@ -139,7 +149,7 @@ export default function ShopScreen() {
             href={waLink}
             target="_blank"
             rel="noreferrer"
-            onClick={() => incrementStat(project.id, "whatsappClicks")}
+            onClick={handleWhatsAppClick}
             className="flex items-center justify-center gap-2 rounded-full bg-deep-green px-6 py-3.5 text-body font-bold text-white transition-transform active:scale-95 sm:w-fit"
           >
             <MessageCircle size={19} /> تواصل عبر واتساب

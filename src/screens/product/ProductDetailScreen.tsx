@@ -4,6 +4,8 @@ import { ArrowRight, ChevronLeft, Share2, MessageCircle, Truck, Store as StoreIc
 import { useProjectsStore } from "../../store/projectsStore";
 import { useProductsStore } from "../../store/productsStore";
 import { useReviewsStore } from "../../store/reviewsStore";
+import { useAuthStore } from "../../store/authStore";
+import { useCustomersStore } from "../../store/customersStore";
 import { buildWhatsAppLink, productInquiryMessage } from "../../lib/whatsapp";
 import { mergeReviews, averageRating } from "../../lib/reviews";
 import { hasDiscount, discountPercent } from "../../lib/price";
@@ -27,6 +29,9 @@ export default function ProductDetailScreen() {
   const product = products.find((p) => p.id === productId);
   const userReviewsByProduct = useReviewsStore((s) => s.byProduct);
   const addProductReview = useReviewsStore((s) => s.addProductReview);
+  const role = useAuthStore((s) => s.role);
+  const currentCustomerId = useAuthStore((s) => s.currentCustomerId);
+  const logContact = useCustomersStore((s) => s.logContact);
   const [selections, setSelections] = useState<Record<string, string>>({});
 
   useEffect(() => {
@@ -62,6 +67,11 @@ export default function ProductDetailScreen() {
     } else {
       navigator.clipboard?.writeText(productUrl);
     }
+  }
+
+  function handleWhatsAppClick() {
+    incrementProjectStat(project!.id, "whatsappClicks");
+    if (role === "customer" && currentCustomerId) logContact(currentCustomerId, "product", product!.id);
   }
 
   return (
@@ -166,7 +176,7 @@ export default function ProductDetailScreen() {
               href={waLink}
               target="_blank"
               rel="noreferrer"
-              onClick={() => incrementProjectStat(project.id, "whatsappClicks")}
+              onClick={handleWhatsAppClick}
               className="mt-2 hidden items-center justify-center gap-2 rounded-full bg-deep-green px-6 py-3.5 text-body-sm font-bold text-white transition-transform active:scale-95 md:flex"
             >
               <MessageCircle size={17} /> اطلب عبر واتساب
@@ -197,7 +207,7 @@ export default function ProductDetailScreen() {
           href={waLink}
           target="_blank"
           rel="noreferrer"
-          onClick={() => incrementProjectStat(project.id, "whatsappClicks")}
+          onClick={handleWhatsAppClick}
           className="flex items-center justify-center gap-2 rounded-full bg-deep-green py-3.5 text-body-sm font-bold text-white transition-transform active:scale-95"
         >
           <MessageCircle size={17} /> اطلب عبر واتساب
