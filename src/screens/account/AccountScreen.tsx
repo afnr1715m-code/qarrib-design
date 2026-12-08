@@ -101,9 +101,6 @@ export default function AccountScreen() {
 
         <section>
           <SectionHeader title="سجل تواصلي" />
-          <p className="text-caption -mt-2 mb-2 text-ink-muted">
-            هذي المشاريع والمنتجات اللي تواصلتِ معها عبر واتساب — مو سجل طلبات حقيقي، قرّب ما تتدخل في الاتفاق أو التوصيل.
-          </p>
           {contactHistory.length === 0 ? (
             <div className="mt-2">
               <EmptyState icon={<MessageCircle size={24} />} title="ما تواصلتِ مع أحد بعد" body="لما تضغطين «تواصل عبر واتساب» في أي متجر أو منتج، يظهر هنا." />
