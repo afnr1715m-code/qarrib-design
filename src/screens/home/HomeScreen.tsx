@@ -6,6 +6,7 @@ import { useProductsStore } from "../../store/productsStore";
 import { useCategoriesStore } from "../../store/categoriesStore";
 import { getMainCategories } from "../../lib/categoryHierarchy";
 import { usePreferencesStore } from "../../store/preferencesStore";
+import CityMenu from "../../components/CityMenu";
 import SectionHeader from "../../components/ui/SectionHeader";
 import CategoryTile from "../../components/cards/CategoryTile";
 import ProjectCard from "../../components/cards/ProjectCard";
@@ -71,6 +72,9 @@ export default function HomeScreen() {
                 placeholder="ابحث عن منتج أو مشروع..."
                 className="text-body-sm w-full bg-transparent text-ink outline-none placeholder:text-ink-muted"
               />
+            </div>
+            <div className="flex items-center gap-1.5 rounded-xl border-t border-line px-3 py-2.5 sm:border-s sm:border-t-0">
+              <CityMenu />
             </div>
             <Button variant="primary" size="md" onClick={handleHeroSearch} className="sm:px-6">
               اكتشف المشاريع
