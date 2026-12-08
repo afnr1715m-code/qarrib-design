@@ -57,8 +57,8 @@ export default function AccountScreen() {
       <div className="mx-auto max-w-xl px-4 py-16 md:px-8">
         <EmptyState
           icon={<Heart size={26} />}
-          title="سجّلي دخولك كعميلة"
-          body="سجّلي حساب بسيط لحفظ المشاريع والمنتجات المفضّلة لديك."
+          title="سجّل دخولك كعميل"
+          body="سجّل حساب بسيط لحفظ المشاريع والمنتجات المفضّلة لديك."
         />
       </div>
     );
@@ -88,7 +88,7 @@ export default function AccountScreen() {
           <SectionHeader title="المشاريع المفضّلة" />
           {favoriteProjects.length === 0 ? (
             <div className="mt-4">
-              <EmptyState icon={<Store size={24} />} title="ما عندك مشاريع مفضّلة بعد" body="اضغطي على القلب في أي متجر لحفظه هنا." />
+              <EmptyState icon={<Store size={24} />} title="ما عندك مشاريع مفضّلة بعد" body="اضغط على القلب في أي متجر لحفظه هنا." />
             </div>
           ) : (
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
@@ -103,7 +103,7 @@ export default function AccountScreen() {
           <SectionHeader title="سجل تواصلي" />
           {contactHistory.length === 0 ? (
             <div className="mt-2">
-              <EmptyState icon={<MessageCircle size={24} />} title="ما تواصلتِ مع أحد بعد" body="لما تضغطين «تواصل عبر واتساب» في أي متجر أو منتج، يظهر هنا." />
+              <EmptyState icon={<MessageCircle size={24} />} title="ما تواصلت مع أحد بعد" body="لما تضغط «تواصل عبر واتساب» في أي متجر أو منتج، يظهر هنا." />
             </div>
           ) : (
             <div className="mt-2 flex flex-col gap-2">
@@ -130,7 +130,7 @@ export default function AccountScreen() {
           <SectionHeader title="المنتجات المفضّلة" />
           {favoriteProducts.length === 0 ? (
             <div className="mt-4">
-              <EmptyState icon={<Heart size={24} />} title="ما عندك منتجات مفضّلة بعد" body="اضغطي على القلب في أي منتج لحفظه هنا." />
+              <EmptyState icon={<Heart size={24} />} title="ما عندك منتجات مفضّلة بعد" body="اضغط على القلب في أي منتج لحفظه هنا." />
             </div>
           ) : (
             <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">

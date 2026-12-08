@@ -48,7 +48,7 @@ export default function RoleSwitcher() {
           <button
             type="button"
             onClick={() => {
-              const customerId = findOrCreateByPhone("عميلة تجريبية", "0500000000");
+              const customerId = findOrCreateByPhone("عميل تجريبي", "0500000000");
               loginAsCustomer(customerId);
               setOpen(false);
               navigate("/account");
@@ -57,7 +57,7 @@ export default function RoleSwitcher() {
               role === "customer" ? "bg-light-sage/50 text-deep-green" : "text-ink hover:bg-warm-cream"
             }`}
           >
-            <Heart size={16} /> حساب عميلة
+            <Heart size={16} /> حساب عميل
           </button>
           <button
             type="button"

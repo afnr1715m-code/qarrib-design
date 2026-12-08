@@ -106,7 +106,7 @@ export default function LoginScreen() {
             className="text-body-sm mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 outline-none focus:border-primary-green"
           />
         </label>
-        <p className="text-caption text-ink-muted">هذه معاينة توضيحية — أي بيانات تدخلينها تعمل لتسجيل الدخول.</p>
+        <p className="text-caption text-ink-muted">هذه معاينة توضيحية — أي بيانات تدخلها تعمل لتسجيل الدخول.</p>
 
         <Button variant="primary" size="lg" fullWidth disabled={!canSubmit} onClick={handleSubmit}>
           دخول

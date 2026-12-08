@@ -138,7 +138,7 @@ function CityMenu({ prominent = false }: { prominent?: boolean }) {
           </button>
           {locateFailed && (
             <p className="text-caption mb-1 px-2.5 text-terracotta">
-              ما قدرنا نحدد موقعك — تأكدي من السماح بالوصول للموقع من إعدادات المتصفح، أو اختاري مدينتك يدويًا.
+              ما قدرنا نحدد موقعك — تأكد من السماح بالوصول للموقع من إعدادات المتصفح، أو اختر مدينتك يدويًا.
             </p>
           )}
           <button
