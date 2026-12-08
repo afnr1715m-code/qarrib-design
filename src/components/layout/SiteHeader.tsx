@@ -82,6 +82,8 @@ function CityMenu({ prominent = false }: { prominent?: boolean }) {
   const autoDetectAttempted = usePreferencesStore((s) => s.cityAutoDetectAttempted);
   const markAutoDetectAttempted = usePreferencesStore((s) => s.markCityAutoDetectAttempted);
   const [open, setOpen] = useState(false);
+  const [locating, setLocating] = useState(false);
+  const [locateFailed, setLocateFailed] = useState(false);
   const ref = useClickOutside(() => setOpen(false));
 
   useEffect(() => {
@@ -92,6 +94,20 @@ function CityMenu({ prominent = false }: { prominent?: boolean }) {
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  function handleUseMyLocation() {
+    setLocating(true);
+    setLocateFailed(false);
+    detectCity(cities).then((city) => {
+      setLocating(false);
+      if (city) {
+        setSelectedCity(city);
+        setOpen(false);
+      } else {
+        setLocateFailed(true);
+      }
+    });
+  }
 
   return (
     <div className="relative" ref={ref}>
@@ -109,7 +125,21 @@ function CityMenu({ prominent = false }: { prominent?: boolean }) {
         <ChevronDown size={15} className={`transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
-        <div className="absolute top-full z-30 mt-2 max-h-72 w-52 overflow-y-auto rounded-2xl border border-line bg-white p-2 shadow-float start-0">
+        <div className="absolute top-full z-30 mt-2 max-h-80 w-56 overflow-y-auto rounded-2xl border border-line bg-white p-2 shadow-float start-0">
+          <button
+            type="button"
+            onClick={handleUseMyLocation}
+            disabled={locating}
+            className="text-caption mb-1 flex w-full items-center gap-1.5 rounded-xl border border-dashed border-deep-green px-2.5 py-2 text-start font-semibold text-deep-green transition-colors hover:bg-warm-cream disabled:opacity-60"
+          >
+            <MapPin size={13} className="shrink-0" />
+            {locating ? "جارٍ تحديد موقعك..." : "استخدم موقعي الحالي"}
+          </button>
+          {locateFailed && (
+            <p className="text-caption mb-1 px-2.5 text-terracotta">
+              ما قدرنا نحدد موقعك — تأكدي من السماح بالوصول للموقع من إعدادات المتصفح، أو اختاري مدينتك يدويًا.
+            </p>
+          )}
           <button
             type="button"
             onClick={() => {
