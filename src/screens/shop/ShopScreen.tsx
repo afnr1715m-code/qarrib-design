@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
-import { ArrowRight, MapPin, Clock, Truck, Store as StoreIcon, Share2, AtSign, Send, Flag, BadgeCheck } from "lucide-react";
+import { ArrowRight, MapPin, Clock, Truck, Store as StoreIcon, Share2, AtSign, Send, Ghost, Flag, BadgeCheck } from "lucide-react";
 import { MessageCircle } from "lucide-react";
 import { useProjectsStore } from "../../store/projectsStore";
 import { useProductsStore } from "../../store/productsStore";
@@ -184,6 +184,16 @@ export default function ShopScreen() {
                   className="flex h-8 w-8 items-center justify-center rounded-full bg-warm-beige text-deep-green"
                 >
                   <Send size={14} />
+                </a>
+              )}
+              {project.social.snapchat && (
+                <a
+                  href={`https://snapchat.com/add/${project.social.snapchat}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-warm-beige text-deep-green"
+                >
+                  <Ghost size={14} />
                 </a>
               )}
             </div>
