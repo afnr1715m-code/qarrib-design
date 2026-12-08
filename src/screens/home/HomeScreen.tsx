@@ -1,11 +1,10 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Search, ChevronDown, ChevronLeft, UserPlus, MessageCircleMore, Store } from "lucide-react";
+import { Search, ChevronLeft, UserPlus, MessageCircleMore, Store } from "lucide-react";
 import { useProjectsStore } from "../../store/projectsStore";
 import { useProductsStore } from "../../store/productsStore";
 import { useCategoriesStore } from "../../store/categoriesStore";
 import { getMainCategories } from "../../lib/categoryHierarchy";
-import { useCitiesStore } from "../../store/citiesStore";
 import { usePreferencesStore } from "../../store/preferencesStore";
 import SectionHeader from "../../components/ui/SectionHeader";
 import CategoryTile from "../../components/cards/CategoryTile";
@@ -20,11 +19,9 @@ export default function HomeScreen() {
   const projects = useProjectsStore((s) => s.projects);
   const products = useProductsStore((s) => s.products);
   const categories = useCategoriesStore((s) => s.categories);
-  const cities = useCitiesStore((s) => s.cities);
   const selectedCity = usePreferencesStore((s) => s.selectedCity);
 
   const [query, setQuery] = useState("");
-  const [heroCity, setHeroCity] = useState(selectedCity ?? "");
 
   const mainCategories = useMemo(() => getMainCategories(categories), [categories]);
   const accepted = useMemo(() => projects.filter((p) => p.status === "accepted"), [projects]);
@@ -48,7 +45,7 @@ export default function HomeScreen() {
   function handleHeroSearch() {
     const params = new URLSearchParams();
     if (query.trim()) params.set("query", query.trim());
-    if (heroCity) params.set("city", heroCity);
+    if (selectedCity) params.set("city", selectedCity);
     navigate(`/explore?${params.toString()}`);
   }
 
@@ -74,21 +71,6 @@ export default function HomeScreen() {
                 placeholder="ابحث عن منتج أو مشروع..."
                 className="text-body-sm w-full bg-transparent text-ink outline-none placeholder:text-ink-muted"
               />
-            </div>
-            <div className="relative flex items-center gap-1.5 rounded-xl border-t border-line px-3 py-2.5 sm:border-s sm:border-t-0">
-              <select
-                value={heroCity}
-                onChange={(e) => setHeroCity(e.target.value)}
-                className="text-body-sm w-28 appearance-none bg-transparent text-ink outline-none"
-              >
-                <option value="">كل المدن</option>
-                {cities.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown size={14} className="pointer-events-none text-ink-muted" />
             </div>
             <Button variant="primary" size="md" onClick={handleHeroSearch} className="sm:px-6">
               اكتشف المشاريع
