@@ -10,6 +10,7 @@ import { arNum } from "../../lib/numerals";
 import Badge from "../ui/Badge";
 import InitialsAvatar from "../ui/InitialsAvatar";
 import StarRating from "../ui/StarRating";
+import FavoriteButton from "../ui/FavoriteButton";
 
 export default function ProjectCard({
   project,
@@ -32,6 +33,7 @@ export default function ProjectCard({
     >
       <div className="relative h-32 w-full overflow-hidden bg-warm-beige">
         <img src={project.coverImage} alt="" className="h-full w-full object-cover" loading="lazy" />
+        <FavoriteButton type="project" id={project.id} className="absolute top-2 end-2 h-8 w-8" />
         <span className="absolute bottom-2 end-2">
           <Badge tone="dark" icon={project.deliveryOptions.delivery ? <Truck size={11} /> : <MapPin size={11} />}>
             {project.city}

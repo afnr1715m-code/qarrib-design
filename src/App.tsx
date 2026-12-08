@@ -15,6 +15,7 @@ import LegalScreen from "./screens/info/LegalScreen";
 import FaqScreen from "./screens/info/FaqScreen";
 import ContactScreen from "./screens/info/ContactScreen";
 import ReportAbuseScreen from "./screens/info/ReportAbuseScreen";
+import AccountScreen from "./screens/account/AccountScreen";
 import NotFoundScreen from "./screens/NotFoundScreen";
 
 import DashboardHome from "./screens/dashboard/DashboardHome";
@@ -50,6 +51,7 @@ export default function App() {
           <Route path="faq" element={<FaqScreen />} />
           <Route path="contact" element={<ContactScreen />} />
           <Route path="report" element={<ReportAbuseScreen />} />
+          <Route path="account" element={<AccountScreen />} />
           <Route path="*" element={<NotFoundScreen />} />
         </Route>
 

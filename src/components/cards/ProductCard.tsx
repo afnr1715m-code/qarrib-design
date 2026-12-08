@@ -8,6 +8,7 @@ import { MOCK_PRODUCT_REVIEWS } from "../../data/mockSeed";
 import { hasDiscount, discountPercent } from "../../lib/price";
 import { arNum } from "../../lib/numerals";
 import StarRating from "../ui/StarRating";
+import FavoriteButton from "../ui/FavoriteButton";
 
 export default function ProductCard({ product, className = "" }: { product: Product; className?: string }) {
   const project = useProjectsStore((s) => s.projects.find((p) => p.id === product.projectId));
@@ -36,6 +37,7 @@ export default function ProductCard({ product, className = "" }: { product: Prod
               خصم {arNum(discountPercent(product))}٪
             </span>
           )}
+          <FavoriteButton type="product" id={product.id} className="absolute top-2 end-2 h-7 w-7" size={13} />
         </div>
       </Link>
       <Link to={href} className="mt-2.5 block">

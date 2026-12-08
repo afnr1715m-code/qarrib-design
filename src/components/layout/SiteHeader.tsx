@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { ChevronDown, Menu, X, MapPin } from "lucide-react";
+import { ChevronDown, Menu, X, MapPin, Heart } from "lucide-react";
 import HorizontalLogo from "../HorizontalLogo";
 import Button from "../ui/Button";
 import { useCategoriesStore } from "../../store/categoriesStore";
 import { useCitiesStore } from "../../store/citiesStore";
 import { usePreferencesStore } from "../../store/preferencesStore";
+import { useAuthStore } from "../../store/authStore";
 import { getMainCategories, getSubcategories } from "../../lib/categoryHierarchy";
 import { detectCity } from "../../lib/geoCity";
 
@@ -175,6 +176,7 @@ function CityMenu({ prominent = false }: { prominent?: boolean }) {
 
 export default function SiteHeader() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const role = useAuthStore((s) => s.role);
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-warm-cream/95 backdrop-blur-sm">
@@ -208,8 +210,12 @@ export default function SiteHeader() {
         </nav>
 
         <div className="hidden items-center gap-4 md:flex">
-          <Link to="/login" className="text-body-sm font-semibold text-ink transition-colors hover:text-deep-green">
-            تسجيل الدخول
+          <Link
+            to={role === "customer" ? "/account" : "/login"}
+            className="text-body-sm flex items-center gap-1.5 font-semibold text-ink transition-colors hover:text-deep-green"
+          >
+            {role === "customer" && <Heart size={15} />}
+            {role === "customer" ? "حسابي" : "تسجيل الدخول"}
           </Link>
           <Link to="/join">
             <Button variant="primary" size="md">
@@ -238,8 +244,13 @@ export default function SiteHeader() {
               استكشف المشاريع
             </Link>
             <CategoriesMenu />
-            <Link to="/login" onClick={() => setMobileOpen(false)} className="text-body-sm font-semibold text-ink">
-              تسجيل الدخول
+            <Link
+              to={role === "customer" ? "/account" : "/login"}
+              onClick={() => setMobileOpen(false)}
+              className="text-body-sm flex items-center gap-1.5 font-semibold text-ink"
+            >
+              {role === "customer" && <Heart size={15} />}
+              {role === "customer" ? "حسابي" : "تسجيل الدخول"}
             </Link>
             <Link to="/join" onClick={() => setMobileOpen(false)}>
               <Button variant="primary" size="md" fullWidth>

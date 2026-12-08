@@ -132,3 +132,15 @@ export interface Report {
   reportedAt: string;
   status: ReportStatus;
 }
+
+// ---------------------------------------------------------------------------
+// Customer accounts (optional — for saving favorites only, never required to browse or contact a seller)
+// ---------------------------------------------------------------------------
+
+export interface Customer {
+  id: string;
+  name: string;
+  phone: string;
+  favoriteProjectIds: string[];
+  favoriteProductIds: string[];
+}

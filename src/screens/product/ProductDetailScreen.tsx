@@ -14,6 +14,7 @@ import VariantPicker from "../../components/product/VariantPicker";
 import ProductCard from "../../components/cards/ProductCard";
 import NotFoundScreen from "../NotFoundScreen";
 import StarRating from "../../components/ui/StarRating";
+import FavoriteButton from "../../components/ui/FavoriteButton";
 import ReviewsSection from "../../components/reviews/ReviewsSection";
 
 export default function ProductDetailScreen() {
@@ -74,13 +75,16 @@ export default function ProductDetailScreen() {
           >
             <ArrowRight size={18} /> رجوع
           </button>
-          <button
-            type="button"
-            onClick={handleShare}
-            className="text-body-sm flex items-center gap-1.5 font-semibold text-ink"
-          >
-            <Share2 size={16} /> مشاركة
-          </button>
+          <div className="flex items-center gap-3">
+            <FavoriteButton type="product" id={product.id} className="h-8 w-8" />
+            <button
+              type="button"
+              onClick={handleShare}
+              className="text-body-sm flex items-center gap-1.5 font-semibold text-ink"
+            >
+              <Share2 size={16} /> مشاركة
+            </button>
+          </div>
         </div>
       </div>
 

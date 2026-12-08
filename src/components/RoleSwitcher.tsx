@@ -1,22 +1,26 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { User, Store, ShieldCheck, Settings2, X } from "lucide-react";
+import { User, Heart, Store, ShieldCheck, Settings2, X } from "lucide-react";
 import { useAuthStore } from "../store/authStore";
+import { useCustomersStore } from "../store/customersStore";
 
 const ROLE_META = {
   visitor: { label: "الزائر", icon: User },
+  customer: { label: "العميل", icon: Heart },
   seller: { label: "صاحب المشروع", icon: Store },
   admin: { label: "الإدارة", icon: ShieldCheck },
 } as const;
 
 /** Demo-only convenience widget — lets whoever is testing the prototype jump
- * between the three experiences without a real login flow. */
+ * between the four experiences without a real login flow. */
 export default function RoleSwitcher() {
   const [open, setOpen] = useState(false);
   const role = useAuthStore((s) => s.role);
   const loginAsSeller = useAuthStore((s) => s.loginAsSeller);
   const loginAsAdmin = useAuthStore((s) => s.loginAsAdmin);
+  const loginAsCustomer = useAuthStore((s) => s.loginAsCustomer);
   const logout = useAuthStore((s) => s.logout);
+  const findOrCreateByPhone = useCustomersStore((s) => s.findOrCreateByPhone);
   const navigate = useNavigate();
 
   const CurrentIcon = ROLE_META[role].icon;
@@ -40,6 +44,20 @@ export default function RoleSwitcher() {
             }`}
           >
             <User size={16} /> عرض كزائر
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const customerId = findOrCreateByPhone("عميلة تجريبية", "0500000000");
+              loginAsCustomer(customerId);
+              setOpen(false);
+              navigate("/account");
+            }}
+            className={`text-body-sm flex items-center gap-2 rounded-xl px-3 py-2 text-start font-semibold transition-colors ${
+              role === "customer" ? "bg-light-sage/50 text-deep-green" : "text-ink hover:bg-warm-cream"
+            }`}
+          >
+            <Heart size={16} /> حساب عميلة
           </button>
           <button
             type="button"
