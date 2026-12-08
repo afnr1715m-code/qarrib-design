@@ -165,15 +165,15 @@ export default function ShopScreen() {
           </div>
 
           {(project.social.instagram || project.social.tiktok || project.social.snapchat) && (
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {project.social.instagram && (
                 <a
                   href={`https://instagram.com/${project.social.instagram}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex h-8 w-8 items-center justify-center rounded-full bg-warm-beige text-deep-green"
+                  className="text-caption flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-2 font-semibold text-ink transition-colors hover:border-deep-green hover:text-deep-green"
                 >
-                  <AtSign size={14} />
+                  <AtSign size={15} /> إنستقرام
                 </a>
               )}
               {project.social.tiktok && (
@@ -181,9 +181,9 @@ export default function ShopScreen() {
                   href={`https://tiktok.com/@${project.social.tiktok}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex h-8 w-8 items-center justify-center rounded-full bg-warm-beige text-deep-green"
+                  className="text-caption flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-2 font-semibold text-ink transition-colors hover:border-deep-green hover:text-deep-green"
                 >
-                  <Send size={14} />
+                  <Send size={15} /> تيك توك
                 </a>
               )}
               {project.social.snapchat && (
@@ -191,9 +191,9 @@ export default function ShopScreen() {
                   href={`https://snapchat.com/add/${project.social.snapchat}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex h-8 w-8 items-center justify-center rounded-full bg-warm-beige text-deep-green"
+                  className="text-caption flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-2 font-semibold text-ink transition-colors hover:border-deep-green hover:text-deep-green"
                 >
-                  <Ghost size={14} />
+                  <Ghost size={15} /> سناب شات
                 </a>
               )}
             </div>
