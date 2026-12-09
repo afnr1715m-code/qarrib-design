@@ -100,7 +100,7 @@ export default function SiteHeader() {
               `text-body-sm font-semibold transition-colors hover:text-deep-green ${isActive ? "text-deep-green" : "text-ink"}`
             }
           >
-            استكشف المشاريع
+            استكشف
           </NavLink>
           <CategoriesMenu />
         </nav>
@@ -137,7 +137,7 @@ export default function SiteHeader() {
               الرئيسية
             </Link>
             <Link to="/explore" onClick={() => setMobileOpen(false)} className="text-body-sm font-semibold text-ink">
-              استكشف المشاريع
+              استكشف
             </Link>
             <CategoriesMenu />
             <Link

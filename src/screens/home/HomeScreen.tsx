@@ -77,7 +77,7 @@ export default function HomeScreen() {
               <CityMenu />
             </div>
             <Button variant="primary" size="md" onClick={handleHeroSearch} className="sm:px-6">
-              اكتشف المشاريع
+              استكشف
             </Button>
           </div>
         </div>

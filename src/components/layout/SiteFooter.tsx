@@ -10,7 +10,7 @@ const LINK_COLUMNS = [
     title: "المنصة",
     links: [
       { label: "الرئيسية", to: "/" },
-      { label: "استكشف المشاريع", to: "/explore" },
+      { label: "استكشف", to: "/explore" },
       { label: "انضم بمشروعك", to: "/join" },
       { label: "تسجيل الدخول", to: "/login" },
     ],
