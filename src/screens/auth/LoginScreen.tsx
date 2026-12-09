@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Store, ShieldCheck, Heart } from "lucide-react";
 import { useAuthStore } from "../../store/authStore";
 import { useProjectsStore } from "../../store/projectsStore";
@@ -14,13 +14,15 @@ const ROLE_ICON = { customer: Heart, seller: Store, admin: ShieldCheck } as cons
 
 export default function LoginScreen() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const showAdminTab = searchParams.get("staff") === "1";
   const projects = useProjectsStore((s) => s.projects);
   const loginAsSeller = useAuthStore((s) => s.loginAsSeller);
   const loginAsAdmin = useAuthStore((s) => s.loginAsAdmin);
   const loginAsCustomer = useAuthStore((s) => s.loginAsCustomer);
   const findOrCreateByPhone = useCustomersStore((s) => s.findOrCreateByPhone);
 
-  const [role, setRole] = useState<Role>("customer");
+  const [role, setRole] = useState<Role>(showAdminTab ? "admin" : "customer");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
@@ -61,11 +63,11 @@ export default function LoginScreen() {
         </p>
       </div>
 
-      <PillTabs
+      <PillTabs<Role>
         options={[
           { value: "customer", label: "عميل" },
           { value: "seller", label: "صاحب مشروع" },
-          { value: "admin", label: "فريق الإدارة" },
+          ...(showAdminTab ? [{ value: "admin" as const, label: "فريق الإدارة" }] : []),
         ]}
         value={role}
         onChange={setRole}
