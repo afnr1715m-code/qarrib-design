@@ -18,6 +18,12 @@ create table public.rate_limit_events (
   primary key (actor_key, action_type, window_start)
 );
 
+-- RLS enabled with NO policies at all, on purpose: nobody may read or write
+-- this table directly through the API. It is only ever touched from inside
+-- check_and_record_rate_limit() below, a SECURITY DEFINER function that
+-- bypasses RLS — the only legitimate path in or out.
+alter table public.rate_limit_events enable row level security;
+
 create function public.check_and_record_rate_limit(
   p_actor_key text,
   p_action_type text,
