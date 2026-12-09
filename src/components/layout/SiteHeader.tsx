@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { ChevronDown, Menu, X, Heart } from "lucide-react";
+import { ChevronDown, Menu, X, CircleUser } from "lucide-react";
 import HorizontalLogo from "../HorizontalLogo";
 import Button from "../ui/Button";
 import { useCategoriesStore } from "../../store/categoriesStore";
@@ -110,7 +110,7 @@ export default function SiteHeader() {
             to={role === "customer" ? "/account" : "/login"}
             className="text-body-sm flex items-center gap-1.5 font-semibold text-ink transition-colors hover:text-deep-green"
           >
-            {role === "customer" && <Heart size={15} />}
+            {role === "customer" && <CircleUser size={15} />}
             {role === "customer" ? "حسابي" : "تسجيل الدخول"}
           </Link>
           <Link to="/join">
@@ -145,7 +145,7 @@ export default function SiteHeader() {
               onClick={() => setMobileOpen(false)}
               className="text-body-sm flex items-center gap-1.5 font-semibold text-ink"
             >
-              {role === "customer" && <Heart size={15} />}
+              {role === "customer" && <CircleUser size={15} />}
               {role === "customer" ? "حسابي" : "تسجيل الدخول"}
             </Link>
             <Link to="/join" onClick={() => setMobileOpen(false)}>
