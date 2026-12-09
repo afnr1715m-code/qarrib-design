@@ -24,31 +24,8 @@
 
 create type public.user_role as enum ('customer', 'seller', 'admin');
 
--- Created first because admin_set_role() below (and several functions in
--- later migrations) write to it. Every admin action anywhere in the system
--- logs here.
-create table public.admin_audit_logs (
-  id uuid primary key default gen_random_uuid(),
-  actor_id uuid not null references auth.users (id),
-  action text not null,
-  target_table text not null,
-  target_id uuid,
-  note text,
-  created_at timestamptz not null default now()
-);
-
-create index admin_audit_logs_actor_idx on public.admin_audit_logs (actor_id);
-create index admin_audit_logs_target_idx on public.admin_audit_logs (target_table, target_id);
-
-alter table public.admin_audit_logs enable row level security;
-
--- Only admins can read the audit log. Nobody can write to it directly —
--- every insert happens inside a SECURITY DEFINER function, which bypasses
--- RLS by design, so no explicit insert policy is granted here on purpose.
-create policy admin_audit_logs_select_admin_only
-  on public.admin_audit_logs for select
-  using (exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'));
-
+-- profiles is created first: admin_audit_logs' own SELECT policy below has
+-- to reference it, so it must already exist.
 create table public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
   role public.user_role not null default 'customer',
@@ -82,6 +59,30 @@ create policy profiles_update_own
 -- that touches `role`, because authenticated has no UPDATE grant on it.
 revoke update on public.profiles from authenticated;
 grant update (display_name, phone, updated_at) on public.profiles to authenticated;
+
+-- Every admin action anywhere in the system logs here. Created after
+-- profiles because its SELECT policy below references it.
+create table public.admin_audit_logs (
+  id uuid primary key default gen_random_uuid(),
+  actor_id uuid not null references auth.users (id),
+  action text not null,
+  target_table text not null,
+  target_id uuid,
+  note text,
+  created_at timestamptz not null default now()
+);
+
+create index admin_audit_logs_actor_idx on public.admin_audit_logs (actor_id);
+create index admin_audit_logs_target_idx on public.admin_audit_logs (target_table, target_id);
+
+alter table public.admin_audit_logs enable row level security;
+
+-- Only admins can read the audit log. Nobody can write to it directly —
+-- every insert happens inside a SECURITY DEFINER function, which bypasses
+-- RLS by design, so no explicit insert policy is granted here on purpose.
+create policy admin_audit_logs_select_admin_only
+  on public.admin_audit_logs for select
+  using (exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'));
 
 -- ----------------------------------------------------------------------------
 -- Auto-create a profile row whenever a new auth.users row appears.
