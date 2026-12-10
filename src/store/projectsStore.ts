@@ -1,62 +1,188 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
 import type { Project, ProjectStats, ProjectStatus } from "../types/domain";
-import { makeId } from "../lib/id";
-import { PROJECTS } from "../data/mock";
+import { supabase } from "../lib/supabaseClient";
+import { useCitiesStore } from "./citiesStore";
 
 type NewProject = Omit<Project, "id" | "status" | "isFeatured" | "joinedAt" | "stats">;
 
-interface ProjectsState {
-  projects: Project[];
-  addProject: (draft: NewProject) => string;
-  updateProject: (id: string, patch: Partial<Project>) => void;
-  setStatus: (id: string, status: ProjectStatus) => void;
-  setFeatured: (id: string, featured: boolean) => void;
-  incrementStat: (id: string, key: keyof ProjectStats) => void;
+const STAT_DB_NAME: Record<keyof ProjectStats, string> = {
+  visits: "visits",
+  productViews: "product_views",
+  whatsappClicks: "whatsapp_clicks",
+};
+
+function dbStatusToFrontend(status: string): ProjectStatus {
+  return status === "needs_info" ? "needs-info" : (status as ProjectStatus);
 }
 
-export const useProjectsStore = create<ProjectsState>()(
-  persist(
-    (set, get) => ({
-      projects: PROJECTS,
+function frontendStatusToDb(status: ProjectStatus): string {
+  return status === "needs-info" ? "needs_info" : status;
+}
 
-      addProject: (draft) => {
-        const id = makeId("proj");
-        const normalizedPhone = draft.ownerPhone.replace(/\D/g, "");
-        const hasPriorStrike = get().projects.some(
-          (p) =>
-            (p.status === "rejected" || p.status === "suspended") &&
-            p.ownerPhone.replace(/\D/g, "") === normalizedPhone
-        );
-        const project: Project = {
-          ...draft,
-          id,
-          status: "pending",
-          isFeatured: false,
-          isFlagged: hasPriorStrike,
-          joinedAt: new Date().toISOString().slice(0, 10),
-          stats: { visits: 0, productViews: 0, whatsappClicks: 0 },
-        };
-        set({ projects: [project, ...get().projects] });
-        return id;
-      },
+interface ProjectRow {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  logo_image_url: string | null;
+  cover_image_url: string | null;
+  city_id: string | null;
+  category_id: string | null;
+  status: string;
+  is_featured: boolean;
+  is_flagged: boolean;
+  maroof_number: string | null;
+  joined_at: string;
+  delivery_available: boolean;
+  pickup_available: boolean;
+  working_hours_label: string | null;
+  whatsapp_number: string;
+  instagram: string | null;
+  tiktok: string | null;
+  snapchat: string | null;
+  visits: number;
+  product_views: number;
+  whatsapp_clicks: number;
+  owner: { display_name: string | null; phone: string | null; email: string | null } | null;
+}
 
-      updateProject: (id, patch) =>
-        set({ projects: get().projects.map((p) => (p.id === id ? { ...p, ...patch } : p)) }),
+function mapRow(row: ProjectRow): Project {
+  const cityName = useCitiesStore.getState().cityRows.find((c) => c.id === row.city_id)?.name ?? row.city_id ?? "";
+  return {
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    logoImage: row.logo_image_url ?? "",
+    coverImage: row.cover_image_url ?? "",
+    city: cityName,
+    category: row.category_id as Project["category"],
+    description: row.description,
+    status: dbStatusToFrontend(row.status),
+    isFeatured: row.is_featured,
+    maroofNumber: row.maroof_number ?? undefined,
+    isFlagged: row.is_flagged,
+    joinedAt: row.joined_at,
+    deliveryOptions: { delivery: row.delivery_available, pickup: row.pickup_available },
+    workingHoursLabel: row.working_hours_label ?? undefined,
+    social: {
+      whatsappNumber: row.whatsapp_number,
+      instagram: row.instagram ?? undefined,
+      tiktok: row.tiktok ?? undefined,
+      snapchat: row.snapchat ?? undefined,
+    },
+    stats: { visits: row.visits, productViews: row.product_views, whatsappClicks: row.whatsapp_clicks },
+    ownerName: row.owner?.display_name ?? "",
+    ownerEmail: row.owner?.email ?? "",
+    ownerPhone: row.owner?.phone ?? "",
+  };
+}
 
-      setStatus: (id, status) =>
-        set({ projects: get().projects.map((p) => (p.id === id ? { ...p, status } : p)) }),
+const SELECT_COLUMNS =
+  "id, slug, name, description, logo_image_url, cover_image_url, city_id, category_id, status, is_featured, is_flagged, maroof_number, joined_at, delivery_available, pickup_available, working_hours_label, whatsapp_number, instagram, tiktok, snapchat, visits, product_views, whatsapp_clicks, owner:profiles(display_name, phone, email)";
 
-      setFeatured: (id, featured) =>
-        set({ projects: get().projects.map((p) => (p.id === id ? { ...p, isFeatured: featured } : p)) }),
+interface ProjectsState {
+  projects: Project[];
+  loading: boolean;
+  fetchProjects: () => Promise<void>;
+  addProject: (ownerId: string, draft: NewProject) => Promise<string>;
+  updateProject: (id: string, patch: Partial<Project>) => Promise<void>;
+  setStatus: (id: string, status: ProjectStatus, reason?: string) => Promise<void>;
+  setFeatured: (id: string, featured: boolean) => Promise<void>;
+  incrementStat: (id: string, key: keyof ProjectStats) => Promise<void>;
+}
 
-      incrementStat: (id, key) =>
-        set({
-          projects: get().projects.map((p) =>
-            p.id === id ? { ...p, stats: { ...p.stats, [key]: p.stats[key] + 1 } } : p
-          ),
-        }),
-    }),
-    { name: "qarrib.projects" }
-  )
-);
+export const useProjectsStore = create<ProjectsState>()((set, get) => ({
+  projects: [],
+  loading: false,
+
+  fetchProjects: async () => {
+    set({ loading: true });
+    const { data, error } = await supabase
+      .from("projects")
+      .select(SELECT_COLUMNS)
+      .order("created_at", { ascending: false });
+    if (!error && data) set({ projects: (data as unknown as ProjectRow[]).map(mapRow) });
+    set({ loading: false });
+  },
+
+  addProject: async (ownerId, draft) => {
+    const cityId = useCitiesStore.getState().cityRows.find((c) => c.name === draft.city)?.id ?? null;
+    const { data, error } = await supabase
+      .from("projects")
+      .insert({
+        owner_id: ownerId,
+        slug: draft.slug,
+        name: draft.name,
+        description: draft.description,
+        logo_image_url: draft.logoImage || null,
+        cover_image_url: draft.coverImage || null,
+        city_id: cityId,
+        category_id: draft.category,
+        delivery_available: draft.deliveryOptions.delivery,
+        pickup_available: draft.deliveryOptions.pickup,
+        working_hours_label: draft.workingHoursLabel ?? null,
+        whatsapp_number: draft.social.whatsappNumber,
+        instagram: draft.social.instagram ?? null,
+        tiktok: draft.social.tiktok ?? null,
+        snapchat: draft.social.snapchat ?? null,
+        maroof_number: draft.maroofNumber ?? null,
+      })
+      .select("id")
+      .single();
+    if (error || !data) throw error ?? new Error("insert_failed");
+    await get().fetchProjects();
+    return data.id;
+  },
+
+  updateProject: async (id, patch) => {
+    const row: Record<string, unknown> = {};
+    if (patch.name !== undefined) row.name = patch.name;
+    if (patch.description !== undefined) row.description = patch.description;
+    if (patch.logoImage !== undefined) row.logo_image_url = patch.logoImage || null;
+    if (patch.coverImage !== undefined) row.cover_image_url = patch.coverImage || null;
+    if (patch.city !== undefined) {
+      row.city_id = useCitiesStore.getState().cityRows.find((c) => c.name === patch.city)?.id ?? null;
+    }
+    if (patch.category !== undefined) row.category_id = patch.category;
+    if (patch.deliveryOptions !== undefined) {
+      row.delivery_available = patch.deliveryOptions.delivery;
+      row.pickup_available = patch.deliveryOptions.pickup;
+    }
+    if (patch.workingHoursLabel !== undefined) row.working_hours_label = patch.workingHoursLabel;
+    if (patch.social !== undefined) {
+      row.whatsapp_number = patch.social.whatsappNumber;
+      row.instagram = patch.social.instagram ?? null;
+      row.tiktok = patch.social.tiktok ?? null;
+      row.snapchat = patch.social.snapchat ?? null;
+    }
+    if (patch.maroofNumber !== undefined) row.maroof_number = patch.maroofNumber;
+
+    const { error } = await supabase.from("projects").update(row).eq("id", id);
+    if (!error) await get().fetchProjects();
+  },
+
+  setStatus: async (id, status, reason) => {
+    const { error } = await supabase.rpc("admin_set_project_status", {
+      p_project_id: id,
+      p_new_status: frontendStatusToDb(status),
+      p_reason: reason ?? null,
+    });
+    if (!error) await get().fetchProjects();
+  },
+
+  setFeatured: async (id, featured) => {
+    const { error } = await supabase.rpc("admin_set_project_featured", {
+      p_project_id: id,
+      p_featured: featured,
+    });
+    if (!error) await get().fetchProjects();
+  },
+
+  incrementStat: async (id, key) => {
+    const { error } = await supabase.rpc("increment_project_stat", {
+      p_project_id: id,
+      p_stat: STAT_DB_NAME[key],
+    });
+    if (!error) await get().fetchProjects();
+  },
+}));

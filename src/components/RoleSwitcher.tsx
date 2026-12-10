@@ -16,8 +16,6 @@ const ROLE_META = {
 export default function RoleSwitcher() {
   const [open, setOpen] = useState(false);
   const role = useAuthStore((s) => s.role);
-  const loginAsSeller = useAuthStore((s) => s.loginAsSeller);
-  const loginAsAdmin = useAuthStore((s) => s.loginAsAdmin);
   const loginAsCustomer = useAuthStore((s) => s.loginAsCustomer);
   const logout = useAuthStore((s) => s.logout);
   const findOrCreateByPhone = useCustomersStore((s) => s.findOrCreateByPhone);
@@ -62,28 +60,26 @@ export default function RoleSwitcher() {
           <button
             type="button"
             onClick={() => {
-              loginAsSeller("proj1");
               setOpen(false);
-              navigate("/dashboard");
+              navigate("/login");
             }}
             className={`text-body-sm flex items-center gap-2 rounded-xl px-3 py-2 text-start font-semibold transition-colors ${
               role === "seller" ? "bg-light-sage/50 text-deep-green" : "text-ink hover:bg-warm-cream"
             }`}
           >
-            <Store size={16} /> لوحة صاحب المشروع
+            <Store size={16} /> دخول صاحب مشروع
           </button>
           <button
             type="button"
             onClick={() => {
-              loginAsAdmin();
               setOpen(false);
-              navigate("/admin");
+              navigate("/login?staff=1");
             }}
             className={`text-body-sm flex items-center gap-2 rounded-xl px-3 py-2 text-start font-semibold transition-colors ${
               role === "admin" ? "bg-light-sage/50 text-deep-green" : "text-ink hover:bg-warm-cream"
             }`}
           >
-            <ShieldCheck size={16} /> لوحة الإدارة
+            <ShieldCheck size={16} /> دخول فريق الإدارة
           </button>
         </div>
       )}

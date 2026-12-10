@@ -12,6 +12,8 @@ const NAV_ITEMS = [
 
 export default function SellerDashboardLayout() {
   const role = useAuthStore((s) => s.role);
+  const loading = useAuthStore((s) => s.loading);
+  if (loading) return null;
   return (
     <DashboardShell
       navItems={NAV_ITEMS}

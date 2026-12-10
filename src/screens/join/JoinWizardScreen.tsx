@@ -10,22 +10,25 @@ import { slugify } from "../../lib/slug";
 import Button from "../../components/ui/Button";
 import PillTabs from "../../components/ui/PillTabs";
 
-type Step = 1 | 2 | 3;
+type Step = 1 | 2 | 3 | 4;
 
 const STEP_LABELS = ["بياناتك", "مشروعك"];
 
 export default function JoinWizardScreen() {
   const navigate = useNavigate();
   const addProject = useProjectsStore((s) => s.addProject);
-  const loginAsSeller = useAuthStore((s) => s.loginAsSeller);
+  const signUpSeller = useAuthStore((s) => s.signUpSeller);
   const categories = useCategoriesStore((s) => s.categories);
   const cities = useCitiesStore((s) => s.cities);
 
   const [step, setStep] = useState<Step>(1);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   // step 1
   const [ownerName, setOwnerName] = useState("");
   const [ownerPhone, setOwnerPhone] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
   // step 2
@@ -48,27 +51,64 @@ export default function JoinWizardScreen() {
     setCategory(firstSub?.id ?? id);
   }
 
-  const canStep1 = ownerName.trim() && ownerPhone.trim().length >= 9 && password.trim().length >= 4;
+  const canStep1 = ownerName.trim() && ownerPhone.trim().length >= 9 && email.trim().includes("@") && password.trim().length >= 6;
   const canStep2 = projectName.trim() && description.trim() && whatsappNumber.trim().length >= 9;
 
-  function handleFinalSubmit() {
-    if (!canStep2) return;
-    const id = addProject({
-      slug: slugify(projectName) || "my-shop",
-      name: projectName.trim(),
-      logoImage: "",
-      coverImage: fallbackImage,
-      city,
-      category,
-      description: description.trim(),
-      deliveryOptions: { delivery: true, pickup: true },
-      social: { whatsappNumber: whatsappNumber.trim() },
-      ownerName: ownerName.trim(),
-      ownerEmail: "",
-      ownerPhone: ownerPhone.trim(),
-    });
-    loginAsSeller(id);
-    setStep(3);
+  async function handleFinalSubmit() {
+    if (!canStep2 || submitting) return;
+    setSubmitting(true);
+    setSubmitError("");
+    try {
+      const { needsEmailConfirmation, userId } = await signUpSeller({
+        email: email.trim(),
+        password,
+        displayName: ownerName.trim(),
+        phone: ownerPhone.trim(),
+      });
+
+      if (needsEmailConfirmation) {
+        setStep(4);
+        return;
+      }
+
+      await addProject(userId, {
+        slug: slugify(projectName) || "my-shop",
+        name: projectName.trim(),
+        logoImage: "",
+        coverImage: fallbackImage,
+        city,
+        category,
+        description: description.trim(),
+        deliveryOptions: { delivery: true, pickup: true },
+        social: { whatsappNumber: whatsappNumber.trim() },
+        ownerName: ownerName.trim(),
+        ownerEmail: email.trim(),
+        ownerPhone: ownerPhone.trim(),
+      });
+      setStep(3);
+    } catch {
+      setSubmitError("حدث خطأ أثناء إنشاء الحساب. تأكد من صحة البريد الإلكتروني وحاول مرة أخرى.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  if (step === 4) {
+    return (
+      <div className="mx-auto flex max-w-lg flex-col items-center gap-4 px-4 py-16 text-center md:px-8">
+        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-light-sage/60 text-deep-green">
+          <CheckCircle2 size={28} />
+        </span>
+        <h1 className="text-h1 text-ink">أكّد بريدك الإلكتروني</h1>
+        <p className="text-body-sm text-ink-muted">
+          أرسلنا رسالة تأكيد إلى <span dir="ltr">{email.trim()}</span>. افتح الرسالة واضغط رابط التأكيد، ثم سجّل
+          دخولك لإكمال تسجيل مشروعك.
+        </p>
+        <Button variant="primary" size="lg" onClick={() => navigate("/login")}>
+          تسجيل الدخول
+        </Button>
+      </div>
+    );
   }
 
   if (step === 3) {
@@ -130,6 +170,17 @@ export default function JoinWizardScreen() {
               onChange={(e) => setOwnerPhone(e.target.value)}
               dir="ltr"
               placeholder="05xxxxxxxx"
+              className="text-body-sm mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-3 outline-none focus:border-primary-green"
+            />
+          </label>
+          <label className="block">
+            <span className="text-body-sm font-semibold text-ink">البريد الإلكتروني</span>
+            <input
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              dir="ltr"
+              type="email"
+              placeholder="example@email.com"
               className="text-body-sm mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-3 outline-none focus:border-primary-green"
             />
           </label>
@@ -211,12 +262,13 @@ export default function JoinWizardScreen() {
           <p className="text-caption text-ink-muted">
             تقدر تضيف شعار متجرك وصور منتجاتك لاحقًا من لوحة التحكم — خلّنا نوافق على مشروعك أول.
           </p>
+          {submitError && <p className="text-caption text-terracotta">{submitError}</p>}
           <div className="flex gap-2">
-            <Button variant="outline" size="lg" fullWidth onClick={() => setStep(1)}>
+            <Button variant="outline" size="lg" fullWidth onClick={() => setStep(1)} disabled={submitting}>
               رجوع
             </Button>
-            <Button variant="primary" size="lg" fullWidth disabled={!canStep2} onClick={handleFinalSubmit}>
-              إرسال الطلب
+            <Button variant="primary" size="lg" fullWidth disabled={!canStep2 || submitting} onClick={handleFinalSubmit}>
+              {submitting ? "جارٍ الإرسال..." : "إرسال الطلب"}
             </Button>
           </div>
         </div>

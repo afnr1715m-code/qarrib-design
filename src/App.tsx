@@ -1,8 +1,13 @@
+import { useEffect } from "react";
 import { Routes, Route } from "react-router-dom";
 import PublicLayout from "./components/layout/PublicLayout";
 import SellerDashboardLayout from "./components/layout/SellerDashboardLayout";
 import AdminLayout from "./components/layout/AdminLayout";
 import RoleSwitcher from "./components/RoleSwitcher";
+import { useAuthStore } from "./store/authStore";
+import { useCategoriesStore } from "./store/categoriesStore";
+import { useCitiesStore } from "./store/citiesStore";
+import { useProjectsStore } from "./store/projectsStore";
 
 import HomeScreen from "./screens/home/HomeScreen";
 import ExploreScreen from "./screens/explore/ExploreScreen";
@@ -35,6 +40,13 @@ import AdminReports from "./screens/admin/AdminReports";
 import AdminSettings from "./screens/admin/AdminSettings";
 
 export default function App() {
+  useEffect(() => {
+    useAuthStore.getState().init();
+    Promise.all([useCategoriesStore.getState().fetchCategories(), useCitiesStore.getState().fetchCities()]).then(() => {
+      useProjectsStore.getState().fetchProjects();
+    });
+  }, []);
+
   return (
     <>
       <Routes>

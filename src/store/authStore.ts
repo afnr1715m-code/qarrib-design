@@ -1,32 +1,136 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { supabase } from "../lib/supabaseClient";
 
 export type Role = "visitor" | "customer" | "seller" | "admin";
 
-interface AuthState {
-  role: Role;
-  /** The mock seller's own project id, once logged in as a seller. */
-  currentProjectId: string | null;
-  /** The logged-in customer's id, once logged in as a customer (optional account, used only for favorites). */
-  currentCustomerId: string | null;
-  loginAsSeller: (projectId: string) => void;
-  loginAsAdmin: () => void;
-  loginAsCustomer: (customerId: string) => void;
-  logout: () => void;
+interface Profile {
+  id: string;
+  role: "customer" | "seller" | "admin";
+  displayName: string | null;
+  phone: string | null;
+  email: string | null;
 }
 
-export const useAuthStore = create<AuthState>()(
-  persist(
-    (set) => ({
-      role: "visitor",
-      currentProjectId: null,
-      currentCustomerId: null,
+interface AuthState {
+  role: Role;
+  /** true until the initial session check (and profile/project lookup) resolves. */
+  loading: boolean;
+  profile: Profile | null;
+  /** The signed-in seller's own project id, once resolved. */
+  currentProjectId: string | null;
+  /** The logged-in customer's id, once logged in as a customer — still a
+   * local mock, customer accounts are not yet wired to Supabase Auth. */
+  currentCustomerId: string | null;
 
-      loginAsSeller: (projectId) => set({ role: "seller", currentProjectId: projectId, currentCustomerId: null }),
-      loginAsAdmin: () => set({ role: "admin", currentProjectId: null, currentCustomerId: null }),
-      loginAsCustomer: (customerId) => set({ role: "customer", currentProjectId: null, currentCustomerId: customerId }),
-      logout: () => set({ role: "visitor", currentProjectId: null, currentCustomerId: null }),
-    }),
-    { name: "qarrib.auth" }
-  )
-);
+  init: () => Promise<void>;
+  signUpSeller: (input: {
+    email: string;
+    password: string;
+    displayName: string;
+    phone: string;
+  }) => Promise<{ needsEmailConfirmation: boolean; userId: string }>;
+  signIn: (email: string, password: string) => Promise<void>;
+  loginAsCustomer: (customerId: string) => void;
+  logout: () => Promise<void>;
+}
+
+async function loadProfileAndProject(userId: string): Promise<Pick<AuthState, "profile" | "currentProjectId">> {
+  const { data: profileRow } = await supabase
+    .from("profiles")
+    .select("id, role, display_name, phone, email")
+    .eq("id", userId)
+    .single();
+
+  if (!profileRow || profileRow.role === "customer") {
+    return { profile: null, currentProjectId: null };
+  }
+
+  const profile: Profile = {
+    id: profileRow.id,
+    role: profileRow.role,
+    displayName: profileRow.display_name,
+    phone: profileRow.phone,
+    email: profileRow.email,
+  };
+
+  let currentProjectId: string | null = null;
+  if (profile.role === "seller") {
+    const { data: projectRow } = await supabase
+      .from("projects")
+      .select("id")
+      .eq("owner_id", userId)
+      .limit(1)
+      .maybeSingle();
+    currentProjectId = projectRow?.id ?? null;
+  }
+
+  return { profile, currentProjectId };
+}
+
+export const useAuthStore = create<AuthState>()((set, get) => ({
+  role: "visitor",
+  loading: true,
+  profile: null,
+  currentProjectId: null,
+  currentCustomerId: null,
+
+  init: async () => {
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+
+    if (session?.user) {
+      const { profile, currentProjectId } = await loadProfileAndProject(session.user.id);
+      set({
+        profile,
+        currentProjectId,
+        role: profile?.role ?? "visitor",
+        loading: false,
+      });
+    } else {
+      set({ loading: false });
+    }
+
+    supabase.auth.onAuthStateChange(async (_event, session) => {
+      if (!session?.user) {
+        set({ profile: null, currentProjectId: null, role: get().currentCustomerId ? "customer" : "visitor" });
+        return;
+      }
+      const { profile, currentProjectId } = await loadProfileAndProject(session.user.id);
+      set({ profile, currentProjectId, role: profile?.role ?? "visitor" });
+    });
+  },
+
+  signUpSeller: async ({ email, password, displayName, phone }) => {
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { data: { role: "seller", display_name: displayName, phone } },
+    });
+    if (error) throw error;
+    if (!data.user) throw new Error("signup_failed");
+
+    if (!data.session) {
+      // Email confirmation is required before a session exists.
+      return { needsEmailConfirmation: true, userId: data.user.id };
+    }
+
+    const { profile, currentProjectId } = await loadProfileAndProject(data.user.id);
+    set({ profile, currentProjectId, role: profile?.role ?? "visitor", loading: false });
+    return { needsEmailConfirmation: false, userId: data.user.id };
+  },
+
+  signIn: async (email, password) => {
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    const { profile, currentProjectId } = await loadProfileAndProject(data.user.id);
+    set({ profile, currentProjectId, role: profile?.role ?? "visitor", loading: false });
+  },
+
+  loginAsCustomer: (customerId) => set({ role: "customer", currentCustomerId: customerId }),
+
+  logout: async () => {
+    await supabase.auth.signOut();
+    set({ role: "visitor", profile: null, currentProjectId: null, currentCustomerId: null });
+  },
+}));
