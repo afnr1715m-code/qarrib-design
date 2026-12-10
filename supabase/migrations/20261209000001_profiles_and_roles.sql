@@ -1,15 +1,12 @@
 -- ============================================================================
--- IMPORTANT ASSUMPTION FOR THIS WHOLE MIGRATION SERIES
--- ----------------------------------------------------------------------------
--- A fresh Supabase project grants `anon` and `authenticated` full table-level
--- privileges (SELECT/INSERT/UPDATE/DELETE) on every new public table by
--- default, via Supabase's own `ALTER DEFAULT PRIVILEGES` setup. Every
--- migration below relies on that default and layers two things on top of it:
---   1. Row Level Security policies (which rows a role may touch at all)
---   2. Column-level REVOKE/GRANT (which *columns* of an allowed row a role
---      may write — e.g. a seller may update her project's name, never its
---      status). Neither layer alone is enough on its own; both are required
---      everywhere a sensitive column exists.
+-- CORRECTED NOTE (see migration 10): this project does NOT grant anon/
+-- authenticated default table privileges on new public tables — that
+-- assumption, originally written here, turned out to be false and was
+-- caught by a live "permission denied" error. Migration 10 grants the base
+-- SELECT/INSERT/UPDATE/DELETE privileges every table below actually needs.
+-- The column-level REVOKE/GRANT pairs in this migration (and 3, 5, 6) still
+-- stand as the second protection layer on top of RLS; they are unaffected
+-- by the correction.
 -- ============================================================================
 
 -- ============================================================================
