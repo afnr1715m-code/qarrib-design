@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { supabase } from "../lib/supabaseClient";
+import { useProjectsStore } from "./projectsStore";
 
 export type Role = "visitor" | "customer" | "seller" | "admin";
 
@@ -67,6 +68,12 @@ async function loadProfileAndProject(userId: string): Promise<Pick<AuthState, "p
       .limit(1)
       .maybeSingle();
     currentProjectId = projectRow?.id ?? null;
+
+    // The global projects list may have been fetched before this session was
+    // authenticated (or by a previous, signed-out visitor), so it can be
+    // missing this seller's own non-public project — refresh it now that
+    // we're authenticated as its owner.
+    void useProjectsStore.getState().fetchProjects();
   }
 
   return { profile, currentProjectId };
