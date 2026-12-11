@@ -72,8 +72,11 @@ async function loadProfileAndProject(userId: string): Promise<Pick<AuthState, "p
     // The global projects list may have been fetched before this session was
     // authenticated (or by a previous, signed-out visitor), so it can be
     // missing this seller's own non-public project — refresh it now that
-    // we're authenticated as its owner.
-    void useProjectsStore.getState().fetchProjects();
+    // we're authenticated as its owner. Awaited (not fire-and-forget): every
+    // caller of loadProfileAndProject only flips `loading` to false after
+    // this resolves, so dashboard pages never render before the seller's own
+    // project has actually landed in the store.
+    await useProjectsStore.getState().fetchProjects();
   }
 
   return { profile, currentProjectId };
