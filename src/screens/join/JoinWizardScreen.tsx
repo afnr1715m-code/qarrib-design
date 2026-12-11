@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { CheckCircle2 } from "lucide-react";
 import { useProjectsStore } from "../../store/projectsStore";
 import { useAuthStore } from "../../store/authStore";
@@ -25,6 +25,7 @@ export default function JoinWizardScreen() {
   const [step, setStep] = useState<Step>(1);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  const [emailTaken, setEmailTaken] = useState(false);
 
   // step 1
   const [ownerName, setOwnerName] = useState("");
@@ -59,6 +60,7 @@ export default function JoinWizardScreen() {
     if (!canStep2 || submitting) return;
     setSubmitting(true);
     setSubmitError("");
+    setEmailTaken(false);
     try {
       const { needsEmailConfirmation, userId } = await signUpSeller({
         email: email.trim(),
@@ -91,7 +93,12 @@ export default function JoinWizardScreen() {
     } catch (err) {
       const reason = err instanceof Error ? err.message : String(err);
       console.error("JoinWizardScreen submit failed:", err);
-      setSubmitError(`حدث خطأ أثناء إنشاء الحساب: ${reason}`);
+      if (/already registered|already exists/i.test(reason)) {
+        setSubmitError("هذا البريد الإلكتروني مسجّل من قبل. جرّب تسجيل الدخول بدل إنشاء حساب جديد.");
+        setEmailTaken(true);
+      } else {
+        setSubmitError(`حدث خطأ أثناء إنشاء الحساب: ${reason}`);
+      }
     } finally {
       setSubmitting(false);
     }
@@ -266,7 +273,19 @@ export default function JoinWizardScreen() {
           <p className="text-caption text-ink-muted">
             تقدر تضيف شعار متجرك وصور منتجاتك لاحقًا من لوحة التحكم — خلّنا نوافق على مشروعك أول.
           </p>
-          {submitError && <p className="text-caption text-terracotta">{submitError}</p>}
+          {submitError && (
+            <p className="text-caption text-terracotta">
+              {submitError}
+              {emailTaken && (
+                <>
+                  {" "}
+                  <Link to="/login" className="font-semibold underline">
+                    تسجيل الدخول
+                  </Link>
+                </>
+              )}
+            </p>
+          )}
           <div className="flex gap-2">
             <Button variant="outline" size="lg" fullWidth onClick={() => setStep(1)} disabled={submitting}>
               رجوع
