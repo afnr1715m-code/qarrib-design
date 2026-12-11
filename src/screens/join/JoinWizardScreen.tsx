@@ -88,8 +88,10 @@ export default function JoinWizardScreen() {
       });
       setCurrentProjectId(projectId);
       setStep(3);
-    } catch {
-      setSubmitError("حدث خطأ أثناء إنشاء الحساب. تأكد من صحة البريد الإلكتروني وحاول مرة أخرى.");
+    } catch (err) {
+      const reason = err instanceof Error ? err.message : String(err);
+      console.error("JoinWizardScreen submit failed:", err);
+      setSubmitError(`حدث خطأ أثناء إنشاء الحساب: ${reason}`);
     } finally {
       setSubmitting(false);
     }
