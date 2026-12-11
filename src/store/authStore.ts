@@ -30,6 +30,11 @@ interface AuthState {
     phone: string;
   }) => Promise<{ needsEmailConfirmation: boolean; userId: string }>;
   signIn: (email: string, password: string) => Promise<void>;
+  /** Called right after a freshly-signed-up seller's project is inserted —
+   * loadProfileAndProject() ran during signUpSeller() before that project
+   * existed, so currentProjectId would otherwise stay null for the rest of
+   * the session. */
+  setCurrentProjectId: (projectId: string) => void;
   loginAsCustomer: (customerId: string) => void;
   logout: () => Promise<void>;
 }
@@ -126,6 +131,8 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
     const { profile, currentProjectId } = await loadProfileAndProject(data.user.id);
     set({ profile, currentProjectId, role: profile?.role ?? "visitor", loading: false });
   },
+
+  setCurrentProjectId: (projectId) => set({ currentProjectId: projectId }),
 
   loginAsCustomer: (customerId) => set({ role: "customer", currentCustomerId: customerId }),
 

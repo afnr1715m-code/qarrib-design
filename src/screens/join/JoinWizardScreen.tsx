@@ -18,6 +18,7 @@ export default function JoinWizardScreen() {
   const navigate = useNavigate();
   const addProject = useProjectsStore((s) => s.addProject);
   const signUpSeller = useAuthStore((s) => s.signUpSeller);
+  const setCurrentProjectId = useAuthStore((s) => s.setCurrentProjectId);
   const categories = useCategoriesStore((s) => s.categories);
   const cities = useCitiesStore((s) => s.cities);
 
@@ -71,7 +72,7 @@ export default function JoinWizardScreen() {
         return;
       }
 
-      await addProject(userId, {
+      const projectId = await addProject(userId, {
         slug: slugify(projectName) || "my-shop",
         name: projectName.trim(),
         logoImage: "",
@@ -85,6 +86,7 @@ export default function JoinWizardScreen() {
         ownerEmail: email.trim(),
         ownerPhone: ownerPhone.trim(),
       });
+      setCurrentProjectId(projectId);
       setStep(3);
     } catch {
       setSubmitError("حدث خطأ أثناء إنشاء الحساب. تأكد من صحة البريد الإلكتروني وحاول مرة أخرى.");
