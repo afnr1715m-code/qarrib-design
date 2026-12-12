@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { NavLink, Outlet, Link } from "react-router-dom";
+import { NavLink, Outlet, Link, useNavigate } from "react-router-dom";
 import { Menu, X, LogOut } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import HorizontalLogo from "../HorizontalLogo";
@@ -54,6 +54,12 @@ export default function DashboardShell({
   useScrollTopOnRouteChange();
   const [mobileOpen, setMobileOpen] = useState(false);
   const logout = useAuthStore((s) => s.logout);
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    logout();
+    navigate("/");
+  }
 
   if (!roleOk) {
     return (
@@ -88,7 +94,7 @@ export default function DashboardShell({
           <SidebarNav navItems={navItems} onNavigate={() => setMobileOpen(false)} />
           <button
             type="button"
-            onClick={logout}
+            onClick={handleLogout}
             className="text-body-sm mt-2 flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 font-semibold text-terracotta"
           >
             <LogOut size={16} /> تسجيل الخروج
@@ -104,7 +110,7 @@ export default function DashboardShell({
           <SidebarNav navItems={navItems} onNavigate={() => {}} />
           <button
             type="button"
-            onClick={logout}
+            onClick={handleLogout}
             className="text-body-sm mt-auto flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-start font-semibold text-terracotta transition-colors hover:bg-terracotta-soft/20"
           >
             <LogOut size={16} /> تسجيل الخروج
