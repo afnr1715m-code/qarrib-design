@@ -8,6 +8,7 @@ import { PROJECT_STATUS_LABEL } from "../../lib/projectStatus";
 import type { ProjectStatus } from "../../types/domain";
 import PillTabs from "../../components/ui/PillTabs";
 import Badge from "../../components/ui/Badge";
+import Button from "../../components/ui/Button";
 import EmptyState from "../../components/ui/EmptyState";
 import InitialsAvatar from "../../components/ui/InitialsAvatar";
 
@@ -31,10 +32,22 @@ export default function AdminProjects() {
   const [city, setCity] = useState("all");
   const [category, setCategory] = useState("all");
 
-  function changeStatusWithReason(id: string, newStatus: ProjectStatus, promptLabel: string) {
-    const reason = window.prompt(promptLabel);
-    if (reason === null) return; // cancelled
-    setStatus(id, newStatus, reason.trim() || undefined);
+  // `window.prompt` is a native browser dialog — easy for a user to
+  // accidentally suppress permanently (Safari's "Don't show more dialogs"
+  // checkbox) with no visible trace, and it silently does nothing when that
+  // happens. An in-page panel can't be blocked that way.
+  const [pendingAction, setPendingAction] = useState<{ id: string; status: ProjectStatus; label: string } | null>(null);
+  const [reasonText, setReasonText] = useState("");
+
+  function requestReason(id: string, newStatus: ProjectStatus, label: string) {
+    setReasonText("");
+    setPendingAction({ id, status: newStatus, label });
+  }
+
+  function confirmReason() {
+    if (!pendingAction) return;
+    setStatus(pendingAction.id, pendingAction.status, reasonText.trim() || undefined);
+    setPendingAction(null);
   }
 
   const filtered = useMemo(() => {
@@ -114,7 +127,7 @@ export default function AdminProjects() {
                 {p.status !== "needs-info" && (
                   <button
                     type="button"
-                    onClick={() => changeStatusWithReason(p.id, "needs-info", "إيش البيانات الناقصة؟ هذا النص بيوصل لصاحب المشروع.")}
+                    onClick={() => requestReason(p.id, "needs-info", "إيش البيانات الناقصة؟")}
                     className="flex h-8 w-8 items-center justify-center rounded-full text-terracotta"
                     aria-label="طلب استكمال"
                   >
@@ -124,7 +137,7 @@ export default function AdminProjects() {
                 {p.status !== "rejected" && (
                   <button
                     type="button"
-                    onClick={() => changeStatusWithReason(p.id, "rejected", "إيش سبب الرفض؟ هذا النص بيوصل لصاحب المشروع.")}
+                    onClick={() => requestReason(p.id, "rejected", "إيش سبب الرفض؟")}
                     className="flex h-8 w-8 items-center justify-center rounded-full text-ink-muted"
                     aria-label="رفض"
                   >
@@ -134,7 +147,7 @@ export default function AdminProjects() {
                 {p.status === "accepted" && (
                   <button
                     type="button"
-                    onClick={() => changeStatusWithReason(p.id, "suspended", "إيش سبب الإيقاف؟ هذا النص بيوصل لصاحب المشروع.")}
+                    onClick={() => requestReason(p.id, "suspended", "إيش سبب الإيقاف؟")}
                     className="flex h-8 w-8 items-center justify-center rounded-full text-ink-muted"
                     aria-label="إيقاف"
                   >
@@ -152,6 +165,30 @@ export default function AdminProjects() {
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {pendingAction && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4">
+          <div className="w-full max-w-sm rounded-2xl bg-white p-5">
+            <p className="text-body-sm mb-3 font-semibold text-ink">{pendingAction.label}</p>
+            <textarea
+              value={reasonText}
+              onChange={(e) => setReasonText(e.target.value)}
+              rows={3}
+              autoFocus
+              placeholder="هذا النص بيوصل لصاحب المشروع مباشرة"
+              className="text-body-sm mb-4 w-full resize-none rounded-xl border border-line bg-white px-3.5 py-3 outline-none focus:border-primary-green"
+            />
+            <div className="flex gap-2">
+              <Button variant="outline" fullWidth onClick={() => setPendingAction(null)}>
+                إلغاء
+              </Button>
+              <Button variant="primary" fullWidth onClick={confirmReason}>
+                تأكيد
+              </Button>
+            </div>
+          </div>
         </div>
       )}
     </div>
