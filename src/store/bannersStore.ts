@@ -23,6 +23,13 @@ export const useBannersStore = create<BannersState>()(
 
       removeBanner: (id) => set({ banners: get().banners.filter((b) => b.id !== id) }),
     }),
-    { name: "qarrib.banners" }
+    {
+      // Bumped from "qarrib.banners": zustand's persist rehydrates from
+      // whatever is already in localStorage and never merges in new code
+      // defaults, so every banner added here in code was invisible to
+      // anyone who had visited before — a new key makes this round of
+      // banners (and any future one) actually reach existing visitors.
+      name: "qarrib.banners.v2",
+    }
   )
 );
