@@ -2,8 +2,8 @@ import type { Banner, Report, Review } from "../types/domain";
 import banner2 from "../assets/photos/banner-2.jpg";
 import flowers1 from "../assets/photos/flowers-1.jpg";
 import coffee1 from "../assets/photos/coffee-1.jpg";
-import coffee2 from "../assets/photos/coffee-2.jpg";
-import foodSavory from "../assets/photos/food-savory.jpg";
+import matcha1 from "../assets/photos/matcha-1.jpg";
+import foodHomestyle1 from "../assets/photos/food-homestyle-1.jpg";
 
 export const MOCK_CITIES: string[] = [
   "الرياض",
@@ -47,14 +47,14 @@ export const MOCK_BANNERS: Banner[] = [
   },
   {
     id: "banner4",
-    image: foodSavory,
+    image: foodHomestyle1,
     title: "مأكولات منزلية طازجة بين يديك",
     linkLabel: "تصفّح المأكولات",
     linkTo: "/explore?category=home-food",
   },
   {
     id: "banner5",
-    image: coffee2,
+    image: matcha1,
     title: "ماتشا ومشروبات باردة من بيوت سعودية",
     linkLabel: "اكتشف المشروبات",
     linkTo: "/explore?category=coffee",
