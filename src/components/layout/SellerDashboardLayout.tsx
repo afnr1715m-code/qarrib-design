@@ -13,7 +13,25 @@ const NAV_ITEMS = [
 export default function SellerDashboardLayout() {
   const role = useAuthStore((s) => s.role);
   const loading = useAuthStore((s) => s.loading);
+  const currentProjectId = useAuthStore((s) => s.currentProjectId);
   if (loading) return null;
+
+  // A seller profile can exist without a project row if registration was
+  // interrupted after account creation but before the project insert (e.g. a
+  // closed tab or a network hiccup) — otherwise every dashboard page below
+  // silently renders nothing (`project` resolves to undefined), with no clue
+  // to the user about why. Surface it explicitly instead.
+  if (role === "seller" && !currentProjectId) {
+    return (
+      <DashboardShell
+        navItems={NAV_ITEMS}
+        roleOk={false}
+        guardTitle="لم يتم العثور على مشروعك"
+        guardBody="حسابك مسجّل كصاحب مشروع، لكن لا يوجد مشروع مرتبط به. تواصل مع فريق الدعم لمساعدتك."
+      />
+    );
+  }
+
   return (
     <DashboardShell
       navItems={NAV_ITEMS}
