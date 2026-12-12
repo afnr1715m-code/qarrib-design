@@ -68,16 +68,18 @@ async function loadProfileAndProject(userId: string): Promise<Pick<AuthState, "p
       .limit(1)
       .maybeSingle();
     currentProjectId = projectRow?.id ?? null;
-
-    // The global projects list may have been fetched before this session was
-    // authenticated (or by a previous, signed-out visitor), so it can be
-    // missing this seller's own non-public project — refresh it now that
-    // we're authenticated as its owner. Awaited (not fire-and-forget): every
-    // caller of loadProfileAndProject only flips `loading` to false after
-    // this resolves, so dashboard pages never render before the seller's own
-    // project has actually landed in the store.
-    await useProjectsStore.getState().fetchProjects();
   }
+
+  // The global projects list may have been fetched before this session was
+  // authenticated (or by a previous, signed-out visitor), so it can be
+  // missing rows RLS only reveals to this role (a seller's own non-public
+  // project, or — for admins — every pending/needs-info/rejected/suspended
+  // project system-wide). Refresh it now that we're authenticated. Awaited
+  // (not fire-and-forget): every caller of loadProfileAndProject only flips
+  // `loading` to false after this resolves, so dashboard/admin pages never
+  // render before the role-appropriate project set has actually landed in
+  // the store.
+  await useProjectsStore.getState().fetchProjects();
 
   return { profile, currentProjectId };
 }
