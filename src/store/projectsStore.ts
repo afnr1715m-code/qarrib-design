@@ -107,31 +107,49 @@ export const useProjectsStore = create<ProjectsState>()((set, get) => ({
 
   addProject: async (ownerId, draft) => {
     const cityId = useCitiesStore.getState().cityRows.find((c) => c.name === draft.city)?.id ?? null;
-    const { data, error } = await supabase
-      .from("projects")
-      .insert({
-        owner_id: ownerId,
-        slug: draft.slug,
-        name: draft.name,
-        description: draft.description,
-        logo_image_url: draft.logoImage || null,
-        cover_image_url: draft.coverImage || null,
-        city_id: cityId,
-        category_id: draft.category,
-        delivery_available: draft.deliveryOptions.delivery,
-        pickup_available: draft.deliveryOptions.pickup,
-        working_hours_label: draft.workingHoursLabel ?? null,
-        whatsapp_number: draft.social.whatsappNumber,
-        instagram: draft.social.instagram ?? null,
-        tiktok: draft.social.tiktok ?? null,
-        snapchat: draft.social.snapchat ?? null,
-        maroof_number: draft.maroofNumber ?? null,
-      })
-      .select("id")
-      .single();
-    if (error || !data) throw error ?? new Error("insert_failed");
-    await get().fetchProjects();
-    return data.id;
+
+    // `slug` is unique in the DB, and the wizard derives it from the project
+    // name — two sellers with the same (or a similarly-transliterated) shop
+    // name, or one seller retrying after an earlier failed attempt, collide
+    // on it (Postgres code 23505). Left unhandled, that throw aborted the
+    // seller's own account between signup and project creation, leaving it
+    // orphaned with nothing to show for it. Retry with a short random suffix
+    // instead of failing the whole signup over a URL slug.
+    let slug = draft.slug;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const { data, error } = await supabase
+        .from("projects")
+        .insert({
+          owner_id: ownerId,
+          slug,
+          name: draft.name,
+          description: draft.description,
+          logo_image_url: draft.logoImage || null,
+          cover_image_url: draft.coverImage || null,
+          city_id: cityId,
+          category_id: draft.category,
+          delivery_available: draft.deliveryOptions.delivery,
+          pickup_available: draft.deliveryOptions.pickup,
+          working_hours_label: draft.workingHoursLabel ?? null,
+          whatsapp_number: draft.social.whatsappNumber,
+          instagram: draft.social.instagram ?? null,
+          tiktok: draft.social.tiktok ?? null,
+          snapchat: draft.social.snapchat ?? null,
+          maroof_number: draft.maroofNumber ?? null,
+        })
+        .select("id")
+        .single();
+
+      if (!error && data) {
+        await get().fetchProjects();
+        return data.id;
+      }
+
+      const isSlugCollision = error?.code === "23505" && error.message.includes("slug");
+      if (!isSlugCollision || attempt === 4) throw error ?? new Error("insert_failed");
+      slug = `${draft.slug}-${Math.random().toString(36).slice(2, 6)}`;
+    }
+    throw new Error("insert_failed");
   },
 
   updateProject: async (id, patch) => {

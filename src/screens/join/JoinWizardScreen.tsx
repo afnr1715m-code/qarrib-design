@@ -91,7 +91,15 @@ export default function JoinWizardScreen() {
       setCurrentProjectId(projectId);
       setStep(3);
     } catch (err) {
-      const reason = err instanceof Error ? err.message : String(err);
+      // Supabase's query errors (PostgrestError) are plain objects with a
+      // `.message` string, not `Error` instances — `String(err)` on those
+      // produces the useless "[object Object]" instead of the real reason.
+      const reason =
+        err instanceof Error
+          ? err.message
+          : typeof err === "object" && err !== null && "message" in err && typeof (err as { message: unknown }).message === "string"
+            ? (err as { message: string }).message
+            : String(err);
       console.error("JoinWizardScreen submit failed:", err);
       if (/already registered|already exists/i.test(reason)) {
         setSubmitError("هذا البريد الإلكتروني مسجّل من قبل. جرّب تسجيل الدخول بدل إنشاء حساب جديد.");
