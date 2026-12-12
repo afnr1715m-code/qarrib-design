@@ -7,6 +7,7 @@ import { useCategoriesStore } from "../../store/categoriesStore";
 import { getMainCategories, getSubcategories } from "../../lib/categoryHierarchy";
 import { useCitiesStore } from "../../store/citiesStore";
 import { slugify } from "../../lib/slug";
+import { isValidSaudiPhone } from "../../lib/phone";
 import Button from "../../components/ui/Button";
 import PillTabs from "../../components/ui/PillTabs";
 
@@ -53,8 +54,8 @@ export default function JoinWizardScreen() {
     setCategory(firstSub?.id ?? id);
   }
 
-  const canStep1 = ownerName.trim() && ownerPhone.trim().length >= 9 && email.trim().includes("@") && password.trim().length >= 6;
-  const canStep2 = projectName.trim() && description.trim() && whatsappNumber.trim().length >= 9;
+  const canStep1 = ownerName.trim() && isValidSaudiPhone(ownerPhone) && email.trim().includes("@") && password.trim().length >= 6;
+  const canStep2 = projectName.trim() && description.trim() && isValidSaudiPhone(whatsappNumber);
 
   async function handleFinalSubmit() {
     if (!canStep2 || submitting) return;
@@ -191,6 +192,9 @@ export default function JoinWizardScreen() {
               placeholder="05xxxxxxxx"
               className="text-body-sm mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-3 outline-none focus:border-primary-green"
             />
+            {ownerPhone.trim() && !isValidSaudiPhone(ownerPhone) && (
+              <span className="text-caption mt-1 block text-terracotta">رقم الجوال غير صحيح، تأكدي إنه يبدأ بـ ٠٥ ومكوّن من ١٠ أرقام.</span>
+            )}
           </label>
           <label className="block">
             <span className="text-body-sm font-semibold text-ink">البريد الإلكتروني</span>
@@ -277,6 +281,9 @@ export default function JoinWizardScreen() {
               placeholder="05xxxxxxxx"
               className="text-body-sm mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-3 outline-none focus:border-primary-green"
             />
+            {whatsappNumber.trim() && !isValidSaudiPhone(whatsappNumber) && (
+              <span className="text-caption mt-1 block text-terracotta">رقم الجوال غير صحيح، تأكدي إنه يبدأ بـ ٠٥ ومكوّن من ١٠ أرقام.</span>
+            )}
           </label>
           <p className="text-caption text-ink-muted">
             تقدر تضيف شعار متجرك وصور منتجاتك لاحقًا من لوحة التحكم — خلّنا نوافق على مشروعك أول.
