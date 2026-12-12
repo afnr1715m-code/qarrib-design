@@ -6,6 +6,17 @@ import { useProductsStore } from "../../store/productsStore";
 import { mockTrend, type StatPoint } from "../../lib/platformStats";
 import { arNum } from "../../lib/numerals";
 
+function StatCard({ total, points, color }: { total: number; points: StatPoint[]; color?: string }) {
+  if (total <= 0) {
+    return (
+      <div className="flex h-32 items-center justify-center">
+        <p className="text-body-sm text-ink-muted">لا توجد بيانات كافية بعد.</p>
+      </div>
+    );
+  }
+  return <BarChart points={points} color={color} />;
+}
+
 function BarChart({ points, color = "var(--color-deep-green)" }: { points: StatPoint[]; color?: string }) {
   const max = Math.max(...points.map((p) => p.value), 1);
   return (
@@ -51,19 +62,19 @@ export default function DashboardStats() {
           <p className="text-body-sm mb-3 flex items-center gap-1.5 font-semibold text-ink">
             <Users size={15} className="text-deep-green" /> زيارات المتجر
           </p>
-          <BarChart points={visitsTrend} />
+          <StatCard total={project.stats.visits} points={visitsTrend} />
         </div>
         <div className="rounded-2xl border border-line bg-white p-4">
           <p className="text-body-sm mb-3 flex items-center gap-1.5 font-semibold text-ink">
             <Eye size={15} className="text-deep-green" /> مشاهدات المنتجات
           </p>
-          <BarChart points={viewsTrend} color="var(--color-terracotta)" />
+          <StatCard total={project.stats.productViews} points={viewsTrend} color="var(--color-terracotta)" />
         </div>
         <div className="rounded-2xl border border-line bg-white p-4">
           <p className="text-body-sm mb-3 flex items-center gap-1.5 font-semibold text-ink">
             <MousePointerClick size={15} className="text-deep-green" /> نقرات واتساب
           </p>
-          <BarChart points={clicksTrend} color="var(--color-primary-green)" />
+          <StatCard total={project.stats.whatsappClicks} points={clicksTrend} color="var(--color-primary-green)" />
         </div>
       </div>
 
