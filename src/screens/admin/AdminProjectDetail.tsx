@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Check, X, AlertTriangle, Ban, Star, ExternalLink, MapPin, Phone, Mail, BadgeCheck } from "lucide-react";
 import { hasDiscount } from "../../lib/price";
@@ -7,6 +7,7 @@ import { useProjectsStore } from "../../store/projectsStore";
 import { useProductsStore } from "../../store/productsStore";
 import { useCategoriesStore } from "../../store/categoriesStore";
 import { PROJECT_STATUS_LABEL } from "../../lib/projectStatus";
+import type { ProjectStatus } from "../../types/domain";
 import Badge from "../../components/ui/Badge";
 import Button from "../../components/ui/Button";
 import BackLink from "../../components/ui/BackLink";
@@ -21,6 +22,20 @@ export default function AdminProjectDetail() {
   const allProducts = useProductsStore((s) => s.products);
   const products = useMemo(() => allProducts.filter((p) => p.projectId === id), [allProducts, id]);
   const categoryLabel = useCategoriesStore((s) => s.categories.find((c) => c.id === project?.category)?.label);
+
+  const [pendingAction, setPendingAction] = useState<{ status: ProjectStatus; label: string } | null>(null);
+  const [reasonText, setReasonText] = useState("");
+
+  function requestReason(newStatus: ProjectStatus, label: string) {
+    setReasonText("");
+    setPendingAction({ status: newStatus, label });
+  }
+
+  function confirmReason() {
+    if (!pendingAction || !project) return;
+    setStatus(project.id, pendingAction.status, reasonText.trim() || undefined);
+    setPendingAction(null);
+  }
 
   if (!project) return <NotFoundScreen />;
 
@@ -72,13 +87,13 @@ export default function AdminProjectDetail() {
         <Button variant="primary" size="sm" icon={<Check size={14} />} onClick={() => setStatus(project.id, "accepted")}>
           قبول
         </Button>
-        <Button variant="outline" size="sm" icon={<AlertTriangle size={14} />} onClick={() => setStatus(project.id, "needs-info")}>
+        <Button variant="outline" size="sm" icon={<AlertTriangle size={14} />} onClick={() => requestReason("needs-info", "إيش البيانات الناقصة؟")}>
           طلب استكمال بيانات
         </Button>
-        <Button variant="outline" size="sm" icon={<X size={14} />} onClick={() => setStatus(project.id, "rejected")}>
+        <Button variant="outline" size="sm" icon={<X size={14} />} onClick={() => requestReason("rejected", "إيش سبب الرفض؟")}>
           رفض
         </Button>
-        <Button variant="outline" size="sm" icon={<Ban size={14} />} onClick={() => setStatus(project.id, "suspended")}>
+        <Button variant="outline" size="sm" icon={<Ban size={14} />} onClick={() => requestReason("suspended", "إيش سبب الإيقاف؟")}>
           إيقاف
         </Button>
         <Button variant="outline" size="sm" icon={<Star size={14} />} onClick={() => setFeatured(project.id, !project.isFeatured)}>
@@ -107,6 +122,30 @@ export default function AdminProjectDetail() {
           </div>
         ))}
       </div>
+
+      {pendingAction && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4">
+          <div className="w-full max-w-sm rounded-2xl bg-white p-5">
+            <p className="text-body-sm mb-3 font-semibold text-ink">{pendingAction.label}</p>
+            <textarea
+              value={reasonText}
+              onChange={(e) => setReasonText(e.target.value)}
+              rows={3}
+              autoFocus
+              placeholder="هذا النص بيوصل لصاحب المشروع مباشرة"
+              className="text-body-sm mb-4 w-full resize-none rounded-xl border border-line bg-white px-3.5 py-3 outline-none focus:border-primary-green"
+            />
+            <div className="flex gap-2">
+              <Button variant="outline" fullWidth onClick={() => setPendingAction(null)}>
+                إلغاء
+              </Button>
+              <Button variant="primary" fullWidth onClick={confirmReason}>
+                تأكيد
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
