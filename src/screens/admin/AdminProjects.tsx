@@ -31,6 +31,12 @@ export default function AdminProjects() {
   const [city, setCity] = useState("all");
   const [category, setCategory] = useState("all");
 
+  function changeStatusWithReason(id: string, newStatus: ProjectStatus, promptLabel: string) {
+    const reason = window.prompt(promptLabel);
+    if (reason === null) return; // cancelled
+    setStatus(id, newStatus, reason.trim() || undefined);
+  }
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return projects.filter((p) => {
@@ -106,17 +112,32 @@ export default function AdminProjects() {
                   </button>
                 )}
                 {p.status !== "needs-info" && (
-                  <button type="button" onClick={() => setStatus(p.id, "needs-info")} className="flex h-8 w-8 items-center justify-center rounded-full text-terracotta" aria-label="طلب استكمال">
+                  <button
+                    type="button"
+                    onClick={() => changeStatusWithReason(p.id, "needs-info", "إيش البيانات الناقصة؟ هذا النص بيوصل لصاحب المشروع.")}
+                    className="flex h-8 w-8 items-center justify-center rounded-full text-terracotta"
+                    aria-label="طلب استكمال"
+                  >
                     <AlertTriangle size={15} />
                   </button>
                 )}
                 {p.status !== "rejected" && (
-                  <button type="button" onClick={() => setStatus(p.id, "rejected")} className="flex h-8 w-8 items-center justify-center rounded-full text-ink-muted" aria-label="رفض">
+                  <button
+                    type="button"
+                    onClick={() => changeStatusWithReason(p.id, "rejected", "إيش سبب الرفض؟ هذا النص بيوصل لصاحب المشروع.")}
+                    className="flex h-8 w-8 items-center justify-center rounded-full text-ink-muted"
+                    aria-label="رفض"
+                  >
                     <X size={15} />
                   </button>
                 )}
                 {p.status === "accepted" && (
-                  <button type="button" onClick={() => setStatus(p.id, "suspended")} className="flex h-8 w-8 items-center justify-center rounded-full text-ink-muted" aria-label="إيقاف">
+                  <button
+                    type="button"
+                    onClick={() => changeStatusWithReason(p.id, "suspended", "إيش سبب الإيقاف؟ هذا النص بيوصل لصاحب المشروع.")}
+                    className="flex h-8 w-8 items-center justify-center rounded-full text-ink-muted"
+                    aria-label="إيقاف"
+                  >
                     <Ban size={15} />
                   </button>
                 )}

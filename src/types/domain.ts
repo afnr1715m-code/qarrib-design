@@ -46,6 +46,8 @@ export interface Project {
   maroofNumber?: string;
   /** Set automatically if the owner's phone was already tied to a rejected/suspended project — flags the pending submission for closer admin review. */
   isFlagged?: boolean;
+  /** The admin's note explaining the current status — only set when status is "needs-info", "rejected", or "suspended". Shown to the seller directly instead of a generic message. */
+  statusNote?: string;
   /** ISO date — drives the "انضمت حديثًا" section. */
   joinedAt: string;
   deliveryOptions: {

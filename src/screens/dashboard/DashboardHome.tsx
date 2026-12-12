@@ -47,8 +47,14 @@ export default function DashboardHome() {
   if (project.status !== "accepted") {
     const meta = STATUS_SCREENS[project.status];
     return (
-      <div className="flex min-h-[50vh] items-center justify-center">
+      <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3">
         <EmptyState icon={<meta.icon size={26} />} title={meta.title} body={meta.body} />
+        {project.statusNote && (
+          <div className="max-w-xs rounded-2xl border border-line bg-white p-4 text-center">
+            <p className="text-caption mb-1 font-semibold text-ink">ملاحظة من فريق قَرِّب:</p>
+            <p className="text-body-sm text-ink-muted">{project.statusNote}</p>
+          </div>
+        )}
       </div>
     );
   }

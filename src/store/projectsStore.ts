@@ -29,6 +29,9 @@ interface ProjectRow {
   city_id: string | null;
   category_id: string | null;
   status: string;
+  rejection_reason: string | null;
+  suspension_reason: string | null;
+  info_request_note: string | null;
   is_featured: boolean;
   is_flagged: boolean;
   maroof_number: string | null;
@@ -58,6 +61,9 @@ function mapRow(row: ProjectRow): Project {
     category: row.category_id as Project["category"],
     description: row.description,
     status: dbStatusToFrontend(row.status),
+    statusNote:
+      (row.status === "needs_info" ? row.info_request_note : row.status === "rejected" ? row.rejection_reason : row.status === "suspended" ? row.suspension_reason : null) ??
+      undefined,
     isFeatured: row.is_featured,
     maroofNumber: row.maroof_number ?? undefined,
     isFlagged: row.is_flagged,
@@ -78,7 +84,7 @@ function mapRow(row: ProjectRow): Project {
 }
 
 const SELECT_COLUMNS =
-  "id, slug, name, description, logo_image_url, cover_image_url, city_id, category_id, status, is_featured, is_flagged, maroof_number, joined_at, delivery_available, pickup_available, working_hours_label, whatsapp_number, instagram, tiktok, snapchat, visits, product_views, whatsapp_clicks, owner:profiles(display_name, phone, email)";
+  "id, slug, name, description, logo_image_url, cover_image_url, city_id, category_id, status, rejection_reason, suspension_reason, info_request_note, is_featured, is_flagged, maroof_number, joined_at, delivery_available, pickup_available, working_hours_label, whatsapp_number, instagram, tiktok, snapchat, visits, product_views, whatsapp_clicks, owner:profiles(display_name, phone, email)";
 
 interface ProjectsState {
   projects: Project[];
