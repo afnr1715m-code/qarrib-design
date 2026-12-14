@@ -4,6 +4,7 @@ import flowers1 from "../assets/photos/flowers-1.jpg";
 import coffee1 from "../assets/photos/coffee-1.jpg";
 import matcha1 from "../assets/photos/matcha-1.jpg";
 import foodHomestyle1 from "../assets/photos/food-homestyle-1.jpg";
+import perfumeBanner1 from "../assets/photos/perfume-banner-1.jpg";
 
 export const MOCK_CITIES: string[] = [
   "الرياض",
@@ -58,6 +59,13 @@ export const MOCK_BANNERS: Banner[] = [
     title: "ماتشا ومشروبات باردة من بيوت سعودية",
     linkLabel: "اكتشف المشروبات",
     linkTo: "/explore?category=coffee",
+  },
+  {
+    id: "banner6",
+    image: perfumeBanner1,
+    title: "عطور وبخور فاخرة من مشاريع سعودية",
+    linkLabel: "تصفّح العطور",
+    linkTo: "/explore?category=perfume",
   },
 ];
 
