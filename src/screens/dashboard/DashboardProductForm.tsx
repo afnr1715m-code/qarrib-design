@@ -52,10 +52,13 @@ export default function DashboardProductForm() {
   const [prepTimeLabel, setPrepTimeLabel] = useState(existing?.prepTimeLabel ?? "");
   const [images, setImages] = useState<string[]>(existing?.images ?? []);
   const [variants, setVariants] = useState<ProductVariantGroup[]>(existing?.variants ?? []);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
 
   async function handleAddImage(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
-    if (!file) return;
+    e.target.value = "";
+    if (!file || images.length >= 3) return;
     const dataUrl = await readAsDataUrl(file);
     setImages((imgs) => [...imgs, dataUrl]);
   }
@@ -77,9 +80,9 @@ export default function DashboardProductForm() {
     setVariants((v) => v.filter((_, i) => i !== index));
   }
 
-  const canSave = name.trim() && description.trim() && images.length > 0;
+  const canSave = name.trim() && description.trim() && images.length > 0 && !saving;
 
-  function handleSave() {
+  async function handleSave() {
     const payload = {
       name: name.trim(),
       price: price.trim() ? Number(price) : undefined,
@@ -91,12 +94,19 @@ export default function DashboardProductForm() {
       images,
       variants: variants.filter((g) => g.label.trim() && g.options.length > 0),
     };
-    if (isEdit && existing) {
-      updateProduct(existing.id, payload);
-    } else {
-      addProduct({ ...payload, projectId: currentProjectId ?? "" });
+    setSaving(true);
+    setSaveError("");
+    try {
+      if (isEdit && existing) {
+        await updateProduct(existing.id, payload);
+      } else {
+        await addProduct({ ...payload, projectId: currentProjectId ?? "" });
+      }
+      navigate("/dashboard/products");
+    } catch {
+      setSaveError("حدث خطأ أثناء حفظ المنتج، حاولي مرة ثانية.");
+      setSaving(false);
     }
-    navigate("/dashboard/products");
   }
 
   return (
@@ -120,11 +130,14 @@ export default function DashboardProductForm() {
                 </button>
               </div>
             ))}
-            <label className="flex h-20 w-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-line bg-white text-ink-muted">
-              <ImagePlus size={18} />
-              <input type="file" accept="image/*" className="hidden" onChange={handleAddImage} />
-            </label>
+            {images.length < 3 && (
+              <label className="flex h-20 w-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-line bg-white text-ink-muted">
+                <ImagePlus size={18} />
+                <input type="file" accept="image/*" className="hidden" onChange={handleAddImage} />
+              </label>
+            )}
           </div>
+          <p className="text-caption mt-1.5 text-ink-muted">يمكن إضافة حتى 3 صور للمنتج.</p>
         </div>
 
         <label className="block">
@@ -245,12 +258,14 @@ export default function DashboardProductForm() {
           </div>
         </div>
 
+        {saveError && <p className="text-caption -mt-2 font-semibold text-terracotta">{saveError}</p>}
+
         <div className="flex gap-2 pt-2">
           <Button variant="outline" fullWidth onClick={() => navigate("/dashboard/products")}>
             إلغاء
           </Button>
           <Button variant="primary" fullWidth disabled={!canSave} onClick={handleSave}>
-            حفظ المنتج
+            {saving ? "جارِ الحفظ..." : "حفظ المنتج"}
           </Button>
         </div>
       </div>

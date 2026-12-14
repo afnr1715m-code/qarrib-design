@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Plus, Pencil, Trash2, EyeOff, Eye, ArrowUp, ArrowDown, Package } from "lucide-react";
 import { useAuthStore } from "../../store/authStore";
@@ -15,18 +15,25 @@ export default function DashboardProducts() {
   const updateProduct = useProductsStore((s) => s.updateProduct);
   const removeProduct = useProductsStore((s) => s.removeProduct);
   const toggleHidden = useProductsStore((s) => s.toggleHidden);
+  const [confirmDelete, setConfirmDelete] = useState<{ id: string; name: string } | null>(null);
 
   const products = useMemo(
     () => allProducts.filter((p) => p.projectId === currentProjectId).sort((a, b) => a.sortOrder - b.sortOrder),
     [allProducts, currentProjectId]
   );
 
-  function move(index: number, dir: -1 | 1) {
+  async function move(index: number, dir: -1 | 1) {
     const target = products[index + dir];
     const current = products[index];
     if (!target) return;
-    updateProduct(current.id, { sortOrder: target.sortOrder });
-    updateProduct(target.id, { sortOrder: current.sortOrder });
+    await updateProduct(current.id, { sortOrder: target.sortOrder });
+    await updateProduct(target.id, { sortOrder: current.sortOrder });
+  }
+
+  async function confirmDeleteProduct() {
+    if (!confirmDelete) return;
+    await removeProduct(confirmDelete.id);
+    setConfirmDelete(null);
   }
 
   return (
@@ -98,7 +105,7 @@ export default function DashboardProducts() {
                 </Link>
                 <button
                   type="button"
-                  onClick={() => removeProduct(p.id)}
+                  onClick={() => setConfirmDelete({ id: p.id, name: p.name })}
                   className="flex h-8 w-8 items-center justify-center rounded-full text-terracotta"
                   aria-label="حذف"
                 >
@@ -107,6 +114,24 @@ export default function DashboardProducts() {
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {confirmDelete && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4">
+          <div className="w-full max-w-sm rounded-2xl bg-white p-5">
+            <p className="text-body-sm mb-4 font-semibold text-ink">
+              هل تريدين حذف منتج «{confirmDelete.name}»؟ لا يمكن التراجع عن الحذف.
+            </p>
+            <div className="flex gap-2">
+              <Button variant="outline" fullWidth onClick={() => setConfirmDelete(null)}>
+                إلغاء
+              </Button>
+              <Button variant="primary" fullWidth onClick={confirmDeleteProduct}>
+                حذف
+              </Button>
+            </div>
+          </div>
         </div>
       )}
     </div>

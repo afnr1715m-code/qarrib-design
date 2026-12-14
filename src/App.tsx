@@ -8,6 +8,7 @@ import { useAuthStore } from "./store/authStore";
 import { useCategoriesStore } from "./store/categoriesStore";
 import { useCitiesStore } from "./store/citiesStore";
 import { useProjectsStore } from "./store/projectsStore";
+import { useProductsStore } from "./store/productsStore";
 
 import HomeScreen from "./screens/home/HomeScreen";
 import ExploreScreen from "./screens/explore/ExploreScreen";
@@ -44,6 +45,7 @@ export default function App() {
     useAuthStore.getState().init();
     Promise.all([useCategoriesStore.getState().fetchCategories(), useCitiesStore.getState().fetchCities()]).then(() => {
       useProjectsStore.getState().fetchProjects();
+      useProductsStore.getState().fetchProducts();
     });
   }, []);
 
