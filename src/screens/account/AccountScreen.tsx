@@ -15,23 +15,25 @@ export default function AccountScreen() {
   const navigate = useNavigate();
   const role = useAuthStore((s) => s.role);
   const currentCustomerId = useAuthStore((s) => s.currentCustomerId);
+  const displayName = useAuthStore((s) => s.profile?.displayName);
   const logout = useAuthStore((s) => s.logout);
-  const customer = useCustomersStore((s) => s.customers.find((c) => c.id === currentCustomerId));
+  const favoriteProjectIds = useCustomersStore((s) => s.favoriteProjectIds);
+  const favoriteProductIds = useCustomersStore((s) => s.favoriteProductIds);
+  const customerContactHistory = useCustomersStore((s) => s.contactHistory);
   const projects = useProjectsStore((s) => s.projects);
   const products = useProductsStore((s) => s.products);
 
   const favoriteProjects = useMemo(
-    () => (customer ? projects.filter((p) => customer.favoriteProjectIds.includes(p.id) && p.status === "accepted") : []),
-    [customer, projects]
+    () => projects.filter((p) => favoriteProjectIds.includes(p.id) && p.status === "accepted"),
+    [favoriteProjectIds, projects]
   );
   const favoriteProducts = useMemo(
-    () => (customer ? products.filter((p) => customer.favoriteProductIds.includes(p.id) && !p.isHidden) : []),
-    [customer, products]
+    () => products.filter((p) => favoriteProductIds.includes(p.id) && !p.isHidden),
+    [favoriteProductIds, products]
   );
 
   const contactHistory = useMemo(() => {
-    if (!customer) return [];
-    return (customer.contactHistory ?? [])
+    return customerContactHistory
       .map((entry) => {
         if (entry.type === "project") {
           const project = projects.find((p) => p.id === entry.id);
@@ -50,9 +52,9 @@ export default function AccountScreen() {
         };
       })
       .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
-  }, [customer, projects, products]);
+  }, [customerContactHistory, projects, products]);
 
-  if (role !== "customer" || !customer) {
+  if (role !== "customer" || !currentCustomerId) {
     return (
       <div className="mx-auto max-w-xl px-4 py-16 md:px-8">
         <EmptyState
@@ -68,7 +70,7 @@ export default function AccountScreen() {
     <div className="mx-auto max-w-7xl px-4 py-8 md:px-8">
       <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-h1 text-ink">أهلًا، {customer.name} 👋</h1>
+          <h1 className="text-h1 text-ink">أهلًا، {displayName || "عميلتنا"} 👋</h1>
           <p className="text-body-sm text-ink-muted">هذا حسابك ومفضّلتك على قَرِّب.</p>
         </div>
         <button

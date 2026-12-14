@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { User, Heart, Store, ShieldCheck, Settings2, X } from "lucide-react";
 import { useAuthStore } from "../store/authStore";
-import { useCustomersStore } from "../store/customersStore";
 
 const ROLE_META = {
   visitor: { label: "الزائر", icon: User },
@@ -12,13 +11,12 @@ const ROLE_META = {
 } as const;
 
 /** Demo-only convenience widget — lets whoever is testing the prototype jump
- * between the four experiences without a real login flow. */
+ * between the four experiences. Customer/seller/admin all now go through
+ * the real login screen since every role requires real verified auth. */
 export default function RoleSwitcher() {
   const [open, setOpen] = useState(false);
   const role = useAuthStore((s) => s.role);
-  const loginAsCustomer = useAuthStore((s) => s.loginAsCustomer);
   const logout = useAuthStore((s) => s.logout);
-  const findOrCreateByPhone = useCustomersStore((s) => s.findOrCreateByPhone);
   const navigate = useNavigate();
 
   const CurrentIcon = ROLE_META[role].icon;
@@ -46,16 +44,14 @@ export default function RoleSwitcher() {
           <button
             type="button"
             onClick={() => {
-              const customerId = findOrCreateByPhone("عميل تجريبي", "0500000000");
-              loginAsCustomer(customerId);
               setOpen(false);
-              navigate("/account");
+              navigate("/login");
             }}
             className={`text-body-sm flex items-center gap-2 rounded-xl px-3 py-2 text-start font-semibold transition-colors ${
               role === "customer" ? "bg-light-sage/50 text-deep-green" : "text-ink hover:bg-warm-cream"
             }`}
           >
-            <Heart size={16} /> حساب عميل
+            <Heart size={16} /> دخول عميل
           </button>
           <button
             type="button"

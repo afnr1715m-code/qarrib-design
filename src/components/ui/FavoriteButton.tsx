@@ -17,13 +17,11 @@ export default function FavoriteButton({
   const navigate = useNavigate();
   const role = useAuthStore((s) => s.role);
   const currentCustomerId = useAuthStore((s) => s.currentCustomerId);
-  const favoriteIds = useCustomersStore(
-    (s) => s.customers.find((c) => c.id === currentCustomerId)?.[type === "project" ? "favoriteProjectIds" : "favoriteProductIds"]
-  );
+  const favoriteIds = useCustomersStore((s) => (type === "project" ? s.favoriteProjectIds : s.favoriteProductIds));
   const toggleFavoriteProject = useCustomersStore((s) => s.toggleFavoriteProject);
   const toggleFavoriteProduct = useCustomersStore((s) => s.toggleFavoriteProduct);
 
-  const isFavorite = Boolean(favoriteIds?.includes(id));
+  const isFavorite = favoriteIds.includes(id);
 
   function handleClick(e: React.MouseEvent) {
     e.preventDefault();
@@ -32,8 +30,8 @@ export default function FavoriteButton({
       navigate("/login");
       return;
     }
-    if (type === "project") toggleFavoriteProject(currentCustomerId, id);
-    else toggleFavoriteProduct(currentCustomerId, id);
+    if (type === "project") toggleFavoriteProject(id);
+    else toggleFavoriteProduct(id);
   }
 
   return (

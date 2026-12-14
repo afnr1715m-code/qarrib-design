@@ -71,7 +71,7 @@ export default function ProductDetailScreen() {
 
   function handleWhatsAppClick() {
     incrementProjectStat(project!.id, "whatsappClicks");
-    if (role === "customer" && currentCustomerId) logContact(currentCustomerId, "product", product!.id);
+    if (role === "customer" && currentCustomerId) logContact("product", product!.id);
   }
 
   return (

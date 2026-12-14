@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { supabase } from "../lib/supabaseClient";
 import { useProjectsStore } from "./projectsStore";
 import { useProductsStore } from "./productsStore";
+import { useCustomersStore } from "./customersStore";
 
 export type Role = "visitor" | "customer" | "seller" | "admin";
 
@@ -20,8 +21,8 @@ interface AuthState {
   profile: Profile | null;
   /** The signed-in seller's own project id, once resolved. */
   currentProjectId: string | null;
-  /** The logged-in customer's id, once logged in as a customer — still a
-   * local mock, customer accounts are not yet wired to Supabase Auth. */
+  /** The signed-in customer's id — equal to her real auth.uid() once logged
+   * in via the email-link flow below, not a locally-made-up id. */
   currentCustomerId: string | null;
 
   init: () => Promise<void>;
@@ -37,19 +38,27 @@ interface AuthState {
    * existed, so currentProjectId would otherwise stay null for the rest of
    * the session. */
   setCurrentProjectId: (projectId: string) => void;
-  loginAsCustomer: (customerId: string) => void;
+  /** Sends a sign-in link to the given email (creating the account on first
+   * use, with `displayName` recorded then — ignored on a later request from
+   * an existing customer, since no new auth.users row is created for her to
+   * attach it to). The customer is actually signed in only once she opens
+   * that email and clicks the link — there is no password or code to enter
+   * here. */
+  requestCustomerLoginLink: (email: string, displayName: string) => Promise<void>;
   logout: () => Promise<void>;
 }
 
-async function loadProfileAndProject(userId: string): Promise<Pick<AuthState, "profile" | "currentProjectId">> {
+async function loadProfileAndProject(
+  userId: string
+): Promise<Pick<AuthState, "profile" | "currentProjectId" | "currentCustomerId">> {
   const { data: profileRow } = await supabase
     .from("profiles")
     .select("id, role, display_name, phone, email")
     .eq("id", userId)
     .single();
 
-  if (!profileRow || profileRow.role === "customer") {
-    return { profile: null, currentProjectId: null };
+  if (!profileRow) {
+    return { profile: null, currentProjectId: null, currentCustomerId: null };
   }
 
   const profile: Profile = {
@@ -59,6 +68,15 @@ async function loadProfileAndProject(userId: string): Promise<Pick<AuthState, "p
     phone: profileRow.phone,
     email: profileRow.email,
   };
+
+  if (profile.role === "customer") {
+    // The customers row (needed as the FK target for favorites/contact
+    // history) doesn't exist until now — this is the first real write for
+    // a brand-new customer, and a harmless no-op resync for a returning one.
+    await supabase.from("customers").upsert({ id: userId, name: profile.displayName ?? "" }, { onConflict: "id" });
+    await useCustomersStore.getState().fetchMyCustomerData();
+    return { profile, currentProjectId: null, currentCustomerId: userId };
+  }
 
   let currentProjectId: string | null = null;
   if (profile.role === "seller") {
@@ -82,10 +100,10 @@ async function loadProfileAndProject(userId: string): Promise<Pick<AuthState, "p
   // render before the role-appropriate data has actually landed in the store.
   await Promise.all([useProjectsStore.getState().fetchProjects(), useProductsStore.getState().fetchProducts()]);
 
-  return { profile, currentProjectId };
+  return { profile, currentProjectId, currentCustomerId: null };
 }
 
-export const useAuthStore = create<AuthState>()((set, get) => ({
+export const useAuthStore = create<AuthState>()((set) => ({
   role: "visitor",
   loading: true,
   profile: null,
@@ -98,10 +116,11 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
     } = await supabase.auth.getSession();
 
     if (session?.user) {
-      const { profile, currentProjectId } = await loadProfileAndProject(session.user.id);
+      const { profile, currentProjectId, currentCustomerId } = await loadProfileAndProject(session.user.id);
       set({
         profile,
         currentProjectId,
+        currentCustomerId,
         role: profile?.role ?? "visitor",
         loading: false,
       });
@@ -111,11 +130,12 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
 
     supabase.auth.onAuthStateChange(async (_event, session) => {
       if (!session?.user) {
-        set({ profile: null, currentProjectId: null, role: get().currentCustomerId ? "customer" : "visitor" });
+        set({ profile: null, currentProjectId: null, currentCustomerId: null, role: "visitor" });
+        useCustomersStore.getState().reset();
         return;
       }
-      const { profile, currentProjectId } = await loadProfileAndProject(session.user.id);
-      set({ profile, currentProjectId, role: profile?.role ?? "visitor" });
+      const { profile, currentProjectId, currentCustomerId } = await loadProfileAndProject(session.user.id);
+      set({ profile, currentProjectId, currentCustomerId, role: profile?.role ?? "visitor" });
     });
   },
 
@@ -147,10 +167,21 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
 
   setCurrentProjectId: (projectId) => set({ currentProjectId: projectId }),
 
-  loginAsCustomer: (customerId) => set({ role: "customer", currentCustomerId: customerId }),
+  requestCustomerLoginLink: async (email, displayName) => {
+    const { error } = await supabase.auth.signInWithOtp({
+      email,
+      options: {
+        shouldCreateUser: true,
+        data: { display_name: displayName },
+        emailRedirectTo: `${window.location.origin}/account`,
+      },
+    });
+    if (error) throw error;
+  },
 
   logout: async () => {
     await supabase.auth.signOut();
+    useCustomersStore.getState().reset();
     set({ role: "visitor", profile: null, currentProjectId: null, currentCustomerId: null });
   },
 }));

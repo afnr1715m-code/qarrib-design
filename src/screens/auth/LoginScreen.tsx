@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Store, ShieldCheck, Heart } from "lucide-react";
+import { Store, ShieldCheck, Heart, Mail } from "lucide-react";
 import { useAuthStore } from "../../store/authStore";
-import { useCustomersStore } from "../../store/customersStore";
 import PillTabs from "../../components/ui/PillTabs";
 import Button from "../../components/ui/Button";
 import BackLink from "../../components/ui/BackLink";
@@ -16,28 +15,33 @@ export default function LoginScreen() {
   const [searchParams] = useSearchParams();
   const showAdminTab = searchParams.get("staff") === "1";
   const signIn = useAuthStore((s) => s.signIn);
-  const loginAsCustomer = useAuthStore((s) => s.loginAsCustomer);
-  const findOrCreateByPhone = useCustomersStore((s) => s.findOrCreateByPhone);
+  const requestCustomerLoginLink = useAuthStore((s) => s.requestCustomerLoginLink);
 
   const [role, setRole] = useState<Role>(showAdminTab ? "admin" : "customer");
   const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
+  const [customerEmail, setCustomerEmail] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [linkSent, setLinkSent] = useState(false);
 
   const Icon = ROLE_ICON[role];
 
   async function handleSubmit() {
     setError("");
+    setSubmitting(true);
     if (role === "customer") {
-      const customerId = findOrCreateByPhone(name, phone);
-      loginAsCustomer(customerId);
-      navigate("/account");
+      try {
+        await requestCustomerLoginLink(customerEmail.trim(), name.trim());
+        setLinkSent(true);
+      } catch {
+        setError("حدث خطأ أثناء إرسال رابط الدخول، تأكدي من البريد الإلكتروني وحاولي مرة ثانية.");
+      } finally {
+        setSubmitting(false);
+      }
       return;
     }
-    setSubmitting(true);
     try {
       await signIn(email.trim(), password);
       navigate(role === "admin" ? "/admin" : "/dashboard");
@@ -49,8 +53,22 @@ export default function LoginScreen() {
   }
 
   const canSubmit =
-    !submitting &&
-    (role === "customer" ? name.trim() && phone.trim() : email.trim() && password.trim());
+    !submitting && (role === "customer" ? name.trim() && customerEmail.trim() : email.trim() && password.trim());
+
+  if (role === "customer" && linkSent) {
+    return (
+      <div className="mx-auto flex max-w-md flex-col items-center gap-4 px-4 py-16 text-center md:px-8">
+        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-light-sage/60 text-deep-green">
+          <Mail size={26} />
+        </span>
+        <h1 className="text-h1 text-ink">تحقق من بريدك</h1>
+        <p className="text-body-sm text-ink-muted">
+          أرسلنا رابط دخول إلى <span className="font-semibold text-ink">{customerEmail}</span>. افتحي بريدك واضغطي
+          الرابط لتسجيل الدخول.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto flex max-w-md flex-col items-center gap-6 px-4 py-10 md:px-8">
@@ -91,12 +109,13 @@ export default function LoginScreen() {
         )}
         {role === "customer" && (
           <label className="block">
-            <span className="text-body-sm font-semibold text-ink">رقم الجوال</span>
+            <span className="text-body-sm font-semibold text-ink">البريد الإلكتروني</span>
             <input
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              value={customerEmail}
+              onChange={(e) => setCustomerEmail(e.target.value)}
               dir="ltr"
-              placeholder="05xxxxxxxx"
+              type="email"
+              placeholder="example@email.com"
               className="text-body-sm mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 outline-none focus:border-primary-green"
             />
           </label>
@@ -135,7 +154,7 @@ export default function LoginScreen() {
         )}
 
         <Button variant="primary" size="lg" fullWidth disabled={!canSubmit} onClick={handleSubmit}>
-          {submitting ? "جارٍ الدخول..." : "دخول"}
+          {submitting ? "جارِ الإرسال..." : role === "customer" ? "إرسال رابط الدخول" : "دخول"}
         </Button>
       </div>
     </div>

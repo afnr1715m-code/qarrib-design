@@ -144,13 +144,3 @@ export interface ContactHistoryEntry {
   id: string;
   contactedAt: string;
 }
-
-export interface Customer {
-  id: string;
-  name: string;
-  phone: string;
-  favoriteProjectIds: string[];
-  favoriteProductIds: string[];
-  /** Products/shops this customer tapped "تواصل عبر واتساب" for — not a real order history, since deals happen off-platform. */
-  contactHistory: ContactHistoryEntry[];
-}
