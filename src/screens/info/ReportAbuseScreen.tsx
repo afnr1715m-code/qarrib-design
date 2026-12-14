@@ -42,6 +42,8 @@ export default function ReportAbuseScreen() {
   const [reporterName, setReporterName] = useState(ownProject?.ownerName ?? "");
   const [reporterPhone, setReporterPhone] = useState(ownProject?.ownerPhone ?? "");
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   const matches = useMemo(
     () => (query.trim() ? projects.filter((p) => p.name.toLowerCase().includes(query.trim().toLowerCase())).slice(0, 5) : []),
@@ -49,18 +51,25 @@ export default function ReportAbuseScreen() {
   );
   const selectedProject = projects.find((p) => p.id === projectId);
 
-  function handleSubmit() {
+  async function handleSubmit() {
     if (!selectedProject) return;
-    addReport({
-      projectId: selectedProject.id,
-      projectName: selectedProject.name,
-      reporterType,
-      reporterName: reporterName.trim() || undefined,
-      reporterPhone: reporterPhone.trim() || undefined,
-      reason,
-      details,
-    });
-    setSubmitted(true);
+    setSubmitting(true);
+    setSubmitError("");
+    try {
+      await addReport({
+        projectId: selectedProject.id,
+        projectName: selectedProject.name,
+        reporterType,
+        reporterName: reporterName.trim() || undefined,
+        reporterPhone: reporterPhone.trim() || undefined,
+        reason,
+        details,
+      });
+      setSubmitted(true);
+    } catch {
+      setSubmitError("حدث خطأ أثناء إرسال البلاغ، حاولي مرة ثانية.");
+      setSubmitting(false);
+    }
   }
 
   if (submitted) {
@@ -157,8 +166,10 @@ export default function ReportAbuseScreen() {
           </div>
         </div>
 
-        <Button variant="primary" size="lg" disabled={!selectedProject || !details.trim()} onClick={handleSubmit}>
-          إرسال البلاغ
+        {submitError && <p className="text-caption font-semibold text-terracotta">{submitError}</p>}
+
+        <Button variant="primary" size="lg" disabled={!selectedProject || !details.trim() || submitting} onClick={handleSubmit}>
+          {submitting ? "جارِ الإرسال..." : "إرسال البلاغ"}
         </Button>
       </div>
     </div>

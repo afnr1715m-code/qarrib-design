@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Flag, Check, Store, User, MessageCircle } from "lucide-react";
 import { useReportsStore } from "../../store/reportsStore";
 import { buildWhatsAppLink, reportFollowUpMessage } from "../../lib/whatsapp";
@@ -33,6 +34,11 @@ const NEXT_STATUS: Record<Exclude<ReportStatus, "resolved">, { status: ReportSta
 export default function AdminReports() {
   const reports = useReportsStore((s) => s.reports);
   const setReportStatus = useReportsStore((s) => s.setReportStatus);
+  const fetchReports = useReportsStore((s) => s.fetchReports);
+
+  useEffect(() => {
+    fetchReports();
+  }, [fetchReports]);
 
   return (
     <div className="flex flex-col gap-5">
