@@ -2,9 +2,7 @@ import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import type { Product } from "../../types/domain";
 import { useProjectsStore } from "../../store/projectsStore";
-import { useReviewsStore } from "../../store/reviewsStore";
-import { mergeReviews, averageRating } from "../../lib/reviews";
-import { MOCK_PRODUCT_REVIEWS } from "../../data/mockSeed";
+import { useReviewsStore, ZERO_RATING } from "../../store/reviewsStore";
 import { hasDiscount, discountPercent } from "../../lib/price";
 import { arNum } from "../../lib/numerals";
 import StarRating from "../ui/StarRating";
@@ -12,11 +10,7 @@ import FavoriteButton from "../ui/FavoriteButton";
 
 export default function ProductCard({ product, className = "" }: { product: Product; className?: string }) {
   const project = useProjectsStore((s) => s.projects.find((p) => p.id === product.projectId));
-  const userReviews = useReviewsStore((s) => s.byProduct[product.id]);
-  const { average, count } = useMemo(
-    () => averageRating(mergeReviews(userReviews, MOCK_PRODUCT_REVIEWS[product.id] ?? [])),
-    [userReviews, product.id]
-  );
+  const { average, count } = useReviewsStore((s) => s.productRatings[product.id] ?? ZERO_RATING);
   const href = useMemo(
     () => (project ? `/shop/${project.slug}/product/${product.id}` : "#"),
     [project, product.id]

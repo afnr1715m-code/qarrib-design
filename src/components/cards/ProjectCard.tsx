@@ -1,11 +1,8 @@
-import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { MapPin, Truck, Store as StoreIcon, BadgeCheck } from "lucide-react";
 import type { Project } from "../../types/domain";
 import { useCategoriesStore } from "../../store/categoriesStore";
-import { useReviewsStore } from "../../store/reviewsStore";
-import { mergeReviews, averageRating } from "../../lib/reviews";
-import { MOCK_PROJECT_REVIEWS } from "../../data/mockSeed";
+import { useReviewsStore, ZERO_RATING } from "../../store/reviewsStore";
 import { arNum } from "../../lib/numerals";
 import Badge from "../ui/Badge";
 import InitialsAvatar from "../ui/InitialsAvatar";
@@ -20,11 +17,7 @@ export default function ProjectCard({
   className?: string;
 }) {
   const categoryLabel = useCategoriesStore((s) => s.categories.find((c) => c.id === project.category)?.label);
-  const userReviews = useReviewsStore((s) => s.byProject[project.id]);
-  const { average, count } = useMemo(
-    () => averageRating(mergeReviews(userReviews, MOCK_PROJECT_REVIEWS[project.id] ?? [])),
-    [userReviews, project.id]
-  );
+  const { average, count } = useReviewsStore((s) => s.projectRatings[project.id] ?? ZERO_RATING);
 
   return (
     <Link

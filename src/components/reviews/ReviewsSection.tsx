@@ -1,6 +1,8 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { MessageSquarePlus, Star } from "lucide-react";
 import type { Review } from "../../types/domain";
+import { useAuthStore } from "../../store/authStore";
 import ReviewCard from "./ReviewCard";
 import StarRatingInput from "../ui/StarRatingInput";
 import Button from "../ui/Button";
@@ -11,25 +13,47 @@ export default function ReviewsSection({
   onSubmit,
 }: {
   reviews: Review[];
-  onSubmit: (input: { authorName: string; rating: number; comment: string }) => void;
+  onSubmit: (input: { rating: number; comment: string }) => Promise<void>;
 }) {
+  const navigate = useNavigate();
+  const role = useAuthStore((s) => s.role);
+  const currentCustomerId = useAuthStore((s) => s.currentCustomerId);
+  const displayName = useAuthStore((s) => s.profile?.displayName);
+
   const [open, setOpen] = useState(false);
-  const [authorName, setAuthorName] = useState("");
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
-  const canSubmit = authorName.trim() && comment.trim();
+  const canSubmit = comment.trim() && !submitting;
 
-  function handleSubmit() {
+  function handleOpenForm() {
+    if (role !== "customer" || !currentCustomerId) {
+      navigate("/login");
+      return;
+    }
+    setOpen(true);
+  }
+
+  async function handleSubmit() {
     if (!canSubmit) return;
-    onSubmit({ authorName: authorName.trim(), rating, comment: comment.trim() });
-    setAuthorName("");
-    setComment("");
-    setRating(5);
-    setOpen(false);
-    setSubmitted(true);
-    window.setTimeout(() => setSubmitted(false), 2500);
+    setSubmitting(true);
+    setError("");
+    try {
+      await onSubmit({ rating, comment: comment.trim() });
+      setComment("");
+      setRating(5);
+      setOpen(false);
+      setSubmitted(true);
+      window.setTimeout(() => setSubmitted(false), 2500);
+    } catch (err) {
+      const code = typeof err === "object" && err !== null && "code" in err ? (err as { code?: string }).code : undefined;
+      setError(code === "23505" ? "قيّمتِ هذا من قبل — يمكن تقييم كل مشروع أو منتج مرة واحدة فقط." : "حدث خطأ أثناء نشر تقييمك، حاولي مرة ثانية.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -39,7 +63,7 @@ export default function ReviewsSection({
         {!open && (
           <button
             type="button"
-            onClick={() => setOpen(true)}
+            onClick={handleOpenForm}
             className="text-body-sm flex items-center gap-1.5 font-semibold text-deep-green"
           >
             <MessageSquarePlus size={15} /> أضف تقييمك
@@ -55,14 +79,9 @@ export default function ReviewsSection({
 
       {open && (
         <div className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-4">
-          <label className="block">
-            <span className="text-body-sm font-semibold text-ink">اسمك</span>
-            <input
-              value={authorName}
-              onChange={(e) => setAuthorName(e.target.value)}
-              className="text-body-sm mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 outline-none focus:border-primary-green"
-            />
-          </label>
+          <p className="text-caption text-ink-muted">
+            بتُنشرين تقييمك باسم: <span className="font-semibold text-ink">{displayName || "عميلتنا"}</span>
+          </p>
           <div>
             <span className="text-body-sm font-semibold text-ink">تقييمك</span>
             <div className="mt-1.5">
@@ -78,12 +97,13 @@ export default function ReviewsSection({
               className="text-body-sm mt-1.5 w-full resize-none rounded-xl border border-line bg-white px-3.5 py-2.5 outline-none focus:border-primary-green"
             />
           </label>
+          {error && <p className="text-caption font-semibold text-terracotta">{error}</p>}
           <div className="flex gap-2">
             <Button variant="outline" fullWidth onClick={() => setOpen(false)}>
               إلغاء
             </Button>
             <Button variant="primary" fullWidth disabled={!canSubmit} onClick={handleSubmit}>
-              نشر التقييم
+              {submitting ? "جارِ النشر..." : "نشر التقييم"}
             </Button>
           </div>
         </div>

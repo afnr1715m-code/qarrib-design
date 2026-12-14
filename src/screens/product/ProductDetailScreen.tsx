@@ -3,14 +3,12 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import { ArrowRight, ChevronLeft, Share2, MessageCircle, Truck, Store as StoreIcon } from "lucide-react";
 import { useProjectsStore } from "../../store/projectsStore";
 import { useProductsStore } from "../../store/productsStore";
-import { useReviewsStore } from "../../store/reviewsStore";
+import { useReviewsStore, ZERO_RATING } from "../../store/reviewsStore";
 import { useAuthStore } from "../../store/authStore";
 import { useCustomersStore } from "../../store/customersStore";
 import { buildWhatsAppLink, productInquiryMessage } from "../../lib/whatsapp";
-import { mergeReviews, averageRating } from "../../lib/reviews";
 import { hasDiscount, discountPercent } from "../../lib/price";
 import { arNum } from "../../lib/numerals";
-import { MOCK_PRODUCT_REVIEWS } from "../../data/mockSeed";
 import ImageGallery from "../../components/product/ImageGallery";
 import VariantPicker from "../../components/product/VariantPicker";
 import ProductCard from "../../components/cards/ProductCard";
@@ -27,8 +25,10 @@ export default function ProductDetailScreen() {
   const products = useProductsStore((s) => s.products);
   const incrementViewCount = useProductsStore((s) => s.incrementViewCount);
   const product = products.find((p) => p.id === productId);
-  const userReviewsByProduct = useReviewsStore((s) => s.byProduct);
+  const reviews = useReviewsStore((s) => (product ? s.productReviews[product.id] : undefined)) ?? [];
+  const { average, count } = useReviewsStore((s) => (product ? s.productRatings[product.id] : undefined) ?? ZERO_RATING);
   const addProductReview = useReviewsStore((s) => s.addProductReview);
+  const fetchProductReviews = useReviewsStore((s) => s.fetchProductReviews);
   const role = useAuthStore((s) => s.role);
   const currentCustomerId = useAuthStore((s) => s.currentCustomerId);
   const logContact = useCustomersStore((s) => s.logContact);
@@ -39,11 +39,9 @@ export default function ProductDetailScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [product?.id]);
 
-  const reviews = useMemo(
-    () => mergeReviews(product ? userReviewsByProduct[product.id] : undefined, product ? MOCK_PRODUCT_REVIEWS[product.id] ?? [] : []),
-    [userReviewsByProduct, product]
-  );
-  const { average, count } = useMemo(() => averageRating(reviews), [reviews]);
+  useEffect(() => {
+    if (product) fetchProductReviews(product.id);
+  }, [product?.id, fetchProductReviews]);
 
   const similar = useMemo(
     () => (product ? products.filter((p) => p.projectId === product.projectId && p.id !== product.id && !p.isHidden) : []),

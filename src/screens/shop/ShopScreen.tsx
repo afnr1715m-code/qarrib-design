@@ -5,12 +5,10 @@ import { MessageCircle } from "lucide-react";
 import { useProjectsStore } from "../../store/projectsStore";
 import { useProductsStore } from "../../store/productsStore";
 import { useCategoriesStore } from "../../store/categoriesStore";
-import { useReviewsStore } from "../../store/reviewsStore";
+import { useReviewsStore, ZERO_RATING } from "../../store/reviewsStore";
 import { useAuthStore } from "../../store/authStore";
 import { useCustomersStore } from "../../store/customersStore";
 import { buildWhatsAppLink, shopInquiryMessage } from "../../lib/whatsapp";
-import { mergeReviews, averageRating } from "../../lib/reviews";
-import { MOCK_PROJECT_REVIEWS } from "../../data/mockSeed";
 import { arNum } from "../../lib/numerals";
 import PillTabs from "../../components/ui/PillTabs";
 import ProductCard from "../../components/cards/ProductCard";
@@ -28,8 +26,10 @@ export default function ShopScreen() {
   const incrementStat = useProjectsStore((s) => s.incrementStat);
   const products = useProductsStore((s) => s.products);
   const categories = useCategoriesStore((s) => s.categories);
-  const userReviewsByProject = useReviewsStore((s) => s.byProject);
+  const reviews = useReviewsStore((s) => (project ? s.projectReviews[project.id] : undefined)) ?? [];
+  const { average, count } = useReviewsStore((s) => (project ? s.projectRatings[project.id] : undefined) ?? ZERO_RATING);
   const addProjectReview = useReviewsStore((s) => s.addProjectReview);
+  const fetchProjectReviews = useReviewsStore((s) => s.fetchProjectReviews);
   const role = useAuthStore((s) => s.role);
   const currentCustomerId = useAuthStore((s) => s.currentCustomerId);
   const logContact = useCustomersStore((s) => s.logContact);
@@ -37,16 +37,14 @@ export default function ShopScreen() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
 
-  const reviews = useMemo(
-    () => mergeReviews(project ? userReviewsByProject[project.id] : undefined, project ? MOCK_PROJECT_REVIEWS[project.id] ?? [] : []),
-    [userReviewsByProject, project]
-  );
-  const { average, count } = useMemo(() => averageRating(reviews), [reviews]);
-
   useEffect(() => {
     if (project && project.status === "accepted") incrementStat(project.id, "visits");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [project?.id]);
+
+  useEffect(() => {
+    if (project) fetchProjectReviews(project.id);
+  }, [project?.id, fetchProjectReviews]);
 
   const shopProducts = useMemo(
     () => products.filter((p) => p.projectId === project?.id && !p.isHidden),

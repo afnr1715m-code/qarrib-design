@@ -1,38 +1,140 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
 import type { Review } from "../types/domain";
-import { makeId } from "../lib/id";
+import { supabase } from "../lib/supabaseClient";
+import { useAuthStore } from "./authStore";
 
-type NewReview = Omit<Review, "id" | "date">;
-
-interface ReviewsState {
-  byProject: Record<string, Review[]>;
-  byProduct: Record<string, Review[]>;
-  addProjectReview: (projectId: string, review: NewReview) => void;
-  addProductReview: (productId: string, review: NewReview) => void;
+interface RatingSummary {
+  average: number;
+  count: number;
 }
 
-/** Only user-submitted reviews live here — merge with each item's static
- * seeded `reviews` (from mockSeed.ts) in the component via `lib/reviews.ts`,
- * never inside a Zustand selector (a selector that builds a new array on
- * every call makes useSyncExternalStore think the snapshot changed every
- * render, causing an infinite re-render loop). */
-export const useReviewsStore = create<ReviewsState>()(
-  persist(
-    (set, get) => ({
-      byProject: {},
-      byProduct: {},
+// A stable reference for "no ratings yet" — a selector that instead falls
+// back to a fresh `{ average: 0, count: 0 }` literal on every call makes
+// useSyncExternalStore think the snapshot changed every render, causing an
+// infinite re-render loop.
+export const ZERO_RATING: RatingSummary = { average: 0, count: 0 };
 
-      addProjectReview: (projectId, review) => {
-        const entry: Review = { ...review, id: makeId("rv"), date: new Date().toISOString().slice(0, 10) };
-        set({ byProject: { ...get().byProject, [projectId]: [entry, ...(get().byProject[projectId] ?? [])] } });
-      },
+interface ReviewRow {
+  id: string;
+  customer_id: string;
+  rating: number;
+  comment: string;
+  is_hidden_by_seller: boolean;
+  created_at: string;
+}
 
-      addProductReview: (productId, review) => {
-        const entry: Review = { ...review, id: makeId("rv"), date: new Date().toISOString().slice(0, 10) };
-        set({ byProduct: { ...get().byProduct, [productId]: [entry, ...(get().byProduct[productId] ?? [])] } });
-      },
-    }),
-    { name: "qarrib.reviews" }
-  )
-);
+// profiles.display_name is locked down by RLS to "own row or admin" — a
+// plain visitor reading someone else's review gets nothing back from a
+// `customer:profiles(display_name)` embed (confirmed directly: it comes
+// back null). public_customer_names is a dedicated, narrow view that's
+// safe to expose to anyone, so author names are resolved through it with a
+// separate lookup instead of relying on an embed that RLS would block.
+async function resolveAuthorNames(customerIds: string[]): Promise<Map<string, string>> {
+  const uniqueIds = [...new Set(customerIds)];
+  if (uniqueIds.length === 0) return new Map();
+  const { data } = await supabase.from("public_customer_names").select("id, display_name").in("id", uniqueIds);
+  return new Map((data ?? []).map((r) => [r.id, r.display_name ?? "عميل قَرِّب"]));
+}
+
+function mapRows(rows: ReviewRow[], names: Map<string, string>): Review[] {
+  return rows
+    .filter((r) => !r.is_hidden_by_seller)
+    .map((row) => ({
+      id: row.id,
+      authorName: names.get(row.customer_id) ?? "عميل قَرِّب",
+      rating: row.rating,
+      comment: row.comment,
+      date: row.created_at.slice(0, 10),
+    }));
+}
+
+const REVIEW_SELECT_COLUMNS = "id, customer_id, rating, comment, is_hidden_by_seller, created_at";
+
+interface ReviewsState {
+  projectRatings: Record<string, RatingSummary>;
+  productRatings: Record<string, RatingSummary>;
+  projectReviews: Record<string, Review[]>;
+  productReviews: Record<string, Review[]>;
+
+  // Global, cheap lookup tables for every card's star rating — fetched once
+  // at app bootstrap alongside projects/products, mirroring that pattern.
+  fetchRatingSummaries: () => Promise<void>;
+  // The full review list for one project/product, fetched lazily when its
+  // shop/product page actually needs it (never globally — could be large).
+  fetchProjectReviews: (projectId: string) => Promise<void>;
+  fetchProductReviews: (productId: string) => Promise<void>;
+
+  addProjectReview: (projectId: string, input: { rating: number; comment: string }) => Promise<void>;
+  addProductReview: (productId: string, input: { rating: number; comment: string }) => Promise<void>;
+}
+
+export const useReviewsStore = create<ReviewsState>()((set, get) => ({
+  projectRatings: {},
+  productRatings: {},
+  projectReviews: {},
+  productReviews: {},
+
+  fetchRatingSummaries: async () => {
+    const [{ data: projectSummaries }, { data: productSummaries }] = await Promise.all([
+      supabase.from("project_rating_summary").select("project_id, average_rating, review_count"),
+      supabase.from("product_rating_summary").select("product_id, average_rating, review_count"),
+    ]);
+    set({
+      projectRatings: Object.fromEntries(
+        (projectSummaries ?? []).map((r) => [r.project_id, { average: Number(r.average_rating), count: r.review_count }])
+      ),
+      productRatings: Object.fromEntries(
+        (productSummaries ?? []).map((r) => [r.product_id, { average: Number(r.average_rating), count: r.review_count }])
+      ),
+    });
+  },
+
+  fetchProjectReviews: async (projectId) => {
+    const { data, error } = await supabase
+      .from("project_reviews")
+      .select(REVIEW_SELECT_COLUMNS)
+      .eq("project_id", projectId)
+      .order("created_at", { ascending: false });
+    if (!error && data) {
+      const rows = data as unknown as ReviewRow[];
+      // A seller "hiding" a review only hides its text from public display —
+      // it still counts toward the average, which is why that filter lives
+      // in mapRows (display list) and never touches fetchRatingSummaries.
+      const names = await resolveAuthorNames(rows.map((r) => r.customer_id));
+      set({ projectReviews: { ...get().projectReviews, [projectId]: mapRows(rows, names) } });
+    }
+  },
+
+  fetchProductReviews: async (productId) => {
+    const { data, error } = await supabase
+      .from("product_reviews")
+      .select(REVIEW_SELECT_COLUMNS)
+      .eq("product_id", productId)
+      .order("created_at", { ascending: false });
+    if (!error && data) {
+      const rows = data as unknown as ReviewRow[];
+      const names = await resolveAuthorNames(rows.map((r) => r.customer_id));
+      set({ productReviews: { ...get().productReviews, [productId]: mapRows(rows, names) } });
+    }
+  },
+
+  addProjectReview: async (projectId, input) => {
+    const customerId = useAuthStore.getState().currentCustomerId;
+    if (!customerId) throw new Error("not_signed_in");
+    const { error } = await supabase
+      .from("project_reviews")
+      .insert({ project_id: projectId, customer_id: customerId, rating: input.rating, comment: input.comment });
+    if (error) throw error;
+    await Promise.all([get().fetchProjectReviews(projectId), get().fetchRatingSummaries()]);
+  },
+
+  addProductReview: async (productId, input) => {
+    const customerId = useAuthStore.getState().currentCustomerId;
+    if (!customerId) throw new Error("not_signed_in");
+    const { error } = await supabase
+      .from("product_reviews")
+      .insert({ product_id: productId, customer_id: customerId, rating: input.rating, comment: input.comment });
+    if (error) throw error;
+    await Promise.all([get().fetchProductReviews(productId), get().fetchRatingSummaries()]);
+  },
+}));
