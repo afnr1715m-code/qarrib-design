@@ -1,5 +1,5 @@
-import { useEffect } from "react";
-import { Star, EyeOff, Eye } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Star, EyeOff, Eye, MessageCircle } from "lucide-react";
 import { useAuthStore } from "../../store/authStore";
 import { useReviewsStore, type SellerReview } from "../../store/reviewsStore";
 import { arDate } from "../../lib/numerals";
@@ -7,7 +7,35 @@ import StarRating from "../../components/ui/StarRating";
 import EmptyState from "../../components/ui/EmptyState";
 import SectionHeader from "../../components/ui/SectionHeader";
 
-function ReviewRow({ review, onToggleHidden }: { review: SellerReview; onToggleHidden: () => void }) {
+function ReviewRow({
+  review,
+  onToggleHidden,
+  onReply,
+}: {
+  review: SellerReview;
+  onToggleHidden: () => void;
+  onReply: (reply: string) => Promise<void>;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(review.sellerReply ?? "");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  async function handleSave() {
+    const trimmed = draft.trim();
+    if (!trimmed) return;
+    setSaving(true);
+    setError("");
+    try {
+      await onReply(trimmed);
+      setEditing(false);
+    } catch {
+      setError("تعذّر حفظ الرد، حاولي مرة أخرى.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   return (
     <div className="flex flex-col gap-2 rounded-2xl border border-line bg-white p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -43,6 +71,64 @@ function ReviewRow({ review, onToggleHidden }: { review: SellerReview; onToggleH
           مخفي عن الزوار — لكن ما زال محسوبًا في معدّل تقييمك العام.
         </p>
       )}
+
+      {review.sellerReply && !editing ? (
+        <div className="rounded-xl bg-warm-beige/60 p-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-caption font-semibold text-deep-green">ردّك</p>
+            <button
+              type="button"
+              onClick={() => {
+                setDraft(review.sellerReply ?? "");
+                setEditing(true);
+              }}
+              className="text-caption font-semibold text-deep-green underline"
+            >
+              تعديل
+            </button>
+          </div>
+          <p className="text-caption mt-1 text-ink-muted">{review.sellerReply}</p>
+        </div>
+      ) : editing ? (
+        <div className="flex flex-col gap-2">
+          <textarea
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            rows={2}
+            placeholder="اكتبي ردك على هذا التقييم..."
+            className="text-body-sm rounded-xl border border-line p-2.5 text-ink outline-none focus:border-deep-green"
+          />
+          {error && <p className="text-caption text-terracotta">{error}</p>}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={saving || !draft.trim()}
+              className="text-caption rounded-full bg-deep-green px-3 py-1.5 font-semibold text-white disabled:opacity-50"
+            >
+              {saving ? "جارٍ الحفظ..." : "حفظ الرد"}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setEditing(false);
+                setError("");
+              }}
+              className="text-caption font-semibold text-ink-muted"
+            >
+              إلغاء
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setEditing(true)}
+          className="text-caption flex items-center gap-1 self-start font-semibold text-deep-green"
+        >
+          <MessageCircle size={13} /> إضافة رد
+        </button>
+      )}
     </div>
   );
 }
@@ -54,6 +140,8 @@ export default function DashboardReviews() {
   const fetchSellerReviews = useReviewsStore((s) => s.fetchSellerReviews);
   const toggleProjectReviewHidden = useReviewsStore((s) => s.toggleProjectReviewHidden);
   const toggleProductReviewHidden = useReviewsStore((s) => s.toggleProductReviewHidden);
+  const replyToProjectReview = useReviewsStore((s) => s.replyToProjectReview);
+  const replyToProductReview = useReviewsStore((s) => s.replyToProductReview);
 
   useEffect(() => {
     if (currentProjectId) fetchSellerReviews(currentProjectId);
@@ -72,7 +160,12 @@ export default function DashboardReviews() {
         ) : (
           <div className="mt-3 flex flex-col gap-2.5">
             {sellerProjectReviews.map((r) => (
-              <ReviewRow key={r.id} review={r} onToggleHidden={() => toggleProjectReviewHidden(r.id)} />
+              <ReviewRow
+                key={r.id}
+                review={r}
+                onToggleHidden={() => toggleProjectReviewHidden(r.id)}
+                onReply={(reply) => replyToProjectReview(r.id, reply)}
+              />
             ))}
           </div>
         )}
@@ -87,7 +180,12 @@ export default function DashboardReviews() {
         ) : (
           <div className="mt-3 flex flex-col gap-2.5">
             {sellerProductReviews.map((r) => (
-              <ReviewRow key={r.id} review={r} onToggleHidden={() => toggleProductReviewHidden(r.id)} />
+              <ReviewRow
+                key={r.id}
+                review={r}
+                onToggleHidden={() => toggleProductReviewHidden(r.id)}
+                onReply={(reply) => replyToProductReview(r.id, reply)}
+              />
             ))}
           </div>
         )}

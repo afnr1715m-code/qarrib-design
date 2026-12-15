@@ -20,6 +20,8 @@ interface ReviewRow {
   rating: number;
   comment: string;
   is_hidden_by_seller: boolean;
+  seller_reply: string | null;
+  seller_replied_at: string | null;
   created_at: string;
 }
 
@@ -45,10 +47,12 @@ function mapRows(rows: ReviewRow[], names: Map<string, string>): Review[] {
       rating: row.rating,
       comment: row.comment,
       date: row.created_at.slice(0, 10),
+      sellerReply: row.seller_reply ?? undefined,
+      sellerRepliedAt: row.seller_replied_at ?? undefined,
     }));
 }
 
-const REVIEW_SELECT_COLUMNS = "id, customer_id, rating, comment, is_hidden_by_seller, created_at";
+const REVIEW_SELECT_COLUMNS = "id, customer_id, rating, comment, is_hidden_by_seller, seller_reply, seller_replied_at, created_at";
 
 export interface SellerReview {
   id: string;
@@ -57,6 +61,7 @@ export interface SellerReview {
   comment: string;
   date: string;
   isHidden: boolean;
+  sellerReply?: string;
   /** Only set for a product review — which of the seller's products it's on. */
   productName?: string;
 }
@@ -90,6 +95,8 @@ interface ReviewsState {
   fetchSellerReviews: (projectId: string) => Promise<void>;
   toggleProjectReviewHidden: (reviewId: string) => Promise<void>;
   toggleProductReviewHidden: (reviewId: string) => Promise<void>;
+  replyToProjectReview: (reviewId: string, reply: string) => Promise<void>;
+  replyToProductReview: (reviewId: string, reply: string) => Promise<void>;
 }
 
 export const useReviewsStore = create<ReviewsState>()((set, get) => ({
@@ -192,6 +199,7 @@ export const useReviewsStore = create<ReviewsState>()((set, get) => ({
         comment: row.comment,
         date: row.created_at.slice(0, 10),
         isHidden: row.is_hidden_by_seller,
+        sellerReply: row.seller_reply ?? undefined,
       })),
       sellerProductReviews: prodRows.map((row) => ({
         id: row.id,
@@ -200,6 +208,7 @@ export const useReviewsStore = create<ReviewsState>()((set, get) => ({
         comment: row.comment,
         date: row.created_at.slice(0, 10),
         isHidden: row.is_hidden_by_seller,
+        sellerReply: row.seller_reply ?? undefined,
         productName: row.product?.name,
       })),
     });
@@ -231,6 +240,28 @@ export const useReviewsStore = create<ReviewsState>()((set, get) => ({
     if (error) throw error;
     set({
       sellerProductReviews: get().sellerProductReviews.map((r) => (r.id === reviewId ? { ...r, isHidden: !r.isHidden } : r)),
+    });
+  },
+
+  replyToProjectReview: async (reviewId, reply) => {
+    const { error } = await supabase
+      .from("project_reviews")
+      .update({ seller_reply: reply, seller_replied_at: new Date().toISOString() })
+      .eq("id", reviewId);
+    if (error) throw error;
+    set({
+      sellerProjectReviews: get().sellerProjectReviews.map((r) => (r.id === reviewId ? { ...r, sellerReply: reply } : r)),
+    });
+  },
+
+  replyToProductReview: async (reviewId, reply) => {
+    const { error } = await supabase
+      .from("product_reviews")
+      .update({ seller_reply: reply, seller_replied_at: new Date().toISOString() })
+      .eq("id", reviewId);
+    if (error) throw error;
+    set({
+      sellerProductReviews: get().sellerProductReviews.map((r) => (r.id === reviewId ? { ...r, sellerReply: reply } : r)),
     });
   },
 }));

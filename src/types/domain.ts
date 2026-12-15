@@ -104,6 +104,8 @@ export interface Review {
   rating: number;
   comment: string;
   date: string;
+  sellerReply?: string;
+  sellerRepliedAt?: string;
 }
 
 // ---------------------------------------------------------------------------

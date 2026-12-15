@@ -11,6 +11,12 @@ export default function ReviewCard({ review }: { review: Review }) {
       </div>
       <p className="text-body-sm mt-2 text-ink-muted">{review.comment}</p>
       <p className="text-caption mt-2 text-ink-muted/70">{arDate(review.date)}</p>
+      {review.sellerReply && (
+        <div className="mt-3 rounded-xl bg-warm-beige/60 p-2.5">
+          <p className="text-caption font-semibold text-deep-green">رد صاحب المشروع</p>
+          <p className="text-caption mt-1 text-ink-muted">{review.sellerReply}</p>
+        </div>
+      )}
     </div>
   );
 }
