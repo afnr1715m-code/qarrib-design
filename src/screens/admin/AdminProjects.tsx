@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Search, Eye, Check, X, AlertTriangle, Ban, Star } from "lucide-react";
 import { useProjectsStore } from "../../store/projectsStore";
@@ -22,10 +22,18 @@ const STATUS_TONE: Record<ProjectStatus, "green" | "sage" | "terracotta" | "dark
 
 export default function AdminProjects() {
   const projects = useProjectsStore((s) => s.projects);
+  const fetchProjects = useProjectsStore((s) => s.fetchProjects);
   const setStatus = useProjectsStore((s) => s.setStatus);
   const setFeatured = useProjectsStore((s) => s.setFeatured);
   const categories = useCategoriesStore((s) => s.categories);
   const cities = useCitiesStore((s) => s.cities);
+
+  // The global list is fetched once at app bootstrap — refetch on every
+  // visit to this page so admin moderation always reflects the live
+  // database, not whatever was loaded whenever this browser tab first opened.
+  useEffect(() => {
+    fetchProjects();
+  }, [fetchProjects]);
 
   const [query, setQuery] = useState("");
   const [status, setStatus_] = useState<ProjectStatus | "all">("all");
