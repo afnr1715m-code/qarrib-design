@@ -1,15 +1,117 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { Heart, LogOut, Store, MessageCircle } from "lucide-react";
+import { Heart, LogOut, Store, MessageCircle, Star } from "lucide-react";
 import { useAuthStore } from "../../store/authStore";
 import { useCustomersStore } from "../../store/customersStore";
 import { useProjectsStore } from "../../store/projectsStore";
 import { useProductsStore } from "../../store/productsStore";
+import { useReviewsStore, type MyReview } from "../../store/reviewsStore";
+import { useReviewSeenStore } from "../../store/reviewSeenStore";
 import { arDate } from "../../lib/numerals";
 import ProjectCard from "../../components/cards/ProjectCard";
 import ProductCard from "../../components/cards/ProductCard";
 import EmptyState from "../../components/ui/EmptyState";
 import SectionHeader from "../../components/ui/SectionHeader";
+import StarRating from "../../components/ui/StarRating";
+import StarRatingInput from "../../components/ui/StarRatingInput";
+
+function MyReviewRow({
+  review,
+  isUnseenReply,
+  onEdit,
+}: {
+  review: MyReview;
+  isUnseenReply: boolean;
+  onEdit: (input: { rating: number; comment: string }) => Promise<void>;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [rating, setRating] = useState(review.rating);
+  const [comment, setComment] = useState(review.comment);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  async function handleSave() {
+    if (!comment.trim()) return;
+    setSaving(true);
+    setError("");
+    try {
+      await onEdit({ rating, comment: comment.trim() });
+      setEditing(false);
+    } catch {
+      setError("تعذّر حفظ التعديل، حاولي مرة أخرى.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-2 rounded-2xl border border-line bg-white p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Link to={review.href} className="text-body-sm font-semibold text-ink hover:text-deep-green">
+          {review.targetName}
+        </Link>
+        {!editing && <StarRating value={review.rating} />}
+      </div>
+
+      {editing ? (
+        <div className="flex flex-col gap-2">
+          <StarRatingInput value={rating} onChange={setRating} size={18} />
+          <textarea
+            value={comment}
+            onChange={(e) => setComment(e.target.value)}
+            rows={3}
+            className="text-body-sm resize-none rounded-xl border border-line px-3 py-2 outline-none focus:border-primary-green"
+          />
+          {error && <p className="text-caption font-semibold text-terracotta">{error}</p>}
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setEditing(false);
+                setRating(review.rating);
+                setComment(review.comment);
+                setError("");
+              }}
+              className="text-caption font-semibold text-ink-muted"
+            >
+              إلغاء
+            </button>
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={saving || !comment.trim()}
+              className="text-caption rounded-full bg-deep-green px-3 py-1.5 font-semibold text-white disabled:opacity-50"
+            >
+              {saving ? "جارٍ الحفظ..." : "حفظ التعديل"}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <>
+          <p className="text-body-sm text-ink-muted">{review.comment}</p>
+          <div className="flex items-center justify-between">
+            <p className="text-caption text-ink-muted/70">{arDate(review.date)}</p>
+            <button type="button" onClick={() => setEditing(true)} className="text-caption font-semibold text-deep-green">
+              تعديل
+            </button>
+          </div>
+        </>
+      )}
+
+      {review.sellerReply && !editing && (
+        <div className="rounded-xl bg-warm-beige/60 p-2.5">
+          <div className="flex items-center gap-2">
+            <p className="text-caption font-semibold text-deep-green">رد صاحب المشروع</p>
+            {isUnseenReply && (
+              <span className="text-caption rounded-full bg-terracotta px-2 py-0.5 font-bold text-white">رد جديد</span>
+            )}
+          </div>
+          <p className="text-caption mt-1 text-ink-muted">{review.sellerReply}</p>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function AccountScreen() {
   const navigate = useNavigate();
@@ -22,6 +124,33 @@ export default function AccountScreen() {
   const customerContactHistory = useCustomersStore((s) => s.contactHistory);
   const projects = useProjectsStore((s) => s.projects);
   const products = useProductsStore((s) => s.products);
+  const myReviews = useReviewsStore((s) => s.myReviews);
+  const editProjectReview = useReviewsStore((s) => s.editProjectReview);
+  const editProductReview = useReviewsStore((s) => s.editProductReview);
+  const fetchMyReviews = useReviewsStore((s) => s.fetchMyReviews);
+  const seenReplies = useReviewSeenStore((s) => s.seen);
+  const markSeen = useReviewSeenStore((s) => s.markSeen);
+
+  // Snapshot which replies were unseen right as this page opened, so the
+  // "new reply" badge is still visible for this visit — markSeen() below
+  // updates the store immediately (clearing the header dot for next time),
+  // which would otherwise make the badge vanish before she can read it.
+  const [unseenAtOpen] = useState(() => {
+    const ids = new Set<string>();
+    for (const review of myReviews) {
+      if (review.sellerRepliedAt && seenReplies[review.id] !== review.sellerRepliedAt) ids.add(review.id);
+    }
+    return ids;
+  });
+
+  useEffect(() => {
+    for (const review of myReviews) {
+      if (review.sellerRepliedAt && seenReplies[review.id] !== review.sellerRepliedAt) {
+        markSeen(review.id, review.sellerRepliedAt);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [myReviews]);
 
   const favoriteProjects = useMemo(
     () => projects.filter((p) => favoriteProjectIds.includes(p.id) && p.status === "accepted"),
@@ -138,6 +267,33 @@ export default function AccountScreen() {
             <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
               {favoriteProducts.map((p) => (
                 <ProductCard key={p.id} product={p} />
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section>
+          <SectionHeader title="تعليقاتي" />
+          {myReviews.length === 0 ? (
+            <div className="mt-4">
+              <EmptyState icon={<Star size={24} />} title="ما كتبتِ أي تقييم بعد" body="تقدرين تقيّمين أي مشروع أو منتج تواصلتِ معه." />
+            </div>
+          ) : (
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {myReviews.map((review) => (
+                <MyReviewRow
+                  key={review.id}
+                  review={review}
+                  isUnseenReply={unseenAtOpen.has(review.id)}
+                  onEdit={async (input) => {
+                    if (review.kind === "project") {
+                      await editProjectReview(review.targetId, review.id, input);
+                    } else {
+                      await editProductReview(review.targetId, review.id, input);
+                    }
+                    await fetchMyReviews();
+                  }}
+                />
               ))}
             </div>
           )}

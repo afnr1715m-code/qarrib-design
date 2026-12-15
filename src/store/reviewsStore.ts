@@ -71,6 +71,42 @@ interface SellerProductReviewRow extends ReviewRow {
   product: { name: string } | null;
 }
 
+export interface MyReview {
+  id: string;
+  kind: "project" | "product";
+  /** project_id or product_id — what editProjectReview/editProductReview need. */
+  targetId: string;
+  targetName: string;
+  href: string;
+  rating: number;
+  comment: string;
+  date: string;
+  sellerReply?: string;
+  sellerRepliedAt?: string;
+}
+
+interface MyProjectReviewRow {
+  id: string;
+  project_id: string;
+  rating: number;
+  comment: string;
+  seller_reply: string | null;
+  seller_replied_at: string | null;
+  created_at: string;
+  project: { name: string; slug: string } | null;
+}
+
+interface MyProductReviewRow {
+  id: string;
+  product_id: string;
+  rating: number;
+  comment: string;
+  seller_reply: string | null;
+  seller_replied_at: string | null;
+  created_at: string;
+  product: { name: string; project: { slug: string } | null } | null;
+}
+
 interface ReviewsState {
   projectRatings: Record<string, RatingSummary>;
   productRatings: Record<string, RatingSummary>;
@@ -100,6 +136,12 @@ interface ReviewsState {
   toggleProductReviewHidden: (reviewId: string) => Promise<void>;
   replyToProjectReview: (reviewId: string, reply: string) => Promise<void>;
   replyToProductReview: (reviewId: string, reply: string) => Promise<void>;
+
+  // The signed-in customer's own reviews, across every project/product she's
+  // reviewed — shown on her account page so she can review/edit them, and so
+  // the header can tell her when a reply has come in.
+  myReviews: MyReview[];
+  fetchMyReviews: () => Promise<void>;
 }
 
 export const useReviewsStore = create<ReviewsState>()((set, get) => ({
@@ -109,6 +151,7 @@ export const useReviewsStore = create<ReviewsState>()((set, get) => ({
   productReviews: {},
   sellerProjectReviews: [],
   sellerProductReviews: [],
+  myReviews: [],
 
   fetchRatingSummaries: async () => {
     const [{ data: projectSummaries }, { data: productSummaries }] = await Promise.all([
@@ -287,6 +330,59 @@ export const useReviewsStore = create<ReviewsState>()((set, get) => ({
     if (error) throw error;
     set({
       sellerProductReviews: get().sellerProductReviews.map((r) => (r.id === reviewId ? { ...r, sellerReply: reply } : r)),
+    });
+  },
+
+  fetchMyReviews: async () => {
+    const customerId = useAuthStore.getState().currentCustomerId;
+    if (!customerId) {
+      set({ myReviews: [] });
+      return;
+    }
+
+    const [{ data: projectRows }, { data: productRows }] = await Promise.all([
+      supabase
+        .from("project_reviews")
+        .select("id, project_id, rating, comment, seller_reply, seller_replied_at, created_at, project:projects(name, slug)")
+        .eq("customer_id", customerId)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("product_reviews")
+        .select(
+          "id, product_id, rating, comment, seller_reply, seller_replied_at, created_at, product:products(name, project:projects(slug))"
+        )
+        .eq("customer_id", customerId)
+        .order("created_at", { ascending: false }),
+    ]);
+
+    const myProjectReviews: MyReview[] = ((projectRows ?? []) as unknown as MyProjectReviewRow[]).map((row) => ({
+      id: row.id,
+      kind: "project",
+      targetId: row.project_id,
+      targetName: row.project?.name ?? "",
+      href: row.project ? `/shop/${row.project.slug}` : "#",
+      rating: row.rating,
+      comment: row.comment,
+      date: row.created_at.slice(0, 10),
+      sellerReply: row.seller_reply ?? undefined,
+      sellerRepliedAt: row.seller_replied_at ?? undefined,
+    }));
+
+    const myProductReviews: MyReview[] = ((productRows ?? []) as unknown as MyProductReviewRow[]).map((row) => ({
+      id: row.id,
+      kind: "product",
+      targetId: row.product_id,
+      targetName: row.product?.name ?? "",
+      href: row.product?.project ? `/shop/${row.product.project.slug}/product/${row.product_id}` : "#",
+      rating: row.rating,
+      comment: row.comment,
+      date: row.created_at.slice(0, 10),
+      sellerReply: row.seller_reply ?? undefined,
+      sellerRepliedAt: row.seller_replied_at ?? undefined,
+    }));
+
+    set({
+      myReviews: [...myProjectReviews, ...myProductReviews].sort((a, b) => b.date.localeCompare(a.date)),
     });
   },
 }));

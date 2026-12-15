@@ -3,6 +3,7 @@ import { supabase } from "../lib/supabaseClient";
 import { useProjectsStore } from "./projectsStore";
 import { useProductsStore } from "./productsStore";
 import { useCustomersStore } from "./customersStore";
+import { useReviewsStore } from "./reviewsStore";
 
 export type Role = "visitor" | "customer" | "seller" | "admin";
 
@@ -78,7 +79,7 @@ async function loadProfileAndProject(
     // history) doesn't exist until now — this is the first real write for
     // a brand-new customer, and a harmless no-op resync for a returning one.
     await supabase.from("customers").upsert({ id: userId, name: profile.displayName ?? "" }, { onConflict: "id" });
-    await useCustomersStore.getState().fetchMyCustomerData();
+    await Promise.all([useCustomersStore.getState().fetchMyCustomerData(), useReviewsStore.getState().fetchMyReviews()]);
     return { profile, currentProjectId: null, currentCustomerId: userId };
   }
 
@@ -136,6 +137,7 @@ export const useAuthStore = create<AuthState>()((set) => ({
       if (!session?.user) {
         set({ profile: null, currentProjectId: null, currentCustomerId: null, role: "visitor" });
         useCustomersStore.getState().reset();
+        useReviewsStore.setState({ myReviews: [] });
         return;
       }
       const { profile, currentProjectId, currentCustomerId } = await loadProfileAndProject(session.user.id);
@@ -205,6 +207,7 @@ export const useAuthStore = create<AuthState>()((set) => ({
   logout: async () => {
     await supabase.auth.signOut();
     useCustomersStore.getState().reset();
+    useReviewsStore.setState({ myReviews: [] });
     set({ role: "visitor", profile: null, currentProjectId: null, currentCustomerId: null });
   },
 }));

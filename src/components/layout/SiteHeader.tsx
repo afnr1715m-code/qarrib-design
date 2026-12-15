@@ -5,6 +5,8 @@ import HorizontalLogo from "../HorizontalLogo";
 import Button from "../ui/Button";
 import { useCategoriesStore } from "../../store/categoriesStore";
 import { useAuthStore } from "../../store/authStore";
+import { useReviewsStore } from "../../store/reviewsStore";
+import { useReviewSeenStore } from "../../store/reviewSeenStore";
 import { getMainCategories, getSubcategories } from "../../lib/categoryHierarchy";
 
 function useClickOutside(onOutside: () => void) {
@@ -76,6 +78,11 @@ function CategoriesMenu() {
 export default function SiteHeader() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const role = useAuthStore((s) => s.role);
+  const myReviews = useReviewsStore((s) => s.myReviews);
+  const seenReplies = useReviewSeenStore((s) => s.seen);
+  const hasUnseenReply = myReviews.some(
+    (r) => r.sellerRepliedAt && seenReplies[r.id] !== r.sellerRepliedAt
+  );
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-warm-cream/95 backdrop-blur-sm">
@@ -108,10 +115,13 @@ export default function SiteHeader() {
         <div className="hidden items-center gap-4 md:flex">
           <Link
             to={role === "customer" ? "/account" : "/login"}
-            className="text-body-sm flex items-center gap-1.5 font-semibold text-ink transition-colors hover:text-deep-green"
+            className="text-body-sm relative flex items-center gap-1.5 font-semibold text-ink transition-colors hover:text-deep-green"
           >
             {role === "customer" && <CircleUser size={15} />}
             {role === "customer" ? "حسابي" : "تسجيل الدخول"}
+            {role === "customer" && hasUnseenReply && (
+              <span className="absolute -top-1 -end-1.5 h-2 w-2 rounded-full bg-terracotta" aria-label="رد جديد" />
+            )}
           </Link>
           <Link to="/join">
             <Button variant="primary" size="md">
@@ -143,10 +153,13 @@ export default function SiteHeader() {
             <Link
               to={role === "customer" ? "/account" : "/login"}
               onClick={() => setMobileOpen(false)}
-              className="text-body-sm flex items-center gap-1.5 font-semibold text-ink"
+              className="text-body-sm relative flex items-center gap-1.5 font-semibold text-ink"
             >
               {role === "customer" && <CircleUser size={15} />}
               {role === "customer" ? "حسابي" : "تسجيل الدخول"}
+              {role === "customer" && hasUnseenReply && (
+                <span className="h-2 w-2 rounded-full bg-terracotta" aria-label="رد جديد" />
+              )}
             </Link>
             <Link to="/join" onClick={() => setMobileOpen(false)}>
               <Button variant="primary" size="md" fullWidth>
