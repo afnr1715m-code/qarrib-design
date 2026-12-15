@@ -9,5 +9,5 @@ export function arNum(value: number | string): string {
 export function arDate(isoDate: string): string {
   const d = new Date(isoDate);
   if (Number.isNaN(d.getTime())) return arNum(isoDate);
-  return arNum(d.toLocaleDateString("ar-SA-u-nu-latn", { day: "numeric", month: "long", year: "numeric" }));
+  return arNum(d.toLocaleDateString("ar-SA-u-ca-gregory-nu-latn", { day: "numeric", month: "long", year: "numeric" }));
 }

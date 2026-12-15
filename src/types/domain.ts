@@ -101,6 +101,9 @@ export interface Product {
 export interface Review {
   id: string;
   authorName: string;
+  /** The reviewing customer's id — used only to detect "this is my own
+   * review" for the edit button, never displayed. */
+  customerId: string;
   rating: number;
   comment: string;
   date: string;

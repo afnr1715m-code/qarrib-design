@@ -29,6 +29,7 @@ export default function ShopScreen() {
   const reviews = useReviewsStore((s) => (project ? s.projectReviews[project.id] : undefined)) ?? [];
   const { average, count } = useReviewsStore((s) => (project ? s.projectRatings[project.id] : undefined) ?? ZERO_RATING);
   const addProjectReview = useReviewsStore((s) => s.addProjectReview);
+  const editProjectReview = useReviewsStore((s) => s.editProjectReview);
   const fetchProjectReviews = useReviewsStore((s) => s.fetchProjectReviews);
   const role = useAuthStore((s) => s.role);
   const currentCustomerId = useAuthStore((s) => s.currentCustomerId);
@@ -251,7 +252,11 @@ export default function ShopScreen() {
         </div>
 
         <div className="pb-12">
-          <ReviewsSection reviews={reviews} onSubmit={(input) => addProjectReview(project.id, input)} />
+          <ReviewsSection
+            reviews={reviews}
+            onSubmit={(input) => addProjectReview(project.id, input)}
+            onEdit={(reviewId, input) => editProjectReview(project.id, reviewId, input)}
+          />
         </div>
       </div>
     </div>

@@ -44,6 +44,7 @@ function mapRows(rows: ReviewRow[], names: Map<string, string>): Review[] {
     .map((row) => ({
       id: row.id,
       authorName: names.get(row.customer_id) ?? "عميل قَرِّب",
+      customerId: row.customer_id,
       rating: row.rating,
       comment: row.comment,
       date: row.created_at.slice(0, 10),
@@ -86,6 +87,8 @@ interface ReviewsState {
 
   addProjectReview: (projectId: string, input: { rating: number; comment: string }) => Promise<void>;
   addProductReview: (productId: string, input: { rating: number; comment: string }) => Promise<void>;
+  editProjectReview: (projectId: string, reviewId: string, input: { rating: number; comment: string }) => Promise<void>;
+  editProductReview: (productId: string, reviewId: string, input: { rating: number; comment: string }) => Promise<void>;
 
   // Seller moderation: unlike the public fetch functions above, these never
   // filter out seller-hidden reviews — the seller needs to see them to be
@@ -167,6 +170,28 @@ export const useReviewsStore = create<ReviewsState>()((set, get) => ({
     const { error } = await supabase
       .from("product_reviews")
       .insert({ product_id: productId, customer_id: customerId, rating: input.rating, comment: input.comment });
+    if (error) throw error;
+    await Promise.all([get().fetchProductReviews(productId), get().fetchRatingSummaries()]);
+  },
+
+  editProjectReview: async (projectId, reviewId, input) => {
+    const { error } = await supabase.rpc("customer_edit_review", {
+      p_review_type: "project",
+      p_review_id: reviewId,
+      p_rating: input.rating,
+      p_comment: input.comment,
+    });
+    if (error) throw error;
+    await Promise.all([get().fetchProjectReviews(projectId), get().fetchRatingSummaries()]);
+  },
+
+  editProductReview: async (productId, reviewId, input) => {
+    const { error } = await supabase.rpc("customer_edit_review", {
+      p_review_type: "product",
+      p_review_id: reviewId,
+      p_rating: input.rating,
+      p_comment: input.comment,
+    });
     if (error) throw error;
     await Promise.all([get().fetchProductReviews(productId), get().fetchRatingSummaries()]);
   },

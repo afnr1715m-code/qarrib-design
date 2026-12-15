@@ -11,9 +11,11 @@ import EmptyState from "../ui/EmptyState";
 export default function ReviewsSection({
   reviews,
   onSubmit,
+  onEdit,
 }: {
   reviews: Review[];
   onSubmit: (input: { rating: number; comment: string }) => Promise<void>;
+  onEdit: (reviewId: string, input: { rating: number; comment: string }) => Promise<void>;
 }) {
   const navigate = useNavigate();
   const role = useAuthStore((s) => s.role);
@@ -114,7 +116,12 @@ export default function ReviewsSection({
       ) : (
         <div className="scrollbar-none flex gap-3 overflow-x-auto pb-1">
           {reviews.map((r) => (
-            <ReviewCard key={r.id} review={r} />
+            <ReviewCard
+              key={r.id}
+              review={r}
+              isMine={r.customerId === currentCustomerId}
+              onEdit={(input) => onEdit(r.id, input)}
+            />
           ))}
         </div>
       )}

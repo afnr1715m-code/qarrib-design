@@ -28,6 +28,7 @@ export default function ProductDetailScreen() {
   const reviews = useReviewsStore((s) => (product ? s.productReviews[product.id] : undefined)) ?? [];
   const { average, count } = useReviewsStore((s) => (product ? s.productRatings[product.id] : undefined) ?? ZERO_RATING);
   const addProductReview = useReviewsStore((s) => s.addProductReview);
+  const editProductReview = useReviewsStore((s) => s.editProductReview);
   const fetchProductReviews = useReviewsStore((s) => s.fetchProductReviews);
   const role = useAuthStore((s) => s.role);
   const currentCustomerId = useAuthStore((s) => s.currentCustomerId);
@@ -196,7 +197,11 @@ export default function ProductDetailScreen() {
         )}
 
         <div className="mt-10">
-          <ReviewsSection reviews={reviews} onSubmit={(input) => addProductReview(product.id, input)} />
+          <ReviewsSection
+            reviews={reviews}
+            onSubmit={(input) => addProductReview(product.id, input)}
+            onEdit={(reviewId, input) => editProductReview(product.id, reviewId, input)}
+          />
         </div>
       </div>
 
