@@ -15,57 +15,81 @@ export default function LoginScreen() {
   const [searchParams] = useSearchParams();
   const showAdminTab = searchParams.get("staff") === "1";
   const signIn = useAuthStore((s) => s.signIn);
-  const requestCustomerLoginLink = useAuthStore((s) => s.requestCustomerLoginLink);
+  const signUpCustomer = useAuthStore((s) => s.signUpCustomer);
 
   const [role, setRole] = useState<Role>(showAdminTab ? "admin" : "customer");
+  const [customerMode, setCustomerMode] = useState<"signin" | "signup">("signin");
   const [name, setName] = useState("");
-  const [customerEmail, setCustomerEmail] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [linkSent, setLinkSent] = useState(false);
+  const [confirmSent, setConfirmSent] = useState(false);
 
   const Icon = ROLE_ICON[role];
+  const isCustomerSignup = role === "customer" && customerMode === "signup";
 
   async function handleSubmit() {
     setError("");
     setSubmitting(true);
-    if (role === "customer") {
-      try {
-        await requestCustomerLoginLink(customerEmail.trim(), name.trim());
-        setLinkSent(true);
-      } catch {
-        setError("حدث خطأ أثناء إرسال رابط الدخول، تأكدي من البريد الإلكتروني وحاولي مرة ثانية.");
-      } finally {
-        setSubmitting(false);
-      }
-      return;
-    }
     try {
+      if (isCustomerSignup) {
+        const { needsEmailConfirmation } = await signUpCustomer({
+          email: email.trim(),
+          password,
+          displayName: name.trim(),
+        });
+        if (needsEmailConfirmation) {
+          setConfirmSent(true);
+        } else {
+          navigate("/account");
+        }
+        return;
+      }
       await signIn(email.trim(), password);
-      navigate(role === "admin" ? "/admin" : "/dashboard");
-    } catch {
-      setError("البريد الإلكتروني أو كلمة المرور غير صحيحة.");
+      navigate(role === "admin" ? "/admin" : role === "seller" ? "/dashboard" : "/account");
+    } catch (err) {
+      const reason =
+        err instanceof Error
+          ? err.message
+          : typeof err === "object" && err !== null && "message" in err && typeof (err as { message: unknown }).message === "string"
+            ? (err as { message: string }).message
+            : "";
+      if (isCustomerSignup && /already registered|already exists/i.test(reason)) {
+        setError("هذا البريد الإلكتروني مسجّل من قبل. جرّبي تسجيل الدخول بدل إنشاء حساب جديد.");
+      } else {
+        setError(isCustomerSignup ? "حدث خطأ أثناء إنشاء الحساب، حاولي مرة ثانية." : "البريد الإلكتروني أو كلمة المرور غير صحيحة.");
+      }
     } finally {
       setSubmitting(false);
     }
   }
 
   const canSubmit =
-    !submitting && (role === "customer" ? name.trim() && customerEmail.trim() : email.trim() && password.trim());
+    !submitting && email.trim() && password.trim() && (!isCustomerSignup || (name.trim() && password.trim().length >= 6));
 
-  if (role === "customer" && linkSent) {
+  if (isCustomerSignup && confirmSent) {
     return (
       <div className="mx-auto flex max-w-md flex-col items-center gap-4 px-4 py-16 text-center md:px-8">
         <span className="flex h-16 w-16 items-center justify-center rounded-full bg-light-sage/60 text-deep-green">
           <Mail size={26} />
         </span>
-        <h1 className="text-h1 text-ink">تحقق من بريدك</h1>
+        <h1 className="text-h1 text-ink">أكّدي بريدك الإلكتروني</h1>
         <p className="text-body-sm text-ink-muted">
-          أرسلنا رابط دخول إلى <span className="font-semibold text-ink">{customerEmail}</span>. افتحي بريدك واضغطي
-          الرابط لتسجيل الدخول.
+          أرسلنا رسالة تأكيد إلى <span className="font-semibold text-ink" dir="ltr">{email.trim()}</span>. افتحي
+          الرسالة واضغطي رابط التأكيد، ثم سجّلي دخولك بكلمة المرور — مرة وحدة بس، وبعدها دخولك فوري.
         </p>
+        <Button
+          variant="primary"
+          size="lg"
+          onClick={() => {
+            setConfirmSent(false);
+            setCustomerMode("signin");
+            setPassword("");
+          }}
+        >
+          تسجيل الدخول
+        </Button>
       </div>
     );
   }
@@ -77,10 +101,10 @@ export default function LoginScreen() {
         <Icon size={26} />
       </span>
       <div className="text-center">
-        <h1 className="text-h1 text-ink">تسجيل الدخول</h1>
+        <h1 className="text-h1 text-ink">{isCustomerSignup ? "إنشاء حساب" : "تسجيل الدخول"}</h1>
         <p className="text-body-sm mt-1 text-ink-muted">
           {role === "customer"
-            ? "سجّل حساب بسيط لحفظ المشاريع والمنتجات المفضّلة لديك — غير مطلوب للتصفح أو التواصل مع أصحاب المشاريع."
+            ? "سجّلي حساب بسيط لحفظ المشاريع والمنتجات المفضّلة لديك وتقييمها — غير مطلوب للتصفح أو التواصل مع أصحاب المشاريع."
             : "دخول خاص بأصحاب المشاريع وفريق إدارة قَرِّب."}
         </p>
       </div>
@@ -92,11 +116,14 @@ export default function LoginScreen() {
           ...(showAdminTab ? [{ value: "admin" as const, label: "فريق الإدارة" }] : []),
         ]}
         value={role}
-        onChange={setRole}
+        onChange={(r) => {
+          setRole(r);
+          setError("");
+        }}
       />
 
       <div className="flex w-full flex-col gap-4">
-        {role === "customer" && (
+        {isCustomerSignup && (
           <label className="block">
             <span className="text-body-sm font-semibold text-ink">اسمك</span>
             <input
@@ -107,46 +134,64 @@ export default function LoginScreen() {
             />
           </label>
         )}
-        {role === "customer" && (
-          <label className="block">
-            <span className="text-body-sm font-semibold text-ink">البريد الإلكتروني</span>
-            <input
-              value={customerEmail}
-              onChange={(e) => setCustomerEmail(e.target.value)}
-              dir="ltr"
-              type="email"
-              placeholder="example@email.com"
-              className="text-body-sm mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 outline-none focus:border-primary-green"
-            />
-          </label>
-        )}
-        {role !== "customer" && (
-          <label className="block">
-            <span className="text-body-sm font-semibold text-ink">البريد الإلكتروني</span>
-            <input
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              dir="ltr"
-              type="email"
-              placeholder="example@email.com"
-              className="text-body-sm mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 outline-none focus:border-primary-green"
-            />
-          </label>
-        )}
-        {role !== "customer" && (
-          <label className="block">
-            <span className="text-body-sm font-semibold text-ink">كلمة المرور</span>
-            <input
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              dir="ltr"
-              type="password"
-              placeholder="••••••••"
-              className="text-body-sm mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 outline-none focus:border-primary-green"
-            />
-          </label>
-        )}
+        <label className="block">
+          <span className="text-body-sm font-semibold text-ink">البريد الإلكتروني</span>
+          <input
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            dir="ltr"
+            type="email"
+            placeholder="example@email.com"
+            className="text-body-sm mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 outline-none focus:border-primary-green"
+          />
+        </label>
+        <label className="block">
+          <span className="text-body-sm font-semibold text-ink">كلمة المرور</span>
+          <input
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            dir="ltr"
+            type="password"
+            placeholder="••••••••"
+            className="text-body-sm mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 outline-none focus:border-primary-green"
+          />
+          {isCustomerSignup && <p className="text-caption mt-1 text-ink-muted">6 أحرف على الأقل.</p>}
+        </label>
         {error && <p className="text-caption text-terracotta">{error}</p>}
+
+        {role === "customer" && (
+          <p className="text-caption text-ink-muted">
+            {customerMode === "signin" ? (
+              <>
+                ما عندك حساب؟{" "}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCustomerMode("signup");
+                    setError("");
+                  }}
+                  className="font-semibold text-deep-green"
+                >
+                  إنشاء حساب جديد
+                </button>
+              </>
+            ) : (
+              <>
+                عندك حساب؟{" "}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCustomerMode("signin");
+                    setError("");
+                  }}
+                  className="font-semibold text-deep-green"
+                >
+                  تسجيل الدخول
+                </button>
+              </>
+            )}
+          </p>
+        )}
         {role === "seller" && (
           <p className="text-caption text-ink-muted">
             ما عندك حساب؟ <Link to="/join" className="font-semibold text-deep-green">سجّلي مشروعك</Link>
@@ -154,7 +199,7 @@ export default function LoginScreen() {
         )}
 
         <Button variant="primary" size="lg" fullWidth disabled={!canSubmit} onClick={handleSubmit}>
-          {submitting ? "جارِ الإرسال..." : role === "customer" ? "إرسال رابط الدخول" : "دخول"}
+          {submitting ? "جارِ الإرسال..." : isCustomerSignup ? "إنشاء الحساب" : "دخول"}
         </Button>
       </div>
     </div>

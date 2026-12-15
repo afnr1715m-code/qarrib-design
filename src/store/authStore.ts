@@ -38,13 +38,10 @@ interface AuthState {
    * existed, so currentProjectId would otherwise stay null for the rest of
    * the session. */
   setCurrentProjectId: (projectId: string) => void;
-  /** Sends a sign-in link to the given email (creating the account on first
-   * use, with `displayName` recorded then — ignored on a later request from
-   * an existing customer, since no new auth.users row is created for her to
-   * attach it to). The customer is actually signed in only once she opens
-   * that email and clicks the link — there is no password or code to enter
-   * here. */
-  requestCustomerLoginLink: (email: string, displayName: string) => Promise<void>;
+  signUpCustomer: (input: { email: string; password: string; displayName: string }) => Promise<{
+    needsEmailConfirmation: boolean;
+    userId: string;
+  }>;
   logout: () => Promise<void>;
 }
 
@@ -167,16 +164,23 @@ export const useAuthStore = create<AuthState>()((set) => ({
 
   setCurrentProjectId: (projectId) => set({ currentProjectId: projectId }),
 
-  requestCustomerLoginLink: async (email, displayName) => {
-    const { error } = await supabase.auth.signInWithOtp({
+  signUpCustomer: async ({ email, password, displayName }) => {
+    const { data, error } = await supabase.auth.signUp({
       email,
-      options: {
-        shouldCreateUser: true,
-        data: { display_name: displayName },
-        emailRedirectTo: `${window.location.origin}/account`,
-      },
+      password,
+      options: { data: { role: "customer", display_name: displayName } },
     });
     if (error) throw error;
+    if (!data.user) throw new Error("signup_failed");
+
+    if (!data.session) {
+      // Email confirmation is required before a session exists.
+      return { needsEmailConfirmation: true, userId: data.user.id };
+    }
+
+    const { profile, currentProjectId, currentCustomerId } = await loadProfileAndProject(data.user.id);
+    set({ profile, currentProjectId, currentCustomerId, role: profile?.role ?? "visitor", loading: false });
+    return { needsEmailConfirmation: false, userId: data.user.id };
   },
 
   logout: async () => {
