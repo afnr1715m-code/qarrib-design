@@ -18,6 +18,7 @@ import ShopScreen from "./screens/shop/ShopScreen";
 import ProductDetailScreen from "./screens/product/ProductDetailScreen";
 import JoinWizardScreen from "./screens/join/JoinWizardScreen";
 import LoginScreen from "./screens/auth/LoginScreen";
+import ResetPasswordScreen from "./screens/auth/ResetPasswordScreen";
 import LegalScreen from "./screens/info/LegalScreen";
 import FaqScreen from "./screens/info/FaqScreen";
 import ContactScreen from "./screens/info/ContactScreen";
@@ -63,6 +64,7 @@ export default function App() {
           <Route path="shop/:slug/product/:productId" element={<ProductDetailScreen />} />
           <Route path="join" element={<JoinWizardScreen />} />
           <Route path="login" element={<LoginScreen />} />
+          <Route path="reset-password" element={<ResetPasswordScreen />} />
           <Route path="terms" element={<LegalScreen doc="terms" />} />
           <Route path="privacy" element={<LegalScreen doc="privacy" />} />
           <Route path="faq" element={<FaqScreen />} />

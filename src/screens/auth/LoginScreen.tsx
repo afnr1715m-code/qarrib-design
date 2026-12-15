@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Store, ShieldCheck, Heart, Mail } from "lucide-react";
+import { Store, ShieldCheck, Heart, Mail, ArrowRight } from "lucide-react";
 import { useAuthStore } from "../../store/authStore";
 import PillTabs from "../../components/ui/PillTabs";
 import Button from "../../components/ui/Button";
@@ -16,18 +16,35 @@ export default function LoginScreen() {
   const showAdminTab = searchParams.get("staff") === "1";
   const signIn = useAuthStore((s) => s.signIn);
   const signUpCustomer = useAuthStore((s) => s.signUpCustomer);
+  const requestPasswordReset = useAuthStore((s) => s.requestPasswordReset);
 
   const [role, setRole] = useState<Role>(showAdminTab ? "admin" : "customer");
   const [customerMode, setCustomerMode] = useState<"signin" | "signup">("signin");
+  const [forgotMode, setForgotMode] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [confirmSent, setConfirmSent] = useState(false);
+  const [resetSent, setResetSent] = useState(false);
 
   const Icon = ROLE_ICON[role];
   const isCustomerSignup = role === "customer" && customerMode === "signup";
+
+  async function handleForgotSubmit() {
+    if (!email.trim() || submitting) return;
+    setError("");
+    setSubmitting(true);
+    try {
+      await requestPasswordReset(email.trim());
+      setResetSent(true);
+    } catch {
+      setError("حدث خطأ أثناء إرسال رابط إعادة التعيين، حاولي مرة ثانية.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   async function handleSubmit() {
     setError("");
@@ -67,6 +84,70 @@ export default function LoginScreen() {
 
   const canSubmit =
     !submitting && email.trim() && password.trim() && (!isCustomerSignup || (name.trim() && password.trim().length >= 6));
+
+  if (forgotMode && resetSent) {
+    return (
+      <div className="mx-auto flex max-w-md flex-col items-center gap-4 px-4 py-16 text-center md:px-8">
+        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-light-sage/60 text-deep-green">
+          <Mail size={26} />
+        </span>
+        <h1 className="text-h1 text-ink">تحقّقي من بريدك</h1>
+        <p className="text-body-sm text-ink-muted">
+          أرسلنا رابط إعادة تعيين كلمة المرور إلى <span className="font-semibold text-ink" dir="ltr">{email.trim()}</span>.
+          افتحي الرسالة واضغطي الرابط لتختاري كلمة مرور جديدة.
+        </p>
+        <Button
+          variant="outline"
+          size="lg"
+          onClick={() => {
+            setForgotMode(false);
+            setResetSent(false);
+            setPassword("");
+          }}
+        >
+          رجوع لتسجيل الدخول
+        </Button>
+      </div>
+    );
+  }
+
+  if (forgotMode) {
+    return (
+      <div className="mx-auto flex max-w-md flex-col items-center gap-6 px-4 py-10 md:px-8">
+        <button
+          type="button"
+          onClick={() => setForgotMode(false)}
+          className="text-body-sm me-auto mb-0 flex items-center gap-1.5 font-semibold text-ink"
+        >
+          <ArrowRight size={18} /> رجوع
+        </button>
+        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-light-sage/60 text-deep-green">
+          <Mail size={26} />
+        </span>
+        <div className="text-center">
+          <h1 className="text-h1 text-ink">استعادة كلمة المرور</h1>
+          <p className="text-body-sm mt-1 text-ink-muted">اكتبي بريدك الإلكتروني وبنرسل لك رابط لاختيار كلمة مرور جديدة.</p>
+        </div>
+        <div className="flex w-full flex-col gap-4">
+          <label className="block">
+            <span className="text-body-sm font-semibold text-ink">البريد الإلكتروني</span>
+            <input
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              dir="ltr"
+              type="email"
+              placeholder="example@email.com"
+              className="text-body-sm mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 outline-none focus:border-primary-green"
+            />
+          </label>
+          {error && <p className="text-caption text-terracotta">{error}</p>}
+          <Button variant="primary" size="lg" fullWidth disabled={!email.trim() || submitting} onClick={handleForgotSubmit}>
+            {submitting ? "جارِ الإرسال..." : "إرسال رابط إعادة التعيين"}
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   if (isCustomerSignup && confirmSent) {
     return (
@@ -157,6 +238,18 @@ export default function LoginScreen() {
           />
           {isCustomerSignup && <p className="text-caption mt-1 text-ink-muted">6 أحرف على الأقل.</p>}
         </label>
+        {!isCustomerSignup && (
+          <button
+            type="button"
+            onClick={() => {
+              setForgotMode(true);
+              setError("");
+            }}
+            className="text-caption -mt-2 self-start font-semibold text-deep-green"
+          >
+            نسيت كلمة المرور؟
+          </button>
+        )}
         {error && <p className="text-caption text-terracotta">{error}</p>}
 
         {role === "customer" && (

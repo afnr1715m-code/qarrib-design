@@ -42,6 +42,13 @@ interface AuthState {
     needsEmailConfirmation: boolean;
     userId: string;
   }>;
+  /** Sends a one-time password-reset link to the given email. Works for any
+   * role — the link lands on /reset-password where she sets a new password. */
+  requestPasswordReset: (email: string) => Promise<void>;
+  /** Sets a new password for the session Supabase established from the
+   * reset-password link (via detectSessionInUrl) — called only from
+   * ResetPasswordScreen, never during a normal logged-in session. */
+  updatePassword: (newPassword: string) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -181,6 +188,18 @@ export const useAuthStore = create<AuthState>()((set) => ({
     const { profile, currentProjectId, currentCustomerId } = await loadProfileAndProject(data.user.id);
     set({ profile, currentProjectId, currentCustomerId, role: profile?.role ?? "visitor", loading: false });
     return { needsEmailConfirmation: false, userId: data.user.id };
+  },
+
+  requestPasswordReset: async (email) => {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    if (error) throw error;
+  },
+
+  updatePassword: async (newPassword) => {
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    if (error) throw error;
   },
 
   logout: async () => {
