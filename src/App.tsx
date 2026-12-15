@@ -28,6 +28,7 @@ import NotFoundScreen from "./screens/NotFoundScreen";
 import DashboardHome from "./screens/dashboard/DashboardHome";
 import DashboardProducts from "./screens/dashboard/DashboardProducts";
 import DashboardProductForm from "./screens/dashboard/DashboardProductForm";
+import DashboardReviews from "./screens/dashboard/DashboardReviews";
 import DashboardShopSettings from "./screens/dashboard/DashboardShopSettings";
 import DashboardStats from "./screens/dashboard/DashboardStats";
 
@@ -76,6 +77,7 @@ export default function App() {
           <Route path="products" element={<DashboardProducts />} />
           <Route path="products/new" element={<DashboardProductForm />} />
           <Route path="products/:id/edit" element={<DashboardProductForm />} />
+          <Route path="reviews" element={<DashboardReviews />} />
           <Route path="shop" element={<DashboardShopSettings />} />
           <Route path="stats" element={<DashboardStats />} />
         </Route>

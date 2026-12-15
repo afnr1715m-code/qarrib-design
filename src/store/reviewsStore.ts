@@ -50,6 +50,21 @@ function mapRows(rows: ReviewRow[], names: Map<string, string>): Review[] {
 
 const REVIEW_SELECT_COLUMNS = "id, customer_id, rating, comment, is_hidden_by_seller, created_at";
 
+export interface SellerReview {
+  id: string;
+  authorName: string;
+  rating: number;
+  comment: string;
+  date: string;
+  isHidden: boolean;
+  /** Only set for a product review — which of the seller's products it's on. */
+  productName?: string;
+}
+
+interface SellerProductReviewRow extends ReviewRow {
+  product: { name: string } | null;
+}
+
 interface ReviewsState {
   projectRatings: Record<string, RatingSummary>;
   productRatings: Record<string, RatingSummary>;
@@ -66,6 +81,15 @@ interface ReviewsState {
 
   addProjectReview: (projectId: string, input: { rating: number; comment: string }) => Promise<void>;
   addProductReview: (productId: string, input: { rating: number; comment: string }) => Promise<void>;
+
+  // Seller moderation: unlike the public fetch functions above, these never
+  // filter out seller-hidden reviews — the seller needs to see them to be
+  // able to unhide them again.
+  sellerProjectReviews: SellerReview[];
+  sellerProductReviews: SellerReview[];
+  fetchSellerReviews: (projectId: string) => Promise<void>;
+  toggleProjectReviewHidden: (reviewId: string) => Promise<void>;
+  toggleProductReviewHidden: (reviewId: string) => Promise<void>;
 }
 
 export const useReviewsStore = create<ReviewsState>()((set, get) => ({
@@ -73,6 +97,8 @@ export const useReviewsStore = create<ReviewsState>()((set, get) => ({
   productRatings: {},
   projectReviews: {},
   productReviews: {},
+  sellerProjectReviews: [],
+  sellerProductReviews: [],
 
   fetchRatingSummaries: async () => {
     const [{ data: projectSummaries }, { data: productSummaries }] = await Promise.all([
@@ -136,5 +162,75 @@ export const useReviewsStore = create<ReviewsState>()((set, get) => ({
       .insert({ product_id: productId, customer_id: customerId, rating: input.rating, comment: input.comment });
     if (error) throw error;
     await Promise.all([get().fetchProductReviews(productId), get().fetchRatingSummaries()]);
+  },
+
+  fetchSellerReviews: async (projectId) => {
+    const [{ data: projectRows, error: projectError }, { data: productRows, error: productError }] = await Promise.all([
+      supabase
+        .from("project_reviews")
+        .select(REVIEW_SELECT_COLUMNS)
+        .eq("project_id", projectId)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("product_reviews")
+        .select(`${REVIEW_SELECT_COLUMNS}, product:products!inner(name, project_id)`)
+        .eq("product.project_id", projectId)
+        .order("created_at", { ascending: false }),
+    ]);
+
+    const projRows = (projectRows ?? []) as unknown as ReviewRow[];
+    const prodRows = (productRows ?? []) as unknown as SellerProductReviewRow[];
+    if (projectError || productError) return;
+
+    const names = await resolveAuthorNames([...projRows, ...prodRows].map((r) => r.customer_id));
+
+    set({
+      sellerProjectReviews: projRows.map((row) => ({
+        id: row.id,
+        authorName: names.get(row.customer_id) ?? "عميل قَرِّب",
+        rating: row.rating,
+        comment: row.comment,
+        date: row.created_at.slice(0, 10),
+        isHidden: row.is_hidden_by_seller,
+      })),
+      sellerProductReviews: prodRows.map((row) => ({
+        id: row.id,
+        authorName: names.get(row.customer_id) ?? "عميل قَرِّب",
+        rating: row.rating,
+        comment: row.comment,
+        date: row.created_at.slice(0, 10),
+        isHidden: row.is_hidden_by_seller,
+        productName: row.product?.name,
+      })),
+    });
+  },
+
+  toggleProjectReviewHidden: async (reviewId) => {
+    const current = get().sellerProjectReviews.find((r) => r.id === reviewId);
+    if (!current) return;
+    const { error } = await supabase
+      .from("project_reviews")
+      .update({ is_hidden_by_seller: !current.isHidden })
+      .eq("id", reviewId);
+    if (error) throw error;
+    // Hiding only affects public display of the text, never the average
+    // (that's the whole point — a seller can't game her rating this way),
+    // so there's no rating summary to refresh here.
+    set({
+      sellerProjectReviews: get().sellerProjectReviews.map((r) => (r.id === reviewId ? { ...r, isHidden: !r.isHidden } : r)),
+    });
+  },
+
+  toggleProductReviewHidden: async (reviewId) => {
+    const current = get().sellerProductReviews.find((r) => r.id === reviewId);
+    if (!current) return;
+    const { error } = await supabase
+      .from("product_reviews")
+      .update({ is_hidden_by_seller: !current.isHidden })
+      .eq("id", reviewId);
+    if (error) throw error;
+    set({
+      sellerProductReviews: get().sellerProductReviews.map((r) => (r.id === reviewId ? { ...r, isHidden: !r.isHidden } : r)),
+    });
   },
 }));
