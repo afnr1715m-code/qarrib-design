@@ -3,7 +3,6 @@ import { Routes, Route } from "react-router-dom";
 import PublicLayout from "./components/layout/PublicLayout";
 import SellerDashboardLayout from "./components/layout/SellerDashboardLayout";
 import AdminLayout from "./components/layout/AdminLayout";
-import RoleSwitcher from "./components/RoleSwitcher";
 import { useAuthStore } from "./store/authStore";
 import { useCategoriesStore } from "./store/categoriesStore";
 import { useCitiesStore } from "./store/citiesStore";
@@ -96,8 +95,6 @@ export default function App() {
           <Route path="settings" element={<AdminSettings />} />
         </Route>
       </Routes>
-
-      <RoleSwitcher />
     </>
   );
 }
