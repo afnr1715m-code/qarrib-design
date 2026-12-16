@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { FolderKanban, Clock, Package, Eye, MousePointerClick, MapPin, Tags } from "lucide-react";
 import { useProjectsStore } from "../../store/projectsStore";
@@ -12,9 +12,19 @@ import InitialsAvatar from "../../components/ui/InitialsAvatar";
 
 export default function AdminOverview() {
   const projects = useProjectsStore((s) => s.projects);
+  const fetchProjects = useProjectsStore((s) => s.fetchProjects);
   const products = useProductsStore((s) => s.products);
+  const fetchProducts = useProductsStore((s) => s.fetchProducts);
   const categories = useCategoriesStore((s) => s.categories);
   const stats = useMemo(() => adminOverviewStats(projects, products), [projects, products]);
+
+  // Same reasoning as AdminProjects: the global lists are only ever fetched
+  // once at app bootstrap, so this page would otherwise keep showing
+  // projects/products long after they were deleted elsewhere.
+  useEffect(() => {
+    fetchProjects();
+    fetchProducts();
+  }, [fetchProjects, fetchProducts]);
   const categoryLabel = (id: string) => categories.find((c) => c.id === id)?.label ?? id;
 
   return (

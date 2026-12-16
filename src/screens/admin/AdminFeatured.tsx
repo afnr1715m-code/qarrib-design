@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Star } from "lucide-react";
 import { useProjectsStore } from "../../store/projectsStore";
 import { useProductsStore } from "../../store/productsStore";
@@ -10,11 +10,18 @@ type Tab = "projects" | "products";
 export default function AdminFeatured() {
   const [tab, setTab] = useState<Tab>("projects");
   const allProjects = useProjectsStore((s) => s.projects);
+  const fetchProjects = useProjectsStore((s) => s.fetchProjects);
   const setFeatured = useProjectsStore((s) => s.setFeatured);
   const allProducts = useProductsStore((s) => s.products);
+  const fetchProducts = useProductsStore((s) => s.fetchProducts);
   const updateProduct = useProductsStore((s) => s.updateProduct);
   const projects = useMemo(() => allProjects.filter((p) => p.status === "accepted"), [allProjects]);
   const products = useMemo(() => allProducts.filter((p) => !p.isHidden), [allProducts]);
+
+  useEffect(() => {
+    fetchProjects();
+    fetchProducts();
+  }, [fetchProjects, fetchProducts]);
 
   return (
     <div className="flex flex-col gap-5">

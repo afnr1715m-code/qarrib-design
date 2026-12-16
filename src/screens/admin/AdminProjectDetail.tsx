@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Check, X, AlertTriangle, Ban, Star, ExternalLink, MapPin, Phone, Mail, BadgeCheck } from "lucide-react";
 import { hasDiscount } from "../../lib/price";
@@ -17,11 +17,18 @@ export default function AdminProjectDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const project = useProjectsStore((s) => s.projects.find((p) => p.id === id));
+  const fetchProjects = useProjectsStore((s) => s.fetchProjects);
   const setStatus = useProjectsStore((s) => s.setStatus);
   const setFeatured = useProjectsStore((s) => s.setFeatured);
   const allProducts = useProductsStore((s) => s.products);
+  const fetchProducts = useProductsStore((s) => s.fetchProducts);
   const products = useMemo(() => allProducts.filter((p) => p.projectId === id), [allProducts, id]);
   const categoryLabel = useCategoriesStore((s) => s.categories.find((c) => c.id === project?.category)?.label);
+
+  useEffect(() => {
+    fetchProjects();
+    fetchProducts();
+  }, [fetchProjects, fetchProducts]);
 
   const [pendingAction, setPendingAction] = useState<{ status: ProjectStatus; label: string } | null>(null);
   const [reasonText, setReasonText] = useState("");
