@@ -1,8 +1,26 @@
+import { Info } from "lucide-react";
+import { Link } from "react-router-dom";
 import BackLink from "../../components/ui/BackLink";
+import useSeo from "../../hooks/useSeo";
+import { arDate } from "../../lib/numerals";
 
-const CONTENT: Record<"terms" | "privacy", { title: string; sections: { heading: string; body: string }[] }> = {
+interface LegalDoc {
+  title: string;
+  /** ISO date of the approved version ("2027-01-15"). Leave null until the
+   * final text is approved — the page then says the date is pending. */
+  lastUpdated: string | null;
+  /** Keep true until the final legal text replaces the placeholder sections. */
+  isDraft: boolean;
+  sections: { heading: string; body: string }[];
+}
+
+// To publish the final text: replace `sections`, set `lastUpdated`, and set
+// `isDraft: false`. Nothing else on the page needs to change.
+const CONTENT: Record<"terms" | "privacy", LegalDoc> = {
   terms: {
     title: "الشروط والأحكام",
+    lastUpdated: null,
+    isDraft: true,
     sections: [
       {
         heading: "طبيعة المنصة",
@@ -24,6 +42,8 @@ const CONTENT: Record<"terms" | "privacy", { title: string; sections: { heading:
   },
   privacy: {
     title: "سياسة الخصوصية",
+    lastUpdated: null,
+    isDraft: true,
     sections: [
       {
         heading: "جمع البيانات",
@@ -47,11 +67,22 @@ const CONTENT: Record<"terms" | "privacy", { title: string; sections: { heading:
 
 export default function LegalScreen({ doc }: { doc: "terms" | "privacy" }) {
   const content = CONTENT[doc];
+  const other = doc === "terms" ? { to: "/privacy", label: "سياسة الخصوصية" } : { to: "/terms", label: "الشروط والأحكام" };
+  useSeo({ title: content.title, noindex: content.isDraft });
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 md:px-8">
       <BackLink />
-      <h1 className="text-h1 mb-6 text-ink">{content.title}</h1>
+      <h1 className="text-h1 mb-2 text-ink">{content.title}</h1>
+      <p className="text-caption mb-4 text-ink-muted">
+        آخر تحديث: {content.lastUpdated ? arDate(content.lastUpdated) : "يُحدَّد عند اعتماد النص النهائي"}
+      </p>
+      {content.isDraft && (
+        <p role="note" className="text-body-sm mb-6 flex items-start gap-2 rounded-2xl bg-terracotta-soft/30 px-4 py-3 text-ink">
+          <Info size={16} className="mt-0.5 shrink-0 text-terracotta" />
+          نص تجريبي: هذه الصفحة ضمن نسخة تجريبية من المنصة، وستُستبدل بالنص النهائي المعتمد قبل الإطلاق الرسمي.
+        </p>
+      )}
       <div className="flex flex-col gap-6">
         {content.sections.map((s) => (
           <div key={s.heading}>
@@ -60,6 +91,17 @@ export default function LegalScreen({ doc }: { doc: "terms" | "privacy" }) {
           </div>
         ))}
       </div>
+      <p className="text-body-sm mt-10 border-t border-line pt-5 text-ink-muted">
+        اطّلع أيضًا على{" "}
+        <Link to={other.to} className="font-semibold text-deep-green underline">
+          {other.label}
+        </Link>
+        ، أو{" "}
+        <Link to="/contact" className="font-semibold text-deep-green underline">
+          تواصل معنا
+        </Link>{" "}
+        لأي استفسار.
+      </p>
     </div>
   );
 }

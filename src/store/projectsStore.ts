@@ -89,6 +89,12 @@ const SELECT_COLUMNS =
 interface ProjectsState {
   projects: Project[];
   loading: boolean;
+  /** true once the first fetch has succeeded — screens show skeletons until
+   * then instead of an empty state, and keep showing data during refetches. */
+  hasLoaded: boolean;
+  /** Set when the latest fetch failed — screens show a retry button instead
+   * of treating a network error as "no results". */
+  error: boolean;
   fetchProjects: () => Promise<void>;
   addProject: (ownerId: string, draft: NewProject) => Promise<string>;
   updateProject: (id: string, patch: Partial<Project>) => Promise<void>;
@@ -97,18 +103,27 @@ interface ProjectsState {
   incrementStat: (id: string, key: keyof ProjectStats) => Promise<void>;
 }
 
+let projectsRequestSeq = 0;
+
 export const useProjectsStore = create<ProjectsState>()((set, get) => ({
   projects: [],
-  loading: false,
+  loading: true,
+  hasLoaded: false,
+  error: false,
 
   fetchProjects: async () => {
+    // Only the most recent request may write to the store: a slow, older
+    // response (e.g. the anonymous fetch at startup) must never overwrite the
+    // newer one fetched after sign-in.
+    const requestId = ++projectsRequestSeq;
     set({ loading: true });
     const { data, error } = await supabase
       .from("projects")
       .select(SELECT_COLUMNS)
       .order("created_at", { ascending: false });
-    if (!error && data) set({ projects: (data as unknown as ProjectRow[]).map(mapRow) });
-    set({ loading: false });
+    if (requestId !== projectsRequestSeq) return;
+    if (!error && data) set({ projects: (data as unknown as ProjectRow[]).map(mapRow), hasLoaded: true, error: false, loading: false });
+    else set({ error: true, loading: false });
   },
 
   addProject: async (ownerId, draft) => {
@@ -207,6 +222,13 @@ export const useProjectsStore = create<ProjectsState>()((set, get) => ({
       p_project_id: id,
       p_stat: STAT_DB_NAME[key],
     });
-    if (!error) await get().fetchProjects();
+    // Bump the one counter locally instead of refetching every project on
+    // each shop visit / WhatsApp tap (that refetch was the app's most
+    // frequent duplicate request).
+    if (!error) {
+      set({
+        projects: get().projects.map((p) => (p.id === id ? { ...p, stats: { ...p.stats, [key]: p.stats[key] + 1 } } : p)),
+      });
+    }
   },
 }));

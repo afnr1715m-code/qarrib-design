@@ -1,14 +1,10 @@
+import { toWhatsAppDigits } from "./phone";
+
 /** Builds a wa.me deep link with a prefilled, properly-encoded message.
- * `phone` may be in local (05xxxxxxxx) or international (+9665xxxxxxxx)
- * format — normalized here to digits-only with the Saudi country code. */
+ * `phone` may be in any format normalizeSaudiPhone accepts (local,
+ * international, Arabic-Indic digits) — always sent as 9665XXXXXXXX. */
 export function buildWhatsAppLink(phone: string, message: string): string {
-  const digits = phone.replace(/\D/g, "");
-  const intl = digits.startsWith("966")
-    ? digits
-    : digits.startsWith("0")
-      ? `966${digits.slice(1)}`
-      : `966${digits}`;
-  return `https://wa.me/${intl}?text=${encodeURIComponent(message)}`;
+  return `https://wa.me/${toWhatsAppDigits(phone)}?text=${encodeURIComponent(message)}`;
 }
 
 export function productInquiryMessage(productName: string, productUrl: string): string {
@@ -20,5 +16,5 @@ export function shopInquiryMessage(projectName: string, shopUrl: string): string
 }
 
 export function reportFollowUpMessage(projectName: string): string {
-  return `مرحبًا، معك فريق منصة قَرِّب بخصوص البلاغ الذي قدّمتيه عن "${projectName}".`;
+  return `مرحبًا، معك فريق منصة قَرِّب بخصوص البلاغ الذي قدّمته عن "${projectName}".`;
 }

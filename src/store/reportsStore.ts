@@ -49,6 +49,8 @@ const SELECT_COLUMNS =
 interface ReportsState {
   reports: Report[];
   loading: boolean;
+  hasLoaded: boolean;
+  error: boolean;
   fetchReports: () => Promise<void>;
   addReport: (input: Omit<Report, "id" | "reportedAt" | "status">) => Promise<void>;
   setReportStatus: (id: string, status: ReportStatus) => Promise<void>;
@@ -57,6 +59,8 @@ interface ReportsState {
 export const useReportsStore = create<ReportsState>()((set, get) => ({
   reports: [],
   loading: false,
+  hasLoaded: false,
+  error: false,
 
   // Reports are admin-only data (RLS restricts SELECT to admins, and there
   // is no SELECT grant for anon at all) — only call this from an
@@ -67,7 +71,8 @@ export const useReportsStore = create<ReportsState>()((set, get) => ({
       .from("reports")
       .select(SELECT_COLUMNS)
       .order("created_at", { ascending: false });
-    if (!error && data) set({ reports: (data as unknown as ReportRow[]).map(mapRow) });
+    if (!error && data) set({ reports: (data as unknown as ReportRow[]).map(mapRow), hasLoaded: true, error: false });
+    else set({ error: true });
     set({ loading: false });
   },
 

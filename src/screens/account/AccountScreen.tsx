@@ -14,6 +14,7 @@ import EmptyState from "../../components/ui/EmptyState";
 import SectionHeader from "../../components/ui/SectionHeader";
 import StarRating from "../../components/ui/StarRating";
 import StarRatingInput from "../../components/ui/StarRatingInput";
+import useSeo from "../../hooks/useSeo";
 
 function MyReviewRow({
   review,
@@ -38,7 +39,7 @@ function MyReviewRow({
       await onEdit({ rating, comment: comment.trim() });
       setEditing(false);
     } catch {
-      setError("تعذّر حفظ التعديل، حاولي مرة أخرى.");
+      setError("تعذّر حفظ التعديل، حاول مرة أخرى.");
     } finally {
       setSaving(false);
     }
@@ -114,6 +115,7 @@ function MyReviewRow({
 }
 
 export default function AccountScreen() {
+  useSeo({ title: "حسابي", noindex: true });
   const navigate = useNavigate();
   const role = useAuthStore((s) => s.role);
   const currentCustomerId = useAuthStore((s) => s.currentCustomerId);
@@ -189,7 +191,7 @@ export default function AccountScreen() {
         <EmptyState
           icon={<Heart size={26} />}
           title="سجّل دخولك كعميل"
-          body="سجّل حساب بسيط لحفظ المشاريع والمنتجات المفضّلة لديك."
+          body="أنشئ حسابًا مجانيًا لحفظ المشاريع والمنتجات المفضّلة لديك."
         />
       </div>
     );
@@ -199,7 +201,7 @@ export default function AccountScreen() {
     <div className="mx-auto max-w-7xl px-4 py-8 md:px-8">
       <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-h1 text-ink">أهلًا، {displayName || "عميلتنا"} 👋</h1>
+          <h1 className="text-h1 text-ink">{displayName ? `أهلًا، ${displayName}` : "أهلًا بك"} 👋</h1>
           <p className="text-body-sm text-ink-muted">هذا حسابك ومفضّلتك على قَرِّب.</p>
         </div>
         <button
@@ -276,7 +278,7 @@ export default function AccountScreen() {
           <SectionHeader title="تعليقاتي" />
           {myReviews.length === 0 ? (
             <div className="mt-4">
-              <EmptyState icon={<Star size={24} />} title="ما كتبتِ أي تقييم بعد" body="تقدرين تقيّمين أي مشروع أو منتج تواصلتِ معه." />
+              <EmptyState icon={<Star size={24} />} title="لم تكتب أي تقييم بعد" body="يمكنك تقييم أي مشروع أو منتج تواصلت معه." />
             </div>
           ) : (
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">

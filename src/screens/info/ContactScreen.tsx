@@ -2,8 +2,10 @@ import { useState } from "react";
 import { Phone, Mail, MessageCircle } from "lucide-react";
 import Button from "../../components/ui/Button";
 import BackLink from "../../components/ui/BackLink";
+import useSeo from "../../hooks/useSeo";
 
 export default function ContactScreen() {
+  useSeo({ title: "تواصل معنا", description: "تواصل مع فريق قَرِّب لأي استفسار أو اقتراح." });
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
   const [sent, setSent] = useState(false);

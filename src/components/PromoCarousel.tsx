@@ -35,7 +35,7 @@ export default function PromoCarousel() {
       >
         {banners.map((banner) => (
           <div key={banner.id} className="relative h-full w-full shrink-0">
-            <img src={banner.image} alt="" className="h-full w-full object-cover" />
+            <img src={banner.image} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
             <div className="absolute inset-0 bg-gradient-to-r from-ink/80 via-ink/30 to-transparent" />
             <div className="absolute inset-y-0 end-0 flex max-w-[70%] flex-col justify-center gap-3 px-6 sm:px-8">
               <p className="text-h2 sm:text-display text-white">{banner.title}</p>

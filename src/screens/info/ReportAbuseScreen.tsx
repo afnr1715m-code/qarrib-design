@@ -5,9 +5,12 @@ import { useProjectsStore } from "../../store/projectsStore";
 import { useReportsStore } from "../../store/reportsStore";
 import { useAuthStore } from "../../store/authStore";
 import type { ReportReason } from "../../types/domain";
+import { textMatches } from "../../lib/arabic";
+import { isValidSaudiPhone, normalizeSaudiPhone, toWesternDigits, PHONE_ERROR_MESSAGE } from "../../lib/phone";
 import PillTabs from "../../components/ui/PillTabs";
 import Button from "../../components/ui/Button";
 import BackLink from "../../components/ui/BackLink";
+import useSeo from "../../hooks/useSeo";
 
 const REASONS: { value: ReportReason; label: string }[] = [
   { value: "inappropriate-content", label: "محتوى غير لائق" },
@@ -17,6 +20,7 @@ const REASONS: { value: ReportReason; label: string }[] = [
 ];
 
 export default function ReportAbuseScreen() {
+  useSeo({ title: "الإبلاغ عن مشكلة", noindex: true });
   const [searchParams] = useSearchParams();
   const allProjects = useProjectsStore((s) => s.projects);
   const addReport = useReportsStore((s) => s.addReport);
@@ -46,13 +50,16 @@ export default function ReportAbuseScreen() {
   const [submitError, setSubmitError] = useState("");
 
   const matches = useMemo(
-    () => (query.trim() ? projects.filter((p) => p.name.toLowerCase().includes(query.trim().toLowerCase())).slice(0, 5) : []),
+    () => (query.trim() ? projects.filter((p) => textMatches(query, p.name)).slice(0, 5) : []),
     [projects, query]
   );
   const selectedProject = projects.find((p) => p.id === projectId);
 
+  // Optional field: empty is fine, but a filled-in number must be valid.
+  const phoneInvalid = reporterPhone.trim() !== "" && !isValidSaudiPhone(reporterPhone);
+
   async function handleSubmit() {
-    if (!selectedProject) return;
+    if (!selectedProject || phoneInvalid || submitting) return;
     setSubmitting(true);
     setSubmitError("");
     try {
@@ -61,13 +68,13 @@ export default function ReportAbuseScreen() {
         projectName: selectedProject.name,
         reporterType,
         reporterName: reporterName.trim() || undefined,
-        reporterPhone: reporterPhone.trim() || undefined,
+        reporterPhone: reporterPhone.trim() ? (normalizeSaudiPhone(reporterPhone) ?? undefined) : undefined,
         reason,
         details,
       });
       setSubmitted(true);
     } catch {
-      setSubmitError("حدث خطأ أثناء إرسال البلاغ، حاولي مرة ثانية.");
+      setSubmitError("حدث خطأ أثناء إرسال البلاغ، حاول مرة أخرى.");
       setSubmitting(false);
     }
   }
@@ -88,9 +95,9 @@ export default function ReportAbuseScreen() {
     <div className="mx-auto max-w-xl px-4 py-10 md:px-8">
       <BackLink />
       <h1 className="text-h1 mb-2 text-ink">الإبلاغ عن مشكلة</h1>
-      <p className="text-body-sm mb-1 text-ink-muted">أبلغينا عن أي مشروع يخالف سياسات المنصة.</p>
+      <p className="text-body-sm mb-1 text-ink-muted">أبلغنا عن أي مشروع يخالف سياسات المنصة.</p>
       <p className="text-caption mb-6 font-semibold text-deep-green">
-        {reporterType === "seller" ? "بتقدّم هذا البلاغ كصاحب مشروع مسجّل." : "بتقدّم هذا البلاغ كزائر."}
+        {reporterType === "seller" ? "ستقدّم هذا البلاغ كصاحب مشروع مسجّل." : "ستقدّم هذا البلاغ كزائر."}
       </p>
 
       <div className="flex flex-col gap-4">
@@ -142,7 +149,7 @@ export default function ReportAbuseScreen() {
         <div className="rounded-2xl border border-line bg-warm-cream p-4">
           <p className="text-body-sm font-semibold text-ink">بياناتك للتواصل (اختياري)</p>
           <p className="text-caption mt-1 mb-3 text-ink-muted">
-            اترك اسمك ورقم جوالك إذا تبي فريق قَرِّب يتواصل معك بخصوص هذا البلاغ.
+            اترك اسمك ورقم جوالك إذا أردت أن يتواصل معك فريق قَرِّب بخصوص هذا البلاغ.
           </p>
           <div className="flex flex-col gap-3">
             <label className="block">
@@ -158,18 +165,26 @@ export default function ReportAbuseScreen() {
               <span className="text-caption font-semibold text-ink-muted">رقم الجوال / واتساب</span>
               <input
                 value={reporterPhone}
-                onChange={(e) => setReporterPhone(e.target.value)}
+                onChange={(e) => setReporterPhone(toWesternDigits(e.target.value))}
                 placeholder="05xxxxxxxx"
-                className="text-body-sm mt-1 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 outline-none focus:border-primary-green"
+                dir="ltr"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                aria-invalid={phoneInvalid}
+                className={`text-body-sm mt-1 w-full rounded-xl border bg-white px-3.5 py-2.5 outline-none focus:border-primary-green ${
+                  phoneInvalid ? "border-terracotta" : "border-line"
+                }`}
               />
+              {phoneInvalid && <span className="text-caption mt-1 block text-terracotta">{PHONE_ERROR_MESSAGE}</span>}
             </label>
           </div>
         </div>
 
         {submitError && <p className="text-caption font-semibold text-terracotta">{submitError}</p>}
 
-        <Button variant="primary" size="lg" disabled={!selectedProject || !details.trim() || submitting} onClick={handleSubmit}>
-          {submitting ? "جارِ الإرسال..." : "إرسال البلاغ"}
+        <Button variant="primary" size="lg" disabled={!selectedProject || !details.trim() || phoneInvalid || submitting} onClick={handleSubmit}>
+          {submitting ? "جارٍ الإرسال..." : "إرسال البلاغ"}
         </Button>
       </div>
     </div>

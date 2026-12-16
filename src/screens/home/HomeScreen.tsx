@@ -13,6 +13,10 @@ import ProjectCard from "../../components/cards/ProjectCard";
 import ProductCard from "../../components/cards/ProductCard";
 import PromoCarousel from "../../components/PromoCarousel";
 import Button from "../../components/ui/Button";
+import ErrorState from "../../components/ui/ErrorState";
+import { ProductCardSkeleton, ProjectCardSkeleton } from "../../components/ui/Skeleton";
+import useCatalogStatus from "../../hooks/useCatalogStatus";
+import useSeo, { DEFAULT_DESCRIPTION, siteUrl } from "../../hooks/useSeo";
 import bannerHero from "../../assets/photos/banner-hero.jpg";
 
 export default function HomeScreen() {
@@ -23,6 +27,35 @@ export default function HomeScreen() {
   const selectedCity = usePreferencesStore((s) => s.selectedCity);
 
   const [query, setQuery] = useState("");
+  const { ready, failed, retry } = useCatalogStatus();
+
+  useSeo({
+    description: DEFAULT_DESCRIPTION,
+    canonicalPath: "/",
+    jsonLd: [
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        name: "قَرِّب",
+        url: `${siteUrl()}/`,
+        inLanguage: "ar",
+        potentialAction: {
+          "@type": "SearchAction",
+          target: `${siteUrl()}/explore?query={search_term_string}`,
+          "query-input": "required name=search_term_string",
+        },
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        name: "قَرِّب",
+        url: `${siteUrl()}/`,
+        logo: `${siteUrl()}/og-image.jpg`,
+        description: DEFAULT_DESCRIPTION,
+        areaServed: { "@type": "Country", name: "المملكة العربية السعودية" },
+      },
+    ],
+  });
 
   const mainCategories = useMemo(() => getMainCategories(categories), [categories]);
   const accepted = useMemo(() => projects.filter((p) => p.status === "accepted"), [projects]);
@@ -54,7 +87,7 @@ export default function HomeScreen() {
     <div className="flex flex-col gap-14 pb-16 md:gap-20">
       {/* Hero */}
       <section className="relative overflow-hidden bg-deep-green">
-        <img src={bannerHero} alt="" className="absolute inset-0 h-full w-full object-cover opacity-30" />
+        <img src={bannerHero} alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover opacity-30" />
         <div className="absolute inset-0 bg-gradient-to-b from-deep-green/70 via-deep-green/85 to-deep-green" />
         <div className="relative mx-auto flex max-w-7xl flex-col items-center gap-6 px-4 py-16 text-center md:px-8 md:py-24">
           <h1 className="font-ar text-h1 md:text-display max-w-xl text-white">مشاريع محلية، أقرب إليك</h1>
@@ -70,6 +103,8 @@ export default function HomeScreen() {
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleHeroSearch()}
                 placeholder="ابحث عن منتج أو مشروع..."
+                aria-label="ابحث عن منتج أو مشروع"
+                enterKeyHint="search"
                 className="text-body-sm w-full bg-transparent text-ink outline-none placeholder:text-ink-muted"
               />
             </div>
@@ -86,10 +121,12 @@ export default function HomeScreen() {
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-14 px-4 md:gap-20 md:px-8">
         {/* Categories */}
         <section>
-          <SectionHeader title="تسوّقي حسب الفئة" />
-          <div className="mt-4 flex flex-wrap gap-4 md:gap-6">
+          <SectionHeader title="تصفّح حسب الفئة" />
+          {/* Below 1024px: the original wrapping row. From 1024px: an even grid
+              that spans the content width, so tiles no longer cluster on one side. */}
+          <div className="mt-4 flex flex-wrap gap-4 md:gap-6 lg:grid lg:grid-cols-[repeat(auto-fit,minmax(7.5rem,1fr))] lg:justify-items-center lg:gap-8 lg:px-5">
             {mainCategories.map((c) => (
-              <CategoryTile key={c.id} category={c} onClick={() => navigate(`/category/${c.id}`)} />
+              <CategoryTile key={c.id} category={c} fillOnDesktop onClick={() => navigate(`/category/${c.id}`)} />
             ))}
           </div>
         </section>
@@ -98,7 +135,7 @@ export default function HomeScreen() {
 
         {featured.length > 0 && (
           <section>
-            <SectionHeader title="مشاريع مميزة" onSeeAll={() => navigate("/explore?sort=featured")} />
+            <SectionHeader title="مشاريع مميزة" onSeeAll={() => navigate("/explore?mode=projects&sort=featured")} />
             <div className="scrollbar-none mt-4 flex gap-4 overflow-x-auto pb-1">
               {featured.map((p) => (
                 <ProjectCard key={p.id} project={p} />
@@ -118,21 +155,23 @@ export default function HomeScreen() {
           </section>
         )}
 
+        {failed && <ErrorState onRetry={retry} />}
+
         <section>
-          <SectionHeader title="انضمت حديثًا" onSeeAll={() => navigate("/explore?sort=newest")} />
+          <SectionHeader title="انضمت حديثًا" onSeeAll={() => navigate("/explore?mode=projects&sort=newest")} />
           <div className="scrollbar-none mt-4 flex gap-4 overflow-x-auto pb-1">
-            {newlyJoined.map((p) => (
-              <ProjectCard key={p.id} project={p} />
-            ))}
+            {ready
+              ? newlyJoined.map((p) => <ProjectCard key={p.id} project={p} />)
+              : !failed && Array.from({ length: 4 }, (_, i) => <ProjectCardSkeleton key={i} />)}
           </div>
         </section>
 
         <section>
           <SectionHeader title="منتجات مختارة" onSeeAll={() => navigate("/explore?mode=products")} />
           <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
-            {selectedProducts.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
+            {ready
+              ? selectedProducts.map((p) => <ProductCard key={p.id} product={p} />)
+              : !failed && Array.from({ length: 4 }, (_, i) => <ProductCardSkeleton key={i} />)}
           </div>
         </section>
 
@@ -141,7 +180,7 @@ export default function HomeScreen() {
           <SectionHeader title="كيف تطلب من قَرِّب؟" />
           <div className="mt-6 flex flex-col gap-4 sm:grid sm:grid-cols-3 sm:gap-6">
             {[
-              { icon: Search, title: "استكشف", body: "تصفّح آلاف المشاريع والمنتجات المحلية حسب المدينة والتصنيف." },
+              { icon: Search, title: "استكشف", body: "اكتشف المشاريع والمنتجات المحلية حسب المدينة والتصنيف." },
               { icon: Store, title: "تعرّف على المشروع", body: "ادخل صفحة المتجر وشوف المنتجات والتفاصيل والتقييمات." },
               { icon: MessageCircleMore, title: "تواصل مباشرة", body: "أرسل رسالة واتساب جاهزة لصاحب المشروع واتفقوا على التفاصيل." },
             ].map((step) => (

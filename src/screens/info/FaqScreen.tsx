@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import BackLink from "../../components/ui/BackLink";
+import useSeo from "../../hooks/useSeo";
 
 const FAQS = [
   {
@@ -17,7 +18,7 @@ const FAQS = [
   },
   {
     q: "كيف أنشئ متجري الخاص على قَرِّب؟",
-    a: "اضغط على «انضم بمشروعك» وأكمل خطوات التسجيل، وسيصلك إشعار بحالة طلبك بعد مراجعته من فريق قَرِّب.",
+    a: "اضغط على «انضم بمشروعك» وأكمل خطوات التسجيل، ثم تابع حالة طلبك من لوحة التحكم بعد مراجعته من فريق قَرِّب.",
   },
   {
     q: "كم تستغرق مراجعة طلب الانضمام؟",
@@ -30,6 +31,7 @@ const FAQS = [
 ];
 
 export default function FaqScreen() {
+  useSeo({ title: "الأسئلة الشائعة", description: "إجابات عن أكثر الأسئلة شيوعًا حول قَرِّب: التسجيل، عرض المنتجات، والتواصل مع أصحاب المشاريع عبر واتساب." });
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (

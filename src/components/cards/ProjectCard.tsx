@@ -8,6 +8,7 @@ import Badge from "../ui/Badge";
 import InitialsAvatar from "../ui/InitialsAvatar";
 import StarRating from "../ui/StarRating";
 import FavoriteButton from "../ui/FavoriteButton";
+import SafeImage from "../ui/SafeImage";
 
 export default function ProjectCard({
   project,
@@ -25,7 +26,7 @@ export default function ProjectCard({
       className={`block overflow-hidden rounded-2xl bg-white shadow-card text-start ${className}`}
     >
       <div className="relative h-32 w-full overflow-hidden bg-warm-beige">
-        <img src={project.coverImage} alt="" className="h-full w-full object-cover" loading="lazy" />
+        <SafeImage src={project.coverImage} alt={`غلاف ${project.name}`} className="h-full w-full object-cover" loading="lazy" decoding="async" />
         <FavoriteButton type="project" id={project.id} className="absolute top-2 end-2 h-8 w-8" />
         <span className="absolute bottom-2 end-2">
           <Badge tone="dark" icon={project.deliveryOptions.delivery ? <Truck size={11} /> : <MapPin size={11} />}>
@@ -37,14 +38,14 @@ export default function ProjectCard({
         <div className="flex items-center gap-2">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-line bg-warm-cream">
             {project.logoImage ? (
-              <img src={project.logoImage} alt="" className="h-full w-full object-cover" />
+              <SafeImage src={project.logoImage} alt={`شعار ${project.name}`} className="h-full w-full object-cover" loading="lazy" decoding="async" />
             ) : (
               <InitialsAvatar name={project.name} className="h-full w-full text-caption" />
             )}
           </span>
           <p className="text-body truncate font-semibold text-ink">{project.name}</p>
           {project.maroofNumber && (
-            <BadgeCheck size={17} className="shrink-0" fill="#0a6e3d" stroke="white" strokeWidth={2} aria-label="موثّقة" />
+            <BadgeCheck size={17} className="shrink-0" fill="#0a6e3d" stroke="white" strokeWidth={2} aria-label="موثّق" />
           )}
         </div>
         <p className="text-caption mt-2 flex items-center gap-1 text-ink-muted">

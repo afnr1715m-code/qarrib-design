@@ -7,13 +7,21 @@ import ReviewCard from "./ReviewCard";
 import StarRatingInput from "../ui/StarRatingInput";
 import Button from "../ui/Button";
 import EmptyState from "../ui/EmptyState";
+import ErrorState from "../ui/ErrorState";
+import { ReviewCardSkeleton } from "../ui/Skeleton";
+import type { ReviewsLoadStatus } from "../../store/reviewsStore";
 
 export default function ReviewsSection({
   reviews,
+  status,
+  onRetry,
   onSubmit,
   onEdit,
 }: {
   reviews: Review[];
+  /** undefined = not requested yet → treated as loading. */
+  status?: ReviewsLoadStatus;
+  onRetry: () => void;
   onSubmit: (input: { rating: number; comment: string }) => Promise<void>;
   onEdit: (reviewId: string, input: { rating: number; comment: string }) => Promise<void>;
 }) {
@@ -52,7 +60,7 @@ export default function ReviewsSection({
       window.setTimeout(() => setSubmitted(false), 2500);
     } catch (err) {
       const code = typeof err === "object" && err !== null && "code" in err ? (err as { code?: string }).code : undefined;
-      setError(code === "23505" ? "قيّمتِ هذا من قبل — يمكن تقييم كل مشروع أو منتج مرة واحدة فقط." : "حدث خطأ أثناء نشر تقييمك، حاولي مرة ثانية.");
+      setError(code === "23505" ? "سبق أن قيّمت هذا — يمكن تقييم كل مشروع أو منتج مرة واحدة فقط." : "حدث خطأ أثناء نشر تقييمك، حاول مرة أخرى.");
     } finally {
       setSubmitting(false);
     }
@@ -82,7 +90,7 @@ export default function ReviewsSection({
       {open && (
         <div className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-4">
           <p className="text-caption text-ink-muted">
-            بتُنشرين تقييمك باسم: <span className="font-semibold text-ink">{displayName || "عميلتنا"}</span>
+            سيُنشر تقييمك باسم: <span className="font-semibold text-ink">{displayName || "عميل قَرِّب"}</span>
           </p>
           <div>
             <span className="text-body-sm font-semibold text-ink">تقييمك</span>
@@ -105,13 +113,20 @@ export default function ReviewsSection({
               إلغاء
             </Button>
             <Button variant="primary" fullWidth disabled={!canSubmit} onClick={handleSubmit}>
-              {submitting ? "جارِ النشر..." : "نشر التقييم"}
+              {submitting ? "جارٍ النشر..." : "نشر التقييم"}
             </Button>
           </div>
         </div>
       )}
 
-      {reviews.length === 0 ? (
+      {status === "error" && reviews.length === 0 ? (
+        <ErrorState onRetry={onRetry} title="تعذّر تحميل التقييمات" />
+      ) : status !== "success" && reviews.length === 0 ? (
+        <div className="scrollbar-none flex gap-3 overflow-x-auto pb-1" aria-busy="true" aria-label="جارٍ تحميل التقييمات">
+          <ReviewCardSkeleton />
+          <ReviewCardSkeleton />
+        </div>
+      ) : reviews.length === 0 ? (
         <EmptyState icon={<Star size={22} />} title="لا توجد تقييمات بعد" body="كن أول من يشارك رأيه." />
       ) : (
         <div className="scrollbar-none flex gap-3 overflow-x-auto pb-1">

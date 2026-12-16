@@ -94,13 +94,13 @@ export default function AdminProjectDetail() {
         <Button variant="primary" size="sm" icon={<Check size={14} />} onClick={() => setStatus(project.id, "accepted")}>
           قبول
         </Button>
-        <Button variant="outline" size="sm" icon={<AlertTriangle size={14} />} onClick={() => requestReason("needs-info", "إيش البيانات الناقصة؟")}>
+        <Button variant="outline" size="sm" icon={<AlertTriangle size={14} />} onClick={() => requestReason("needs-info", "ما البيانات الناقصة؟")}>
           طلب استكمال بيانات
         </Button>
-        <Button variant="outline" size="sm" icon={<X size={14} />} onClick={() => requestReason("rejected", "إيش سبب الرفض؟")}>
+        <Button variant="outline" size="sm" icon={<X size={14} />} onClick={() => requestReason("rejected", "ما سبب الرفض؟")}>
           رفض
         </Button>
-        <Button variant="outline" size="sm" icon={<Ban size={14} />} onClick={() => requestReason("suspended", "إيش سبب الإيقاف؟")}>
+        <Button variant="outline" size="sm" icon={<Ban size={14} />} onClick={() => requestReason("suspended", "ما سبب الإيقاف؟")}>
           إيقاف
         </Button>
         <Button variant="outline" size="sm" icon={<Star size={14} />} onClick={() => setFeatured(project.id, !project.isFeatured)}>
@@ -139,7 +139,7 @@ export default function AdminProjectDetail() {
               onChange={(e) => setReasonText(e.target.value)}
               rows={3}
               autoFocus
-              placeholder="هذا النص بيوصل لصاحب المشروع مباشرة"
+              placeholder="سيصل هذا النص إلى صاحب المشروع مباشرة"
               className="text-body-sm mb-4 w-full resize-none rounded-xl border border-line bg-white px-3.5 py-3 outline-none focus:border-primary-green"
             />
             <div className="flex gap-2">

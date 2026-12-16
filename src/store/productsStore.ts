@@ -108,6 +108,12 @@ async function replaceImages(productId: string, images: string[]) {
 interface ProductsState {
   products: Product[];
   loading: boolean;
+  /** true once the first fetch has succeeded — screens show skeletons until
+   * then instead of an empty state, and keep showing data during refetches. */
+  hasLoaded: boolean;
+  /** Set when the latest fetch failed — screens show a retry button instead
+   * of treating a network error as "no results". */
+  error: boolean;
   fetchProducts: () => Promise<void>;
   addProduct: (input: NewProduct) => Promise<string>;
   updateProduct: (id: string, patch: Partial<Product>) => Promise<void>;
@@ -116,18 +122,27 @@ interface ProductsState {
   incrementViewCount: (id: string) => Promise<void>;
 }
 
+let productsRequestSeq = 0;
+
 export const useProductsStore = create<ProductsState>()((set, get) => ({
   products: [],
-  loading: false,
+  loading: true,
+  hasLoaded: false,
+  error: false,
 
   fetchProducts: async () => {
+    // Only the most recent request may write to the store: a slow, older
+    // response (e.g. the anonymous fetch at startup) must never overwrite the
+    // newer one fetched after sign-in.
+    const requestId = ++productsRequestSeq;
     set({ loading: true });
     const { data, error } = await supabase
       .from("products")
       .select(SELECT_COLUMNS)
       .order("sort_order", { ascending: true });
-    if (!error && data) set({ products: (data as unknown as ProductRow[]).map(mapRow) });
-    set({ loading: false });
+    if (requestId !== productsRequestSeq) return;
+    if (!error && data) set({ products: (data as unknown as ProductRow[]).map(mapRow), hasLoaded: true, error: false, loading: false });
+    else set({ error: true, loading: false });
   },
 
   addProduct: async (input) => {
@@ -206,6 +221,9 @@ export const useProductsStore = create<ProductsState>()((set, get) => ({
 
   incrementViewCount: async (id) => {
     const { error } = await supabase.rpc("increment_product_view", { p_product_id: id });
-    if (!error) await get().fetchProducts();
+    // Local bump instead of refetching every product on each product view.
+    if (!error) {
+      set({ products: get().products.map((p) => (p.id === id ? { ...p, viewCount: p.viewCount + 1 } : p)) });
+    }
   },
 }));

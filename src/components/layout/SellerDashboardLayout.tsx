@@ -1,6 +1,8 @@
 import { Home, Package, Store, BarChart3, Star, Flag } from "lucide-react";
 import DashboardShell from "./DashboardShell";
 import { useAuthStore } from "../../store/authStore";
+import { PageSkeleton } from "../ui/Skeleton";
+import useSeo from "../../hooks/useSeo";
 
 const NAV_ITEMS = [
   { to: "/dashboard", label: "الرئيسية", icon: Home, end: true },
@@ -12,10 +14,11 @@ const NAV_ITEMS = [
 ];
 
 export default function SellerDashboardLayout() {
+  useSeo({ title: "لوحة تحكم المتجر", noindex: true });
   const role = useAuthStore((s) => s.role);
   const loading = useAuthStore((s) => s.loading);
   const currentProjectId = useAuthStore((s) => s.currentProjectId);
-  if (loading) return null;
+  if (loading) return <PageSkeleton />;
 
   // A seller profile can exist without a project row if registration was
   // interrupted after account creation but before the project insert (e.g. a

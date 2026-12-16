@@ -55,6 +55,8 @@ function mapRows(rows: ReviewRow[], names: Map<string, string>): Review[] {
 
 const REVIEW_SELECT_COLUMNS = "id, customer_id, rating, comment, is_hidden_by_seller, seller_reply, seller_replied_at, created_at";
 
+export type ReviewsLoadStatus = "loading" | "success" | "error";
+
 export interface SellerReview {
   id: string;
   authorName: string;
@@ -112,6 +114,11 @@ interface ReviewsState {
   productRatings: Record<string, RatingSummary>;
   projectReviews: Record<string, Review[]>;
   productReviews: Record<string, Review[]>;
+  /** Per project/product load state of the lists above, so the page can show
+   * a skeleton while loading and a retry on failure — never "no reviews yet"
+   * before the reviews have actually been fetched. */
+  projectReviewsStatus: Record<string, ReviewsLoadStatus>;
+  productReviewsStatus: Record<string, ReviewsLoadStatus>;
 
   // Global, cheap lookup tables for every card's star rating — fetched once
   // at app bootstrap alongside projects/products, mirroring that pattern.
@@ -149,6 +156,8 @@ export const useReviewsStore = create<ReviewsState>()((set, get) => ({
   productRatings: {},
   projectReviews: {},
   productReviews: {},
+  projectReviewsStatus: {},
+  productReviewsStatus: {},
   sellerProjectReviews: [],
   sellerProductReviews: [],
   myReviews: [],
@@ -169,6 +178,9 @@ export const useReviewsStore = create<ReviewsState>()((set, get) => ({
   },
 
   fetchProjectReviews: async (projectId) => {
+    if (!get().projectReviews[projectId]) {
+      set({ projectReviewsStatus: { ...get().projectReviewsStatus, [projectId]: "loading" } });
+    }
     const { data, error } = await supabase
       .from("project_reviews")
       .select(REVIEW_SELECT_COLUMNS)
@@ -180,11 +192,19 @@ export const useReviewsStore = create<ReviewsState>()((set, get) => ({
       // it still counts toward the average, which is why that filter lives
       // in mapRows (display list) and never touches fetchRatingSummaries.
       const names = await resolveAuthorNames(rows.map((r) => r.customer_id));
-      set({ projectReviews: { ...get().projectReviews, [projectId]: mapRows(rows, names) } });
+      set({
+        projectReviews: { ...get().projectReviews, [projectId]: mapRows(rows, names) },
+        projectReviewsStatus: { ...get().projectReviewsStatus, [projectId]: "success" },
+      });
+    } else if (!get().projectReviews[projectId]) {
+      set({ projectReviewsStatus: { ...get().projectReviewsStatus, [projectId]: "error" } });
     }
   },
 
   fetchProductReviews: async (productId) => {
+    if (!get().productReviews[productId]) {
+      set({ productReviewsStatus: { ...get().productReviewsStatus, [productId]: "loading" } });
+    }
     const { data, error } = await supabase
       .from("product_reviews")
       .select(REVIEW_SELECT_COLUMNS)
@@ -193,7 +213,12 @@ export const useReviewsStore = create<ReviewsState>()((set, get) => ({
     if (!error && data) {
       const rows = data as unknown as ReviewRow[];
       const names = await resolveAuthorNames(rows.map((r) => r.customer_id));
-      set({ productReviews: { ...get().productReviews, [productId]: mapRows(rows, names) } });
+      set({
+        productReviews: { ...get().productReviews, [productId]: mapRows(rows, names) },
+        productReviewsStatus: { ...get().productReviewsStatus, [productId]: "success" },
+      });
+    } else if (!get().productReviews[productId]) {
+      set({ productReviewsStatus: { ...get().productReviewsStatus, [productId]: "error" } });
     }
   },
 
@@ -255,7 +280,8 @@ export const useReviewsStore = create<ReviewsState>()((set, get) => ({
 
     const projRows = (projectRows ?? []) as unknown as ReviewRow[];
     const prodRows = (productRows ?? []) as unknown as SellerProductReviewRow[];
-    if (projectError || productError) return;
+    // Thrown (not swallowed) so the dashboard can show a retry instead of "no reviews".
+    if (projectError || productError) throw projectError ?? productError;
 
     const names = await resolveAuthorNames([...projRows, ...prodRows].map((r) => r.customer_id));
 

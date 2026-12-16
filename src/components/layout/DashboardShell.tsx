@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { NavLink, Outlet, Link, useNavigate } from "react-router-dom";
 import { Menu, X, LogOut } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -6,6 +6,7 @@ import HorizontalLogo from "../HorizontalLogo";
 import Button from "../ui/Button";
 import { useAuthStore } from "../../store/authStore";
 import useScrollTopOnRouteChange from "../../hooks/useScrollTopOnRouteChange";
+import { PageSkeleton } from "../ui/Skeleton";
 
 export interface DashboardNavItem {
   to: string;
@@ -118,7 +119,9 @@ export default function DashboardShell({
         </aside>
 
         <main className="min-w-0 flex-1">
-          <Outlet />
+          <Suspense fallback={<PageSkeleton />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
     </div>

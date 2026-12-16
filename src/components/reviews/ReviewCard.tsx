@@ -28,7 +28,7 @@ export default function ReviewCard({
       await onEdit({ rating, comment: comment.trim() });
       setEditing(false);
     } catch {
-      setError("تعذّر حفظ التعديل، حاولي مرة أخرى.");
+      setError("تعذّر حفظ التعديل، حاول مرة أخرى.");
     } finally {
       setSaving(false);
     }

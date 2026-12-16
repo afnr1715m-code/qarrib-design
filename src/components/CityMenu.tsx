@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from "react";
-import { ChevronDown, MapPin } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ChevronDown, MapPin, Search } from "lucide-react";
 import { useCitiesStore } from "../store/citiesStore";
 import { usePreferencesStore } from "../store/preferencesStore";
 import { detectCity } from "../lib/geoCity";
+import { groupCitiesByRegion } from "../lib/cities";
 
 function useClickOutside(onOutside: () => void) {
   const ref = useRef<HTMLDivElement>(null);
@@ -25,6 +26,8 @@ export default function CityMenu({ prominent = false }: { prominent?: boolean })
   const [open, setOpen] = useState(false);
   const [locating, setLocating] = useState(false);
   const [locateFailed, setLocateFailed] = useState(false);
+  const [query, setQuery] = useState("");
+  const groups = useMemo(() => groupCitiesByRegion(cities, query), [cities, query]);
   const ref = useClickOutside(() => setOpen(false));
 
   useEffect(() => {
@@ -93,21 +96,38 @@ export default function CityMenu({ prominent = false }: { prominent?: boolean })
           >
             كل مدن المملكة
           </button>
-          {cities.map((city) => (
-            <button
-              key={city}
-              type="button"
-              onClick={() => {
-                setSelectedCity(city);
-                setOpen(false);
-              }}
-              className={`text-caption block w-full rounded-xl px-2.5 py-2 text-start font-semibold transition-colors hover:bg-warm-cream ${
-                selectedCity === city ? "text-deep-green" : "text-ink-muted"
-              }`}
-            >
-              {city}
-            </button>
+          <div className="my-1 flex items-center gap-1.5 rounded-xl border border-line px-2.5 py-1.5">
+            <Search size={13} className="shrink-0 text-ink-muted" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="ابحث عن مدينة"
+              aria-label="ابحث عن مدينة"
+              className="text-caption w-full bg-transparent text-ink outline-none placeholder:text-ink-muted"
+            />
+          </div>
+          {groups.map((group) => (
+            <div key={group.region}>
+              <p className="text-caption px-2.5 pt-2 pb-0.5 font-bold text-ink">{group.region}</p>
+              {group.cities.map((city) => (
+                <button
+                  key={city}
+                  type="button"
+                  onClick={() => {
+                    setSelectedCity(city);
+                    setOpen(false);
+                    setQuery("");
+                  }}
+                  className={`text-caption block w-full rounded-xl px-2.5 py-2 text-start font-semibold transition-colors hover:bg-warm-cream ${
+                    selectedCity === city ? "text-deep-green" : "text-ink-muted"
+                  }`}
+                >
+                  {city}
+                </button>
+              ))}
+            </div>
           ))}
+          {groups.length === 0 && <p className="text-caption px-2.5 py-2 text-ink-muted">لا توجد مدينة بهذا الاسم.</p>}
         </div>
       )}
     </div>

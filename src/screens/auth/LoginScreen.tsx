@@ -5,12 +5,14 @@ import { useAuthStore } from "../../store/authStore";
 import PillTabs from "../../components/ui/PillTabs";
 import Button from "../../components/ui/Button";
 import BackLink from "../../components/ui/BackLink";
+import useSeo from "../../hooks/useSeo";
 
 type Role = "customer" | "seller" | "admin";
 
 const ROLE_ICON = { customer: Heart, seller: Store, admin: ShieldCheck } as const;
 
 export default function LoginScreen() {
+  useSeo({ title: "تسجيل الدخول", noindex: true });
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const showAdminTab = searchParams.get("staff") === "1";
@@ -40,7 +42,7 @@ export default function LoginScreen() {
       await requestPasswordReset(email.trim());
       setResetSent(true);
     } catch {
-      setError("حدث خطأ أثناء إرسال رابط إعادة التعيين، حاولي مرة ثانية.");
+      setError("حدث خطأ أثناء إرسال رابط إعادة التعيين، حاول مرة أخرى.");
     } finally {
       setSubmitting(false);
     }
@@ -73,9 +75,9 @@ export default function LoginScreen() {
             ? (err as { message: string }).message
             : "";
       if (isCustomerSignup && /already registered|already exists/i.test(reason)) {
-        setError("هذا البريد الإلكتروني مسجّل من قبل. جرّبي تسجيل الدخول بدل إنشاء حساب جديد.");
+        setError("هذا البريد الإلكتروني مسجّل من قبل. جرّب تسجيل الدخول بدل إنشاء حساب جديد.");
       } else {
-        setError(isCustomerSignup ? "حدث خطأ أثناء إنشاء الحساب، حاولي مرة ثانية." : "البريد الإلكتروني أو كلمة المرور غير صحيحة.");
+        setError(isCustomerSignup ? "حدث خطأ أثناء إنشاء الحساب، حاول مرة أخرى." : "البريد الإلكتروني أو كلمة المرور غير صحيحة.");
       }
     } finally {
       setSubmitting(false);
@@ -91,10 +93,10 @@ export default function LoginScreen() {
         <span className="flex h-16 w-16 items-center justify-center rounded-full bg-light-sage/60 text-deep-green">
           <Mail size={26} />
         </span>
-        <h1 className="text-h1 text-ink">تحقّقي من بريدك</h1>
+        <h1 className="text-h1 text-ink">تحقّق من بريدك</h1>
         <p className="text-body-sm text-ink-muted">
           أرسلنا رابط إعادة تعيين كلمة المرور إلى <span className="font-semibold text-ink" dir="ltr">{email.trim()}</span>.
-          افتحي الرسالة واضغطي الرابط لتختاري كلمة مرور جديدة.
+          افتح الرسالة واضغط الرابط لاختيار كلمة مرور جديدة.
         </p>
         <Button
           variant="outline"
@@ -126,7 +128,7 @@ export default function LoginScreen() {
         </span>
         <div className="text-center">
           <h1 className="text-h1 text-ink">استعادة كلمة المرور</h1>
-          <p className="text-body-sm mt-1 text-ink-muted">اكتبي بريدك الإلكتروني وبنرسل لك رابط لاختيار كلمة مرور جديدة.</p>
+          <p className="text-body-sm mt-1 text-ink-muted">اكتب بريدك الإلكتروني وسنرسل لك رابطًا لاختيار كلمة مرور جديدة.</p>
         </div>
         <div className="flex w-full flex-col gap-4">
           <label className="block">
@@ -142,7 +144,7 @@ export default function LoginScreen() {
           </label>
           {error && <p className="text-caption text-terracotta">{error}</p>}
           <Button variant="primary" size="lg" fullWidth disabled={!email.trim() || submitting} onClick={handleForgotSubmit}>
-            {submitting ? "جارِ الإرسال..." : "إرسال رابط إعادة التعيين"}
+            {submitting ? "جارٍ الإرسال..." : "إرسال رابط إعادة التعيين"}
           </Button>
         </div>
       </div>
@@ -155,10 +157,10 @@ export default function LoginScreen() {
         <span className="flex h-16 w-16 items-center justify-center rounded-full bg-light-sage/60 text-deep-green">
           <Mail size={26} />
         </span>
-        <h1 className="text-h1 text-ink">أكّدي بريدك الإلكتروني</h1>
+        <h1 className="text-h1 text-ink">أكّد بريدك الإلكتروني</h1>
         <p className="text-body-sm text-ink-muted">
-          أرسلنا رسالة تأكيد إلى <span className="font-semibold text-ink" dir="ltr">{email.trim()}</span>. افتحي
-          الرسالة واضغطي رابط التأكيد، ثم سجّلي دخولك بكلمة المرور — مرة وحدة بس، وبعدها دخولك فوري.
+          أرسلنا رسالة تأكيد إلى <span className="font-semibold text-ink" dir="ltr">{email.trim()}</span>. افتح
+          الرسالة واضغط رابط التأكيد، ثم سجّل دخولك بكلمة المرور. تحتاج ذلك مرة واحدة فقط.
         </p>
         <Button
           variant="primary"
@@ -185,7 +187,7 @@ export default function LoginScreen() {
         <h1 className="text-h1 text-ink">{isCustomerSignup ? "إنشاء حساب" : "تسجيل الدخول"}</h1>
         <p className="text-body-sm mt-1 text-ink-muted">
           {role === "customer"
-            ? "سجّلي حساب بسيط لحفظ المشاريع والمنتجات المفضّلة لديك وتقييمها — غير مطلوب للتصفح أو التواصل مع أصحاب المشاريع."
+            ? "أنشئ حسابًا مجانيًا لحفظ المشاريع والمنتجات المفضّلة وتقييمها. الحساب غير مطلوب للتصفح أو التواصل مع أصحاب المشاريع."
             : "دخول خاص بأصحاب المشاريع وفريق إدارة قَرِّب."}
         </p>
       </div>
@@ -287,12 +289,25 @@ export default function LoginScreen() {
         )}
         {role === "seller" && (
           <p className="text-caption text-ink-muted">
-            ما عندك حساب؟ <Link to="/join" className="font-semibold text-deep-green">سجّلي مشروعك</Link>
+            ما عندك حساب؟ <Link to="/join" className="font-semibold text-deep-green">سجّل مشروعك</Link>
           </p>
         )}
 
+        {isCustomerSignup && (
+          <p className="text-caption text-ink-muted">
+            بإنشاء الحساب، أنت توافق على{" "}
+            <Link to="/terms" target="_blank" className="font-semibold text-deep-green underline">
+              الشروط والأحكام
+            </Link>{" "}
+            و
+            <Link to="/privacy" target="_blank" className="font-semibold text-deep-green underline">
+              سياسة الخصوصية
+            </Link>
+            .
+          </p>
+        )}
         <Button variant="primary" size="lg" fullWidth disabled={!canSubmit} onClick={handleSubmit}>
-          {submitting ? "جارِ الإرسال..." : isCustomerSignup ? "إنشاء الحساب" : "دخول"}
+          {submitting ? "جارٍ الإرسال..." : isCustomerSignup ? "إنشاء الحساب" : "دخول"}
         </Button>
       </div>
     </div>

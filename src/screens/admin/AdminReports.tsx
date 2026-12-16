@@ -6,6 +6,8 @@ import { arDate } from "../../lib/numerals";
 import type { ReportStatus } from "../../types/domain";
 import Badge from "../../components/ui/Badge";
 import EmptyState from "../../components/ui/EmptyState";
+import ErrorState from "../../components/ui/ErrorState";
+import Skeleton from "../../components/ui/Skeleton";
 
 const REASON_LABEL: Record<string, string> = {
   "inappropriate-content": "محتوى غير لائق",
@@ -35,6 +37,8 @@ export default function AdminReports() {
   const reports = useReportsStore((s) => s.reports);
   const setReportStatus = useReportsStore((s) => s.setReportStatus);
   const fetchReports = useReportsStore((s) => s.fetchReports);
+  const hasLoaded = useReportsStore((s) => s.hasLoaded);
+  const loadError = useReportsStore((s) => s.error);
 
   useEffect(() => {
     fetchReports();
@@ -44,7 +48,14 @@ export default function AdminReports() {
     <div className="flex flex-col gap-5">
       <h1 className="text-h1 text-ink">البلاغات</h1>
 
-      {reports.length === 0 ? (
+      {loadError && !hasLoaded ? (
+        <ErrorState onRetry={fetchReports} title="تعذّر تحميل البلاغات" />
+      ) : !hasLoaded ? (
+        <div className="flex flex-col gap-2.5" aria-busy="true">
+          <Skeleton className="h-28 w-full rounded-2xl" />
+          <Skeleton className="h-28 w-full rounded-2xl" />
+        </div>
+      ) : reports.length === 0 ? (
         <EmptyState icon={<Flag size={26} />} title="لا توجد بلاغات" />
       ) : (
         <div className="flex flex-col gap-2.5">

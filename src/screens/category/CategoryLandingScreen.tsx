@@ -12,6 +12,11 @@ import SectionHeader from "../../components/ui/SectionHeader";
 import Button from "../../components/ui/Button";
 import EmptyState from "../../components/ui/EmptyState";
 import NotFoundScreen from "../NotFoundScreen";
+import ErrorState from "../../components/ui/ErrorState";
+import SafeImage from "../../components/ui/SafeImage";
+import { PageSkeleton, ProjectCardSkeleton } from "../../components/ui/Skeleton";
+import useCatalogStatus from "../../hooks/useCatalogStatus";
+import useSeo from "../../hooks/useSeo";
 
 export default function CategoryLandingScreen() {
   const { categoryId } = useParams<{ categoryId: string }>();
@@ -42,6 +47,20 @@ export default function CategoryLandingScreen() {
       .slice(0, 8);
   }, [products, categoryProjects, leafIds]);
 
+  const { ready, failed, retry } = useCatalogStatus();
+  useSeo({
+    title: category ? `${category.label} — منتجات ومشاريع منزلية` : "التصنيفات",
+    description: category
+      ? `تصفّح ${category.label} من الأسر المنتجة والمشاريع المنزلية في السعودية، وتواصل مع صاحب المشروع مباشرة عبر واتساب.`
+      : undefined,
+    image: category?.image,
+    noindex: !category,
+  });
+
+  // Categories load before projects, so a missing category before the catalog
+  // is ready is "still loading", not "doesn't exist".
+  if (!category && failed) return <ErrorState onRetry={retry} />;
+  if (!category && !ready) return <PageSkeleton />;
   if (!category) return <NotFoundScreen />;
 
   return (
@@ -59,7 +78,7 @@ export default function CategoryLandingScreen() {
       </div>
 
       <div className="relative h-48 w-full overflow-hidden bg-warm-beige md:h-64">
-        <img src={category.image} alt="" className="h-full w-full object-cover" />
+        <SafeImage src={category.image} alt="" fetchPriority="high" className="h-full w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/20 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 mx-auto max-w-7xl px-4 pb-5 md:px-8">
           <h1 className="text-h1 md:text-display text-white">{category.label}</h1>
@@ -83,7 +102,15 @@ export default function CategoryLandingScreen() {
             title={`مشاريع في ${category.label}`}
             onSeeAll={() => navigate(`/explore?mode=projects&category=${category.id}`)}
           />
-          {categoryProjects.length === 0 ? (
+          {failed ? (
+            <ErrorState onRetry={retry} />
+          ) : !ready ? (
+            <div className="scrollbar-none mt-4 flex gap-4 overflow-x-auto pb-1">
+              {Array.from({ length: 3 }, (_, i) => (
+                <ProjectCardSkeleton key={i} />
+              ))}
+            </div>
+          ) : categoryProjects.length === 0 ? (
             <div className="mt-4">
               <EmptyState icon={<Search size={24} />} title="لا توجد مشاريع بعد في هذه الفئة" />
             </div>

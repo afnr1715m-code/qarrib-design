@@ -104,7 +104,7 @@ export default function DashboardProductForm() {
       }
       navigate("/dashboard/products");
     } catch {
-      setSaveError("حدث خطأ أثناء حفظ المنتج، حاولي مرة ثانية.");
+      setSaveError("حدث خطأ أثناء حفظ المنتج، حاول مرة أخرى.");
       setSaving(false);
     }
   }
@@ -173,7 +173,7 @@ export default function DashboardProductForm() {
         </div>
         {salePrice.trim() && price.trim() && Number(salePrice) >= Number(price) && (
           <p className="text-caption -mt-2 font-semibold text-terracotta">
-            لازم السعر بعد الخصم يكون أقل من السعر الأصلي عشان يظهر كخصم.
+            يجب أن يكون السعر بعد الخصم أقل من السعر الأصلي ليظهر كخصم.
           </p>
         )}
 
@@ -265,7 +265,7 @@ export default function DashboardProductForm() {
             إلغاء
           </Button>
           <Button variant="primary" fullWidth disabled={!canSave} onClick={handleSave}>
-            {saving ? "جارِ الحفظ..." : "حفظ المنتج"}
+            {saving ? "جارٍ الحفظ..." : "حفظ المنتج"}
           </Button>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Button from "../../components/ui/Button";
+import { toWesternDigits } from "../../lib/phone";
 
 export default function AdminSettings() {
   const [platformName, setPlatformName] = useState("قَرِّب");
@@ -39,8 +40,10 @@ export default function AdminSettings() {
           <span className="text-body-sm font-semibold text-ink">رقم هاتف الدعم</span>
           <input
             value={supportPhone}
-            onChange={(e) => setSupportPhone(e.target.value)}
+            onChange={(e) => setSupportPhone(toWesternDigits(e.target.value))}
             dir="ltr"
+            type="tel"
+            inputMode="tel"
             className="text-body-sm mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 outline-none focus:border-primary-green"
           />
         </label>

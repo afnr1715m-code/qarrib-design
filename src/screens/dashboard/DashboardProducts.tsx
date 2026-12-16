@@ -121,7 +121,7 @@ export default function DashboardProducts() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4">
           <div className="w-full max-w-sm rounded-2xl bg-white p-5">
             <p className="text-body-sm mb-4 font-semibold text-ink">
-              هل تريدين حذف منتج «{confirmDelete.name}»؟ لا يمكن التراجع عن الحذف.
+              هل تريد حذف منتج «{confirmDelete.name}»؟ لا يمكن التراجع عن الحذف.
             </p>
             <div className="flex gap-2">
               <Button variant="outline" fullWidth onClick={() => setConfirmDelete(null)}>

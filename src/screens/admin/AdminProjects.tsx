@@ -3,10 +3,11 @@ import { Link } from "react-router-dom";
 import { Search, Eye, Check, X, AlertTriangle, Ban, Star } from "lucide-react";
 import { useProjectsStore } from "../../store/projectsStore";
 import { useCategoriesStore } from "../../store/categoriesStore";
-import { useCitiesStore } from "../../store/citiesStore";
 import { PROJECT_STATUS_LABEL } from "../../lib/projectStatus";
+import { textMatches } from "../../lib/arabic";
 import type { ProjectStatus } from "../../types/domain";
 import PillTabs from "../../components/ui/PillTabs";
+import CityPicker from "../../components/CityPicker";
 import Badge from "../../components/ui/Badge";
 import Button from "../../components/ui/Button";
 import EmptyState from "../../components/ui/EmptyState";
@@ -26,7 +27,6 @@ export default function AdminProjects() {
   const setStatus = useProjectsStore((s) => s.setStatus);
   const setFeatured = useProjectsStore((s) => s.setFeatured);
   const categories = useCategoriesStore((s) => s.categories);
-  const cities = useCitiesStore((s) => s.cities);
 
   // The global list is fetched once at app bootstrap — refetch on every
   // visit to this page so admin moderation always reflects the live
@@ -59,9 +59,8 @@ export default function AdminProjects() {
   }
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
     return projects.filter((p) => {
-      if (q && !p.name.toLowerCase().includes(q)) return false;
+      if (query.trim() && !textMatches(query, p.name)) return false;
       if (status !== "all" && p.status !== status) return false;
       if (city !== "all" && p.city !== city) return false;
       if (category !== "all" && p.category !== category) return false;
@@ -95,7 +94,7 @@ export default function AdminProjects() {
         value={status}
         onChange={setStatus_}
       />
-      <PillTabs options={[{ value: "all", label: "كل المدن" }, ...cities.map((c) => ({ value: c, label: c }))]} value={city} onChange={setCity} />
+      <CityPicker value={city} onChange={setCity} allLabel="كل المدن" className="w-full max-w-xs" />
       <PillTabs
         options={[{ value: "all", label: "كل الفئات" }, ...categories.map((c) => ({ value: c.id, label: c.label }))]}
         value={category}
@@ -135,7 +134,7 @@ export default function AdminProjects() {
                 {p.status !== "needs-info" && (
                   <button
                     type="button"
-                    onClick={() => requestReason(p.id, "needs-info", "إيش البيانات الناقصة؟")}
+                    onClick={() => requestReason(p.id, "needs-info", "ما البيانات الناقصة؟")}
                     className="flex h-8 w-8 items-center justify-center rounded-full text-terracotta"
                     aria-label="طلب استكمال"
                   >
@@ -145,7 +144,7 @@ export default function AdminProjects() {
                 {p.status !== "rejected" && (
                   <button
                     type="button"
-                    onClick={() => requestReason(p.id, "rejected", "إيش سبب الرفض؟")}
+                    onClick={() => requestReason(p.id, "rejected", "ما سبب الرفض؟")}
                     className="flex h-8 w-8 items-center justify-center rounded-full text-ink-muted"
                     aria-label="رفض"
                   >
@@ -155,7 +154,7 @@ export default function AdminProjects() {
                 {p.status === "accepted" && (
                   <button
                     type="button"
-                    onClick={() => requestReason(p.id, "suspended", "إيش سبب الإيقاف؟")}
+                    onClick={() => requestReason(p.id, "suspended", "ما سبب الإيقاف؟")}
                     className="flex h-8 w-8 items-center justify-center rounded-full text-ink-muted"
                     aria-label="إيقاف"
                   >
@@ -185,7 +184,7 @@ export default function AdminProjects() {
               onChange={(e) => setReasonText(e.target.value)}
               rows={3}
               autoFocus
-              placeholder="هذا النص بيوصل لصاحب المشروع مباشرة"
+              placeholder="سيصل هذا النص إلى صاحب المشروع مباشرة"
               className="text-body-sm mb-4 w-full resize-none rounded-xl border border-line bg-white px-3.5 py-3 outline-none focus:border-primary-green"
             />
             <div className="flex gap-2">

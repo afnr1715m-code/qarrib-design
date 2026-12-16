@@ -5,6 +5,8 @@ import { useReviewsStore, type SellerReview } from "../../store/reviewsStore";
 import { arDate } from "../../lib/numerals";
 import StarRating from "../../components/ui/StarRating";
 import EmptyState from "../../components/ui/EmptyState";
+import ErrorState from "../../components/ui/ErrorState";
+import Skeleton from "../../components/ui/Skeleton";
 import SectionHeader from "../../components/ui/SectionHeader";
 
 function ReviewRow({
@@ -30,7 +32,7 @@ function ReviewRow({
       await onReply(trimmed);
       setEditing(false);
     } catch {
-      setError("تعذّر حفظ الرد، حاولي مرة أخرى.");
+      setError("تعذّر حفظ الرد، حاول مرة أخرى.");
     } finally {
       setSaving(false);
     }
@@ -95,7 +97,7 @@ function ReviewRow({
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             rows={2}
-            placeholder="اكتبي ردك على هذا التقييم..."
+            placeholder="اكتب ردك على هذا التقييم..."
             className="text-body-sm rounded-xl border border-line p-2.5 text-ink outline-none focus:border-deep-green"
           />
           {error && <p className="text-caption text-terracotta">{error}</p>}
@@ -143,9 +145,46 @@ export default function DashboardReviews() {
   const replyToProjectReview = useReviewsStore((s) => s.replyToProjectReview);
   const replyToProductReview = useReviewsStore((s) => s.replyToProductReview);
 
+  const [status, setStatus] = useState<"loading" | "success" | "error">("loading");
   useEffect(() => {
-    if (currentProjectId) fetchSellerReviews(currentProjectId);
+    if (!currentProjectId) return;
+    let cancelled = false;
+    fetchSellerReviews(currentProjectId).then(
+      () => !cancelled && setStatus("success"),
+      () => !cancelled && setStatus("error")
+    );
+    return () => {
+      cancelled = true;
+    };
   }, [currentProjectId, fetchSellerReviews]);
+  function load() {
+    if (!currentProjectId) return;
+    setStatus("loading");
+    fetchSellerReviews(currentProjectId).then(
+      () => setStatus("success"),
+      () => setStatus("error")
+    );
+  }
+
+  if (status === "error") {
+    return (
+      <div className="flex flex-col gap-8">
+        <h1 className="text-h1 text-ink">التقييمات</h1>
+        <ErrorState onRetry={load} title="تعذّر تحميل التقييمات" />
+      </div>
+    );
+  }
+  if (status === "loading") {
+    return (
+      <div className="flex flex-col gap-8" aria-busy="true">
+        <h1 className="text-h1 text-ink">التقييمات</h1>
+        <div className="flex flex-col gap-2.5">
+          <Skeleton className="h-24 w-full rounded-2xl" />
+          <Skeleton className="h-24 w-full rounded-2xl" />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-8">

@@ -3,8 +3,10 @@ import { useNavigate } from "react-router-dom";
 import { KeyRound } from "lucide-react";
 import { useAuthStore } from "../../store/authStore";
 import Button from "../../components/ui/Button";
+import useSeo from "../../hooks/useSeo";
 
 export default function ResetPasswordScreen() {
+  useSeo({ title: "إعادة تعيين كلمة المرور", noindex: true });
   const navigate = useNavigate();
   const updatePassword = useAuthStore((s) => s.updatePassword);
   const role = useAuthStore((s) => s.role);
@@ -25,7 +27,7 @@ export default function ResetPasswordScreen() {
       await updatePassword(password);
       setDone(true);
     } catch {
-      setError("حدث خطأ أثناء تحديث كلمة المرور. جرّبي فتح رابط إعادة التعيين من جديد.");
+      setError("حدث خطأ أثناء تحديث كلمة المرور. جرّب فتح رابط إعادة التعيين من جديد.");
     } finally {
       setSubmitting(false);
     }
@@ -38,7 +40,7 @@ export default function ResetPasswordScreen() {
           <KeyRound size={26} />
         </span>
         <h1 className="text-h1 text-ink">تم تحديث كلمة المرور</h1>
-        <p className="text-body-sm text-ink-muted">تقدرين تدخلين الآن بكلمة المرور الجديدة.</p>
+        <p className="text-body-sm text-ink-muted">يمكنك الآن الدخول بكلمة المرور الجديدة.</p>
         <Button
           variant="primary"
           size="lg"
@@ -57,7 +59,7 @@ export default function ResetPasswordScreen() {
       </span>
       <div className="text-center">
         <h1 className="text-h1 text-ink">كلمة مرور جديدة</h1>
-        <p className="text-body-sm mt-1 text-ink-muted">اختاري كلمة مرور جديدة لحسابك.</p>
+        <p className="text-body-sm mt-1 text-ink-muted">اختر كلمة مرور جديدة لحسابك.</p>
       </div>
       <div className="flex w-full flex-col gap-4">
         <label className="block">
@@ -88,7 +90,7 @@ export default function ResetPasswordScreen() {
         </label>
         {error && <p className="text-caption text-terracotta">{error}</p>}
         <Button variant="primary" size="lg" fullWidth disabled={!canSubmit} onClick={handleSubmit}>
-          {submitting ? "جارِ الحفظ..." : "حفظ كلمة المرور"}
+          {submitting ? "جارٍ الحفظ..." : "حفظ كلمة المرور"}
         </Button>
       </div>
     </div>

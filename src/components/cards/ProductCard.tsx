@@ -7,6 +7,7 @@ import { hasDiscount, discountPercent } from "../../lib/price";
 import { arNum } from "../../lib/numerals";
 import StarRating from "../ui/StarRating";
 import FavoriteButton from "../ui/FavoriteButton";
+import SafeImage from "../ui/SafeImage";
 
 export default function ProductCard({ product, className = "" }: { product: Product; className?: string }) {
   const project = useProjectsStore((s) => s.projects.find((p) => p.id === product.projectId));
@@ -20,7 +21,7 @@ export default function ProductCard({ product, className = "" }: { product: Prod
     <div className={className}>
       <Link to={href} className="block">
         <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-warm-beige">
-          <img src={product.images[0]} alt="" className="h-full w-full object-cover" loading="lazy" />
+          <SafeImage src={product.images[0]} alt={product.name} className="h-full w-full object-cover" loading="lazy" decoding="async" />
           {product.availability === "unavailable" && (
             <span className="absolute inset-0 flex items-center justify-center bg-ink/50 text-caption font-bold text-white">
               غير متوفر حاليًا

@@ -3,6 +3,7 @@ import { ImagePlus, X, BadgeCheck } from "lucide-react";
 import { useAuthStore } from "../../store/authStore";
 import { useProjectsStore } from "../../store/projectsStore";
 import { slugify } from "../../lib/slug";
+import { isValidSaudiPhone, normalizeSaudiPhone, toWesternDigits, PHONE_ERROR_MESSAGE } from "../../lib/phone";
 import Button from "../../components/ui/Button";
 import InitialsAvatar from "../../components/ui/InitialsAvatar";
 
@@ -43,11 +44,14 @@ export default function DashboardShopSettings() {
     setter(await readAsDataUrl(file));
   }
 
+  const whatsappInvalid = !isValidSaudiPhone(whatsappNumber);
+
   function handleSave() {
+    if (whatsappInvalid) return;
     updateProject(project!.id, {
       name: name.trim(),
       description: description.trim(),
-      social: { whatsappNumber: whatsappNumber.trim(), instagram: instagram.trim() || undefined, tiktok: tiktok.trim() || undefined, snapchat: snapchat.trim() || undefined },
+      social: { whatsappNumber: normalizeSaudiPhone(whatsappNumber) ?? whatsappNumber.trim(), instagram: instagram.trim() || undefined, tiktok: tiktok.trim() || undefined, snapchat: snapchat.trim() || undefined },
       workingHoursLabel: workingHoursLabel.trim() || undefined,
       deliveryOptions: { delivery, pickup },
       slug: slugify(slug) || project!.slug,
@@ -123,10 +127,18 @@ export default function DashboardShopSettings() {
           <span className="text-body-sm font-semibold text-ink">رقم واتساب الطلبات</span>
           <input
             value={whatsappNumber}
-            onChange={(e) => setWhatsappNumber(e.target.value)}
+            onChange={(e) => setWhatsappNumber(toWesternDigits(e.target.value))}
             dir="ltr"
-            className="text-body-sm mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 outline-none focus:border-primary-green"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            placeholder="05xxxxxxxx"
+            aria-invalid={whatsappInvalid}
+            className={`text-body-sm mt-1.5 w-full rounded-xl border bg-white px-3.5 py-2.5 outline-none focus:border-primary-green ${
+              whatsappInvalid ? "border-terracotta" : "border-line"
+            }`}
           />
+          {whatsappInvalid && <span className="text-caption mt-1 block text-terracotta">{PHONE_ERROR_MESSAGE}</span>}
         </label>
 
         <div className="grid grid-cols-3 gap-2">
@@ -159,7 +171,7 @@ export default function DashboardShopSettings() {
             <BadgeCheck size={15} className="text-deep-green" /> رقم توثيق معروف (اختياري)
           </span>
           <p className="text-caption mt-1 mb-2 text-ink-muted">
-            إذا مسجّل في منصة "معروف" الحكومية للأسر المنتجة، أضف رقم توثيقك ليظهر شارة "موثّقة" في متجرك وتطمّن عملاءك أكثر.
+            إذا مسجّل في منصة "معروف" الحكومية للأسر المنتجة، أضف رقم توثيقك ليظهر شارة "موثّق" في متجرك وتطمّن عملاءك أكثر.
           </p>
           <input
             value={maroofNumber}
@@ -194,7 +206,7 @@ export default function DashboardShopSettings() {
           </div>
         </div>
 
-        <Button variant="primary" size="lg" onClick={handleSave}>
+        <Button variant="primary" size="lg" onClick={handleSave} disabled={whatsappInvalid}>
           {saved ? "تم الحفظ ✓" : "حفظ التغييرات"}
         </Button>
       </div>

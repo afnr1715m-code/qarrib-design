@@ -10,6 +10,7 @@ import { useAuthStore } from "../../store/authStore";
 import { useCustomersStore } from "../../store/customersStore";
 import { buildWhatsAppLink, shopInquiryMessage } from "../../lib/whatsapp";
 import { arNum } from "../../lib/numerals";
+import { textMatches } from "../../lib/arabic";
 import PillTabs from "../../components/ui/PillTabs";
 import ProductCard from "../../components/cards/ProductCard";
 import EmptyState from "../../components/ui/EmptyState";
@@ -18,6 +19,11 @@ import InitialsAvatar from "../../components/ui/InitialsAvatar";
 import StarRating from "../../components/ui/StarRating";
 import FavoriteButton from "../../components/ui/FavoriteButton";
 import ReviewsSection from "../../components/reviews/ReviewsSection";
+import SafeImage from "../../components/ui/SafeImage";
+import ErrorState from "../../components/ui/ErrorState";
+import { PageSkeleton } from "../../components/ui/Skeleton";
+import useCatalogStatus from "../../hooks/useCatalogStatus";
+import useSeo, { siteUrl } from "../../hooks/useSeo";
 
 export default function ShopScreen() {
   const { slug } = useParams<{ slug: string }>();
@@ -31,6 +37,9 @@ export default function ShopScreen() {
   const addProjectReview = useReviewsStore((s) => s.addProjectReview);
   const editProjectReview = useReviewsStore((s) => s.editProjectReview);
   const fetchProjectReviews = useReviewsStore((s) => s.fetchProjectReviews);
+  const reviewsStatus = useReviewsStore((s) => (project ? s.projectReviewsStatus[project.id] : undefined));
+  const { ready, failed, retry } = useCatalogStatus();
+  const [shareNote, setShareNote] = useState("");
   const role = useAuthStore((s) => s.role);
   const currentCustomerId = useAuthStore((s) => s.currentCustomerId);
   const logContact = useCustomersStore((s) => s.logContact);
@@ -58,14 +67,40 @@ export default function ShopScreen() {
   }, [shopProducts, categories]);
 
   const filteredProducts = useMemo(() => {
-    const q = query.trim().toLowerCase();
     return shopProducts.filter((p) => {
-      if (q && !p.name.toLowerCase().includes(q)) return false;
+      if (query.trim() && !textMatches(query, p.name, p.description)) return false;
       if (category !== "all" && p.category !== category) return false;
       return true;
     });
   }, [shopProducts, query, category]);
 
+  const isPublic = !!project && project.status === "accepted";
+  useSeo({
+    title: isPublic ? `${project!.name} | ${project!.city}` : "المتجر",
+    description: isPublic ? project!.description || `منتجات ${project!.name} في ${project!.city} على قَرِّب.` : undefined,
+    image: isPublic ? project!.coverImage || project!.logoImage : undefined,
+    noindex: !isPublic,
+    type: "profile",
+    jsonLd: isPublic
+      ? {
+          "@context": "https://schema.org",
+          "@type": "LocalBusiness",
+          name: project!.name,
+          description: project!.description,
+          url: `${siteUrl()}/shop/${project!.slug}`,
+          image: project!.coverImage?.startsWith("http") ? project!.coverImage : undefined,
+          address: { "@type": "PostalAddress", addressLocality: project!.city, addressCountry: "SA" },
+          ...(count > 0
+            ? { aggregateRating: { "@type": "AggregateRating", ratingValue: Number(average.toFixed(1)), reviewCount: count } }
+            : {}),
+        }
+      : undefined,
+  });
+
+  // While the catalog is still loading, a missing project means "not loaded
+  // yet", not "doesn't exist" — show a placeholder instead of the 404 page.
+  if (!project && failed) return <ErrorState onRetry={retry} />;
+  if (!project && !ready) return <PageSkeleton />;
   if (!project || project.status !== "accepted") return <NotFoundScreen />;
 
   const shopUrl = typeof window !== "undefined" ? window.location.href : `https://qarrib.sa/shop/${project.slug}`;
@@ -80,7 +115,11 @@ export default function ShopScreen() {
     if (navigator.share) {
       navigator.share({ title: project!.name, url: shopUrl }).catch(() => {});
     } else {
-      navigator.clipboard?.writeText(shopUrl);
+      navigator.clipboard
+        ?.writeText(shopUrl)
+        .then(() => setShareNote("تم نسخ رابط المتجر"))
+        .catch(() => setShareNote("تعذّر نسخ الرابط، انسخه من شريط العنوان"));
+      window.setTimeout(() => setShareNote(""), 2500);
     }
   }
 
@@ -104,12 +143,17 @@ export default function ShopScreen() {
             >
               <Share2 size={16} /> مشاركة
             </button>
+            {shareNote && (
+              <span role="status" className="text-caption font-semibold text-deep-green">
+                {shareNote}
+              </span>
+            )}
           </div>
         </div>
       </div>
 
       <div className="relative h-56 w-full overflow-hidden bg-warm-beige md:h-72">
-        <img src={project.coverImage} alt="" className="h-full w-full object-cover" />
+        <SafeImage src={project.coverImage} alt={`غلاف ${project.name}`} fetchPriority="high" className="h-full w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-ink/50 to-transparent" />
       </div>
 
@@ -117,7 +161,7 @@ export default function ShopScreen() {
         <div className="flex items-end gap-4 pt-4">
           <span className="h-24 w-24 shrink-0 overflow-hidden rounded-2xl border-4 border-warm-cream bg-white shadow-card">
             {project.logoImage ? (
-              <img src={project.logoImage} alt="" className="h-full w-full object-cover" />
+              <SafeImage src={project.logoImage} alt={`شعار ${project.name}`} className="h-full w-full object-cover" />
             ) : (
               <InitialsAvatar name={project.name} className="h-full w-full text-h1" />
             )}
@@ -130,7 +174,7 @@ export default function ShopScreen() {
               <h1 className="text-h1 text-ink">{project.name}</h1>
               {project.maroofNumber && (
                 <span className="text-caption flex items-center gap-1.5 rounded-full bg-deep-green px-2.5 py-1 font-semibold text-white">
-                  <BadgeCheck size={14} fill="white" stroke="#0a6e3d" strokeWidth={2} /> موثّقة
+                  <BadgeCheck size={14} fill="white" stroke="#0a6e3d" strokeWidth={2} /> موثّق
                 </span>
               )}
             </div>
@@ -154,7 +198,7 @@ export default function ShopScreen() {
             <MessageCircle size={19} /> تواصل عبر واتساب
           </a>
 
-          <p className="text-body-sm text-ink-muted">{project.description}</p>
+          <p className="text-body-sm whitespace-pre-line text-ink-muted">{project.description}</p>
 
           <div className="flex flex-wrap items-center gap-3">
             <span className="text-caption flex items-center gap-1 rounded-full bg-warm-beige px-3 py-1.5 font-semibold text-ink">
@@ -254,6 +298,8 @@ export default function ShopScreen() {
         <div className="pb-12">
           <ReviewsSection
             reviews={reviews}
+            status={reviewsStatus}
+            onRetry={() => fetchProjectReviews(project.id)}
             onSubmit={(input) => addProjectReview(project.id, input)}
             onEdit={(reviewId, input) => editProjectReview(project.id, reviewId, input)}
           />

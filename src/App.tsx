@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Routes, Route } from "react-router-dom";
 import PublicLayout from "./components/layout/PublicLayout";
 import SellerDashboardLayout from "./components/layout/SellerDashboardLayout";
@@ -9,38 +9,39 @@ import { useCitiesStore } from "./store/citiesStore";
 import { useProjectsStore } from "./store/projectsStore";
 import { useProductsStore } from "./store/productsStore";
 import { useReviewsStore } from "./store/reviewsStore";
+import { PageSkeleton } from "./components/ui/Skeleton";
 
 import HomeScreen from "./screens/home/HomeScreen";
 import ExploreScreen from "./screens/explore/ExploreScreen";
 import CategoryLandingScreen from "./screens/category/CategoryLandingScreen";
 import ShopScreen from "./screens/shop/ShopScreen";
 import ProductDetailScreen from "./screens/product/ProductDetailScreen";
-import JoinWizardScreen from "./screens/join/JoinWizardScreen";
-import LoginScreen from "./screens/auth/LoginScreen";
-import ResetPasswordScreen from "./screens/auth/ResetPasswordScreen";
-import LegalScreen from "./screens/info/LegalScreen";
-import FaqScreen from "./screens/info/FaqScreen";
-import ContactScreen from "./screens/info/ContactScreen";
-import ReportAbuseScreen from "./screens/info/ReportAbuseScreen";
-import AccountScreen from "./screens/account/AccountScreen";
 import NotFoundScreen from "./screens/NotFoundScreen";
+const JoinWizardScreen = lazy(() => import("./screens/join/JoinWizardScreen"));
+const LoginScreen = lazy(() => import("./screens/auth/LoginScreen"));
+const ResetPasswordScreen = lazy(() => import("./screens/auth/ResetPasswordScreen"));
+const LegalScreen = lazy(() => import("./screens/info/LegalScreen"));
+const FaqScreen = lazy(() => import("./screens/info/FaqScreen"));
+const ContactScreen = lazy(() => import("./screens/info/ContactScreen"));
+const ReportAbuseScreen = lazy(() => import("./screens/info/ReportAbuseScreen"));
+const AccountScreen = lazy(() => import("./screens/account/AccountScreen"));
 
-import DashboardHome from "./screens/dashboard/DashboardHome";
-import DashboardProducts from "./screens/dashboard/DashboardProducts";
-import DashboardProductForm from "./screens/dashboard/DashboardProductForm";
-import DashboardReviews from "./screens/dashboard/DashboardReviews";
-import DashboardShopSettings from "./screens/dashboard/DashboardShopSettings";
-import DashboardStats from "./screens/dashboard/DashboardStats";
+const DashboardHome = lazy(() => import("./screens/dashboard/DashboardHome"));
+const DashboardProducts = lazy(() => import("./screens/dashboard/DashboardProducts"));
+const DashboardProductForm = lazy(() => import("./screens/dashboard/DashboardProductForm"));
+const DashboardReviews = lazy(() => import("./screens/dashboard/DashboardReviews"));
+const DashboardShopSettings = lazy(() => import("./screens/dashboard/DashboardShopSettings"));
+const DashboardStats = lazy(() => import("./screens/dashboard/DashboardStats"));
 
-import AdminOverview from "./screens/admin/AdminOverview";
-import AdminProjects from "./screens/admin/AdminProjects";
-import AdminProjectDetail from "./screens/admin/AdminProjectDetail";
-import AdminCategories from "./screens/admin/AdminCategories";
-import AdminCities from "./screens/admin/AdminCities";
-import AdminBanners from "./screens/admin/AdminBanners";
-import AdminFeatured from "./screens/admin/AdminFeatured";
-import AdminReports from "./screens/admin/AdminReports";
-import AdminSettings from "./screens/admin/AdminSettings";
+const AdminOverview = lazy(() => import("./screens/admin/AdminOverview"));
+const AdminProjects = lazy(() => import("./screens/admin/AdminProjects"));
+const AdminProjectDetail = lazy(() => import("./screens/admin/AdminProjectDetail"));
+const AdminCategories = lazy(() => import("./screens/admin/AdminCategories"));
+const AdminCities = lazy(() => import("./screens/admin/AdminCities"));
+const AdminBanners = lazy(() => import("./screens/admin/AdminBanners"));
+const AdminFeatured = lazy(() => import("./screens/admin/AdminFeatured"));
+const AdminReports = lazy(() => import("./screens/admin/AdminReports"));
+const AdminSettings = lazy(() => import("./screens/admin/AdminSettings"));
 
 export default function App() {
   useEffect(() => {
@@ -53,7 +54,9 @@ export default function App() {
   }, []);
 
   return (
-    <>
+    // Public browsing pages load with the app; dashboards, admin and the
+    // less-visited pages are split into their own files and fetched on demand.
+    <Suspense fallback={<PageSkeleton />}>
       <Routes>
         <Route element={<PublicLayout />}>
           <Route index element={<HomeScreen />} />
@@ -95,6 +98,6 @@ export default function App() {
           <Route path="settings" element={<AdminSettings />} />
         </Route>
       </Routes>
-    </>
+    </Suspense>
   );
 }

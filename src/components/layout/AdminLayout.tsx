@@ -1,6 +1,8 @@
 import { LayoutDashboard, FolderKanban, Tags, MapPin, Image, Star, Flag, Settings } from "lucide-react";
 import DashboardShell from "./DashboardShell";
 import { useAuthStore } from "../../store/authStore";
+import { PageSkeleton } from "../ui/Skeleton";
+import useSeo from "../../hooks/useSeo";
 
 const NAV_ITEMS = [
   { to: "/admin", label: "الرئيسية", icon: LayoutDashboard, end: true },
@@ -14,9 +16,10 @@ const NAV_ITEMS = [
 ];
 
 export default function AdminLayout() {
+  useSeo({ title: "لوحة الإدارة", noindex: true });
   const role = useAuthStore((s) => s.role);
   const loading = useAuthStore((s) => s.loading);
-  if (loading) return null;
+  if (loading) return <PageSkeleton />;
   return (
     <DashboardShell
       navItems={NAV_ITEMS}
