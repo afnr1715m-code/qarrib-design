@@ -1,4 +1,6 @@
-import { lazy, Suspense, useEffect } from "react";
+import { Suspense, useEffect } from "react";
+import { lazyWithReload } from "./lib/lazyWithReload";
+import AppErrorBoundary from "./components/AppErrorBoundary";
 import { Routes, Route } from "react-router-dom";
 import PublicLayout from "./components/layout/PublicLayout";
 import SellerDashboardLayout from "./components/layout/SellerDashboardLayout";
@@ -17,31 +19,31 @@ import CategoryLandingScreen from "./screens/category/CategoryLandingScreen";
 import ShopScreen from "./screens/shop/ShopScreen";
 import ProductDetailScreen from "./screens/product/ProductDetailScreen";
 import NotFoundScreen from "./screens/NotFoundScreen";
-const JoinWizardScreen = lazy(() => import("./screens/join/JoinWizardScreen"));
-const LoginScreen = lazy(() => import("./screens/auth/LoginScreen"));
-const ResetPasswordScreen = lazy(() => import("./screens/auth/ResetPasswordScreen"));
-const LegalScreen = lazy(() => import("./screens/info/LegalScreen"));
-const FaqScreen = lazy(() => import("./screens/info/FaqScreen"));
-const ContactScreen = lazy(() => import("./screens/info/ContactScreen"));
-const ReportAbuseScreen = lazy(() => import("./screens/info/ReportAbuseScreen"));
-const AccountScreen = lazy(() => import("./screens/account/AccountScreen"));
+const JoinWizardScreen = lazyWithReload(() => import("./screens/join/JoinWizardScreen"));
+const LoginScreen = lazyWithReload(() => import("./screens/auth/LoginScreen"));
+const ResetPasswordScreen = lazyWithReload(() => import("./screens/auth/ResetPasswordScreen"));
+const LegalScreen = lazyWithReload(() => import("./screens/info/LegalScreen"));
+const FaqScreen = lazyWithReload(() => import("./screens/info/FaqScreen"));
+const ContactScreen = lazyWithReload(() => import("./screens/info/ContactScreen"));
+const ReportAbuseScreen = lazyWithReload(() => import("./screens/info/ReportAbuseScreen"));
+const AccountScreen = lazyWithReload(() => import("./screens/account/AccountScreen"));
 
-const DashboardHome = lazy(() => import("./screens/dashboard/DashboardHome"));
-const DashboardProducts = lazy(() => import("./screens/dashboard/DashboardProducts"));
-const DashboardProductForm = lazy(() => import("./screens/dashboard/DashboardProductForm"));
-const DashboardReviews = lazy(() => import("./screens/dashboard/DashboardReviews"));
-const DashboardShopSettings = lazy(() => import("./screens/dashboard/DashboardShopSettings"));
-const DashboardStats = lazy(() => import("./screens/dashboard/DashboardStats"));
+const DashboardHome = lazyWithReload(() => import("./screens/dashboard/DashboardHome"));
+const DashboardProducts = lazyWithReload(() => import("./screens/dashboard/DashboardProducts"));
+const DashboardProductForm = lazyWithReload(() => import("./screens/dashboard/DashboardProductForm"));
+const DashboardReviews = lazyWithReload(() => import("./screens/dashboard/DashboardReviews"));
+const DashboardShopSettings = lazyWithReload(() => import("./screens/dashboard/DashboardShopSettings"));
+const DashboardStats = lazyWithReload(() => import("./screens/dashboard/DashboardStats"));
 
-const AdminOverview = lazy(() => import("./screens/admin/AdminOverview"));
-const AdminProjects = lazy(() => import("./screens/admin/AdminProjects"));
-const AdminProjectDetail = lazy(() => import("./screens/admin/AdminProjectDetail"));
-const AdminCategories = lazy(() => import("./screens/admin/AdminCategories"));
-const AdminCities = lazy(() => import("./screens/admin/AdminCities"));
-const AdminBanners = lazy(() => import("./screens/admin/AdminBanners"));
-const AdminFeatured = lazy(() => import("./screens/admin/AdminFeatured"));
-const AdminReports = lazy(() => import("./screens/admin/AdminReports"));
-const AdminSettings = lazy(() => import("./screens/admin/AdminSettings"));
+const AdminOverview = lazyWithReload(() => import("./screens/admin/AdminOverview"));
+const AdminProjects = lazyWithReload(() => import("./screens/admin/AdminProjects"));
+const AdminProjectDetail = lazyWithReload(() => import("./screens/admin/AdminProjectDetail"));
+const AdminCategories = lazyWithReload(() => import("./screens/admin/AdminCategories"));
+const AdminCities = lazyWithReload(() => import("./screens/admin/AdminCities"));
+const AdminBanners = lazyWithReload(() => import("./screens/admin/AdminBanners"));
+const AdminFeatured = lazyWithReload(() => import("./screens/admin/AdminFeatured"));
+const AdminReports = lazyWithReload(() => import("./screens/admin/AdminReports"));
+const AdminSettings = lazyWithReload(() => import("./screens/admin/AdminSettings"));
 
 export default function App() {
   useEffect(() => {
@@ -56,6 +58,7 @@ export default function App() {
   return (
     // Public browsing pages load with the app; dashboards, admin and the
     // less-visited pages are split into their own files and fetched on demand.
+    <AppErrorBoundary>
     <Suspense fallback={<PageSkeleton />}>
       <Routes>
         <Route element={<PublicLayout />}>
@@ -99,5 +102,6 @@ export default function App() {
         </Route>
       </Routes>
     </Suspense>
+    </AppErrorBoundary>
   );
 }
