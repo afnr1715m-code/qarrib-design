@@ -45,7 +45,7 @@ export default function ProductCard({ product, className = "" }: { product: Prod
           </div>
         )}
         {hasDiscount(product) ? (
-          <p className="mt-1 flex items-center gap-1.5">
+          <p className="mt-1 flex flex-wrap items-center gap-x-1.5">
             <span className="text-body-sm font-extrabold text-deep-green">{arNum(product.salePrice!)} ر.س</span>
             <span className="text-caption text-ink-muted line-through">{arNum(product.price!)} ر.س</span>
           </p>
