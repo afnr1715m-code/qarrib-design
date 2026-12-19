@@ -107,7 +107,7 @@ export default function CategoryLandingScreen() {
           ) : !ready ? (
             <div className="scrollbar-none mt-4 flex gap-4 overflow-x-auto pb-1">
               {Array.from({ length: 3 }, (_, i) => (
-                <ProjectCardSkeleton key={i} />
+                <ProjectCardSkeleton key={i} compactOnMobile />
               ))}
             </div>
           ) : categoryProjects.length === 0 ? (
@@ -117,7 +117,7 @@ export default function CategoryLandingScreen() {
           ) : (
             <div className="scrollbar-none mt-4 flex gap-4 overflow-x-auto pb-1">
               {categoryProjects.map((p) => (
-                <ProjectCard key={p.id} project={p} />
+                <ProjectCard key={p.id} project={p} compactOnMobile />
               ))}
             </div>
           )}

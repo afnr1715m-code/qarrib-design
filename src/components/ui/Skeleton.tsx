@@ -15,8 +15,29 @@ export function ProductCardSkeleton({ className = "" }: { className?: string }) 
   );
 }
 
-/** Same footprint as ProjectCard. */
-export function ProjectCardSkeleton({ className = "w-56 shrink-0" }: { className?: string }) {
+/** Same footprint as ProjectCard (and, with compactOnMobile, as its small phone card). */
+export function ProjectCardSkeleton({
+  className = "w-56 shrink-0",
+  compactOnMobile = false,
+}: {
+  className?: string;
+  compactOnMobile?: boolean;
+}) {
+  return (
+    <>
+      {compactOnMobile && (
+        <div className="w-24 shrink-0 md:hidden">
+          <Skeleton className="aspect-square w-full rounded-2xl" />
+          <Skeleton className="mt-2 h-3 w-20 rounded-full" />
+          <Skeleton className="mt-1.5 h-2.5 w-12 rounded-full" />
+        </div>
+      )}
+      <ProjectCardSkeletonFull className={`${compactOnMobile ? "hidden md:block" : ""} ${className}`} />
+    </>
+  );
+}
+
+function ProjectCardSkeletonFull({ className }: { className: string }) {
   return (
     <div className={`overflow-hidden rounded-2xl bg-white shadow-card ${className}`}>
       <Skeleton className="h-32 w-full rounded-none" />

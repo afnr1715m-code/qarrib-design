@@ -10,20 +10,57 @@ import StarRating from "../ui/StarRating";
 import FavoriteButton from "../ui/FavoriteButton";
 import SafeImage from "../ui/SafeImage";
 
+/** Small card for horizontal rows on phones (below 768px): a square image a
+ * little larger than the category tiles, with the name, city and rating. */
+function CompactProjectCard({ project, average, count }: { project: Project; average: number; count: number }) {
+  return (
+    <Link to={`/shop/${project.slug}`} className="block w-24 shrink-0 text-start md:hidden">
+      <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-warm-beige shadow-card">
+        <SafeImage
+          src={project.coverImage || project.logoImage}
+          alt={project.name}
+          className="h-full w-full object-cover"
+          loading="lazy"
+          decoding="async"
+        />
+        <FavoriteButton type="project" id={project.id} className="absolute top-1 end-1 h-6 w-6" size={11} />
+      </div>
+      <div className="mt-1.5 flex items-center gap-1">
+        <p className="text-caption truncate font-semibold text-ink">{project.name}</p>
+        {project.maroofNumber && (
+          <BadgeCheck size={12} className="shrink-0" fill="#0a6e3d" stroke="white" strokeWidth={2} aria-label="موثّق" />
+        )}
+      </div>
+      <p className="text-caption flex items-center gap-0.5 truncate text-ink-muted">
+        <MapPin size={10} className="shrink-0" /> {project.city}
+      </p>
+      {count > 0 && (
+        <div className="mt-0.5 flex items-center gap-1">
+          <StarRating value={average} size={9} />
+          <span className="text-caption text-ink-muted">({arNum(count)})</span>
+        </div>
+      )}
+    </Link>
+  );
+}
+
 export default function ProjectCard({
   project,
   className = "w-56 shrink-0",
+  compactOnMobile = false,
 }: {
   project: Project;
   className?: string;
+  /** Horizontal rows: show the small card on phones, the full card from 768px. */
+  compactOnMobile?: boolean;
 }) {
   const categoryLabel = useCategoriesStore((s) => s.categories.find((c) => c.id === project.category)?.label);
   const { average, count } = useReviewsStore((s) => s.projectRatings[project.id] ?? ZERO_RATING);
 
-  return (
+  const fullCard = (
     <Link
       to={`/shop/${project.slug}`}
-      className={`block overflow-hidden rounded-2xl bg-white shadow-card text-start ${className}`}
+      className={`overflow-hidden rounded-2xl bg-white shadow-card text-start ${compactOnMobile ? "hidden md:block" : "block"} ${className}`}
     >
       <div className="relative h-32 w-full overflow-hidden bg-warm-beige">
         <SafeImage src={project.coverImage} alt={`غلاف ${project.name}`} className="h-full w-full object-cover" loading="lazy" decoding="async" />
@@ -60,5 +97,13 @@ export default function ProjectCard({
         <p className="text-caption mt-1 line-clamp-2 text-ink-muted">{project.description}</p>
       </div>
     </Link>
+  );
+
+  if (!compactOnMobile) return fullCard;
+  return (
+    <>
+      <CompactProjectCard project={project} average={average} count={count} />
+      {fullCard}
+    </>
   );
 }
