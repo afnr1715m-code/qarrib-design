@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { MessageSquarePlus, Star } from "lucide-react";
 import type { Review } from "../../types/domain";
 import { useAuthStore } from "../../store/authStore";
@@ -37,6 +37,27 @@ export default function ReviewsSection({
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
+  // Arriving from "تعليقاتي" with #review-<id>: once the reviews have loaded,
+  // scroll that review into view (vertically and inside the horizontal row)
+  // and ring it for a few seconds. A review the seller hid isn't listed, so
+  // the page then just scrolls to the reviews section.
+  const { hash } = useLocation();
+  const [highlightId, setHighlightId] = useState<string | null>(null);
+  useEffect(() => {
+    if (!hash.startsWith("#review-") || status !== "success") return;
+    const id = decodeURIComponent(hash.slice("#review-".length));
+    const target = document.getElementById(`review-${id}`) ?? document.getElementById("reviews");
+    if (!target) return;
+    const frame = requestAnimationFrame(() => target.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" }));
+    const on = window.setTimeout(() => setHighlightId(id), 0);
+    const off = window.setTimeout(() => setHighlightId(null), 3500);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(on);
+      window.clearTimeout(off);
+    };
+  }, [hash, status]);
+
   const canSubmit = comment.trim() && !submitting;
 
   function handleOpenForm() {
@@ -67,7 +88,7 @@ export default function ReviewsSection({
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div id="reviews" className="flex scroll-mt-28 flex-col gap-3">
       <div className="flex items-center justify-between">
         <h2 className="text-h2 text-ink">تقييمات العملاء</h2>
         {!open && (
@@ -135,6 +156,7 @@ export default function ReviewsSection({
               key={r.id}
               review={r}
               isMine={r.customerId === currentCustomerId}
+              highlighted={r.id === highlightId}
               onEdit={(input) => onEdit(r.id, input)}
             />
           ))}

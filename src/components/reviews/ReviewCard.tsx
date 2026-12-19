@@ -8,10 +8,13 @@ import StarRatingInput from "../ui/StarRatingInput";
 export default function ReviewCard({
   review,
   isMine = false,
+  highlighted = false,
   onEdit,
 }: {
   review: Review;
   isMine?: boolean;
+  /** Briefly ringed when the visitor arrives from "تعليقاتي" via #review-<id>. */
+  highlighted?: boolean;
   onEdit?: (input: { rating: number; comment: string }) => Promise<void>;
 }) {
   const [editing, setEditing] = useState(false);
@@ -35,7 +38,12 @@ export default function ReviewCard({
   }
 
   return (
-    <div className="w-72 shrink-0 rounded-2xl border border-line bg-white p-4">
+    <div
+      id={`review-${review.id}`}
+      className={`w-72 shrink-0 scroll-mt-28 rounded-2xl border bg-white p-4 transition-shadow duration-500 ${
+        highlighted ? "border-deep-green ring-2 ring-deep-green/40" : "border-line"
+      }`}
+    >
       <div className="flex items-center justify-between gap-2">
         <p className="text-body-sm font-semibold text-ink">{review.authorName}</p>
         {!editing && <StarRating value={review.rating} />}

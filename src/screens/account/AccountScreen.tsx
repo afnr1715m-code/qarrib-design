@@ -51,19 +51,16 @@ function MyReviewRow({
     }
   }
 
+  const reviewLink = review.href !== "#" ? `${review.href}#review-${review.id}` : null;
+  const displayName = review.targetName || (review.kind === "project" ? "متجر غير متاح حاليًا" : "منتج غير متاح حاليًا");
+
   if (!expanded) {
-    return (
-      <button
-        type="button"
-        onClick={() => setExpanded(true)}
-        aria-expanded={false}
-        className="flex w-full flex-col gap-1 rounded-2xl border border-line bg-white px-4 py-3 text-start transition-colors hover:border-primary-green"
-      >
-        <span className="flex w-full items-center justify-between gap-2">
-          <span className="text-body-sm truncate font-semibold text-ink">{review.targetName || (review.kind === "project" ? "متجر غير متاح حاليًا" : "منتج غير متاح حاليًا")}</span>
-          <span className="flex shrink-0 items-center gap-1.5">
+    const summary = (
+      <>
+        <span className="flex w-full items-center gap-2">
+          <span className="text-body-sm truncate font-semibold text-ink">{displayName}</span>
+          <span className="ms-auto shrink-0">
             <StarRating value={review.rating} size={12} />
-            <ChevronDown size={16} className="text-ink-muted" />
           </span>
         </span>
         <span className="text-body-sm line-clamp-1 text-ink-muted">{review.comment}</span>
@@ -74,25 +71,41 @@ function MyReviewRow({
               · <MessageCircle size={11} /> فيه رد
             </span>
           )}
-          {isUnseenReply && (
-            <span className="rounded-full bg-terracotta px-2 py-0.5 font-bold text-white">رد جديد</span>
-          )}
+          {isUnseenReply && <span className="rounded-full bg-terracotta px-2 py-0.5 font-bold text-white">رد جديد</span>}
         </span>
-      </button>
+      </>
+    );
+    return (
+      <div className="flex w-full items-start gap-1 rounded-2xl border border-line bg-white py-3 ps-4 pe-2 transition-colors hover:border-primary-green">
+        {reviewLink ? (
+          <Link to={reviewLink} className="flex min-w-0 flex-1 flex-col gap-1 text-start" aria-label={`عرض تعليقك في ${displayName}`}>
+            {summary}
+          </Link>
+        ) : (
+          <div className="flex min-w-0 flex-1 flex-col gap-1">{summary}</div>
+        )}
+        <button
+          type="button"
+          onClick={() => setExpanded(true)}
+          aria-expanded={false}
+          aria-label="فتح التعليق للتعديل"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-ink-muted hover:bg-warm-cream"
+        >
+          <ChevronDown size={16} />
+        </button>
+      </div>
     );
   }
 
   return (
     <div className="flex flex-col gap-2 rounded-2xl border border-line bg-white p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        {review.href !== "#" ? (
-          <Link to={review.href} className="text-body-sm font-semibold text-ink hover:text-deep-green">
-            {review.targetName}
+        {reviewLink ? (
+          <Link to={reviewLink} className="text-body-sm font-semibold text-ink hover:text-deep-green">
+            {displayName}
           </Link>
         ) : (
-          <span className="text-body-sm font-semibold text-ink-muted">
-            {review.targetName || (review.kind === "project" ? "متجر غير متاح حاليًا" : "منتج غير متاح حاليًا")}
-          </span>
+          <span className="text-body-sm font-semibold text-ink-muted">{displayName}</span>
         )}
         <span className="flex items-center gap-1.5">
           {!editing && <StarRating value={review.rating} />}
@@ -142,9 +155,16 @@ function MyReviewRow({
           <p className="text-body-sm text-ink-muted">{review.comment}</p>
           <div className="flex items-center justify-between">
             <p className="text-caption text-ink-muted/70">{arDate(review.date)}</p>
-            <button type="button" onClick={() => setEditing(true)} className="text-caption font-semibold text-deep-green">
-              تعديل
-            </button>
+            <span className="flex items-center gap-3">
+              {reviewLink && (
+                <Link to={reviewLink} className="text-caption font-semibold text-ink-muted hover:text-deep-green">
+                  عرض في {review.kind === "project" ? "المتجر" : "صفحة المنتج"}
+                </Link>
+              )}
+              <button type="button" onClick={() => setEditing(true)} className="text-caption font-semibold text-deep-green">
+                تعديل
+              </button>
+            </span>
           </div>
         </>
       )}
