@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { Heart, LogOut, Store, MessageCircle, Star } from "lucide-react";
+import { Heart, LogOut, Store, MessageCircle, Star, ChevronDown } from "lucide-react";
 import { useAuthStore } from "../../store/authStore";
 import { useCustomersStore } from "../../store/customersStore";
 import { useProjectsStore } from "../../store/projectsStore";
 import { useProductsStore } from "../../store/productsStore";
 import { useReviewsStore, type MyReview } from "../../store/reviewsStore";
 import { useReviewSeenStore } from "../../store/reviewSeenStore";
-import { arDate } from "../../lib/numerals";
+import { arDate, arNum } from "../../lib/numerals";
+import PillTabs from "../../components/ui/PillTabs";
 import ProjectCard from "../../components/cards/ProjectCard";
 import ProductCard from "../../components/cards/ProductCard";
 import EmptyState from "../../components/ui/EmptyState";
@@ -15,6 +16,8 @@ import SectionHeader from "../../components/ui/SectionHeader";
 import StarRating from "../../components/ui/StarRating";
 import StarRatingInput from "../../components/ui/StarRatingInput";
 import useSeo from "../../hooks/useSeo";
+
+const REVIEWS_PAGE_SIZE = 5;
 
 function MyReviewRow({
   review,
@@ -25,6 +28,9 @@ function MyReviewRow({
   isUnseenReply: boolean;
   onEdit: (input: { rating: number; comment: string }) => Promise<void>;
 }) {
+  // Collapsed by default to keep a long list short; a review with a new,
+  // unread reply opens already expanded so the reply is seen right away.
+  const [expanded, setExpanded] = useState(isUnseenReply);
   const [editing, setEditing] = useState(false);
   const [rating, setRating] = useState(review.rating);
   const [comment, setComment] = useState(review.comment);
@@ -45,13 +51,51 @@ function MyReviewRow({
     }
   }
 
+  if (!expanded) {
+    return (
+      <button
+        type="button"
+        onClick={() => setExpanded(true)}
+        aria-expanded={false}
+        className="flex w-full flex-col gap-1 rounded-2xl border border-line bg-white px-4 py-3 text-start transition-colors hover:border-primary-green"
+      >
+        <span className="flex w-full items-center justify-between gap-2">
+          <span className="text-body-sm truncate font-semibold text-ink">{review.targetName}</span>
+          <span className="flex shrink-0 items-center gap-1.5">
+            <StarRating value={review.rating} size={12} />
+            <ChevronDown size={16} className="text-ink-muted" />
+          </span>
+        </span>
+        <span className="text-body-sm line-clamp-1 text-ink-muted">{review.comment}</span>
+        <span className="text-caption flex flex-wrap items-center gap-x-2 gap-y-1 text-ink-muted/80">
+          {arDate(review.date)}
+          {review.sellerReply && (
+            <span className="flex items-center gap-1 text-deep-green">
+              · <MessageCircle size={11} /> فيه رد
+            </span>
+          )}
+          {isUnseenReply && (
+            <span className="rounded-full bg-terracotta px-2 py-0.5 font-bold text-white">رد جديد</span>
+          )}
+        </span>
+      </button>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-2 rounded-2xl border border-line bg-white p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Link to={review.href} className="text-body-sm font-semibold text-ink hover:text-deep-green">
           {review.targetName}
         </Link>
-        {!editing && <StarRating value={review.rating} />}
+        <span className="flex items-center gap-1.5">
+          {!editing && <StarRating value={review.rating} />}
+          {!editing && (
+            <button type="button" onClick={() => setExpanded(false)} aria-label="طي التعليق" aria-expanded={true} className="text-ink-muted">
+              <ChevronDown size={16} className="rotate-180" />
+            </button>
+          )}
+        </span>
       </div>
 
       {editing ? (
@@ -153,6 +197,23 @@ export default function AccountScreen() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [myReviews]);
+
+  // "تعليقاتي": filter tabs, unread replies first, 5 at a time.
+  const [reviewFilter, setReviewFilter] = useState<"all" | "new-reply" | "project" | "product">("all");
+  const [visibleReviews, setVisibleReviews] = useState(REVIEWS_PAGE_SIZE);
+  const newReplyCount = useMemo(() => myReviews.filter((r) => unseenAtOpen.has(r.id)).length, [myReviews, unseenAtOpen]);
+  const projectReviewCount = useMemo(() => myReviews.filter((r) => r.kind === "project").length, [myReviews]);
+  const filteredReviews = useMemo(() => {
+    const list = myReviews.filter((r) =>
+      reviewFilter === "all"
+        ? true
+        : reviewFilter === "new-reply"
+          ? unseenAtOpen.has(r.id)
+          : r.kind === reviewFilter
+    );
+    // Stable sort: unread replies first, otherwise keep the newest-first order.
+    return [...list].sort((a, b) => Number(unseenAtOpen.has(b.id)) - Number(unseenAtOpen.has(a.id)));
+  }, [myReviews, reviewFilter, unseenAtOpen]);
 
   const favoriteProjects = useMemo(
     () => projects.filter((p) => favoriteProjectIds.includes(p.id) && p.status === "accepted"),
@@ -281,8 +342,27 @@ export default function AccountScreen() {
               <EmptyState icon={<Star size={24} />} title="لم تكتب أي تقييم بعد" body="يمكنك تقييم أي مشروع أو منتج تواصلت معه." />
             </div>
           ) : (
-            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {myReviews.map((review) => (
+            <>
+            <div className="mt-4">
+              <PillTabs
+                options={[
+                  { value: "all", label: `الكل (${arNum(myReviews.length)})` },
+                  ...(newReplyCount > 0 ? [{ value: "new-reply" as const, label: `ردود جديدة (${arNum(newReplyCount)})` }] : []),
+                  { value: "project", label: `متاجر (${arNum(projectReviewCount)})` },
+                  { value: "product", label: `منتجات (${arNum(myReviews.length - projectReviewCount)})` },
+                ]}
+                value={reviewFilter}
+                onChange={(v) => {
+                  setReviewFilter(v);
+                  setVisibleReviews(REVIEWS_PAGE_SIZE);
+                }}
+              />
+            </div>
+            {filteredReviews.length === 0 ? (
+              <p className="text-body-sm mt-4 text-ink-muted">لا توجد تعليقات في هذا القسم.</p>
+            ) : (
+            <div className="mt-3 grid grid-cols-1 items-start gap-3 sm:grid-cols-2">
+              {filteredReviews.slice(0, visibleReviews).map((review) => (
                 <MyReviewRow
                   key={review.id}
                   review={review}
@@ -298,6 +378,18 @@ export default function AccountScreen() {
                 />
               ))}
             </div>
+            )}
+            {filteredReviews.length > visibleReviews && (
+              <button
+                type="button"
+                onClick={() => setVisibleReviews((n) => n + REVIEWS_PAGE_SIZE)}
+                className="text-body-sm mx-auto mt-4 flex items-center gap-1 rounded-full border border-line bg-white px-5 py-2 font-semibold text-deep-green transition-colors hover:border-deep-green"
+              >
+                عرض المزيد ({arNum(filteredReviews.length - visibleReviews)})
+                <ChevronDown size={15} />
+              </button>
+            )}
+            </>
           )}
         </section>
       </div>
