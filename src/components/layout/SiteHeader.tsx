@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { ChevronDown, Menu, X, CircleUser, Store, UserPlus, LogIn } from "lucide-react";
+import { ChevronDown, Menu, X, CircleUser, LogIn } from "lucide-react";
 import HorizontalLogo from "../HorizontalLogo";
 import Button from "../ui/Button";
 import { useCategoriesStore } from "../../store/categoriesStore";
@@ -134,21 +134,12 @@ export default function SiteHeader() {
           </Link>
         </div>
 
-        {/* Phones: quick icons for the three main actions, next to the menu button. */}
+        {/* Phones: one account icon next to the menu button — opens sign-in, where a
+            new customer can also create an account (or "حسابي" once signed in). */}
         <div className="flex items-center gap-1.5 md:hidden">
-          <Link to="/join" className={MOBILE_ICON_LINK}>
-            <Store size={19} strokeWidth={1.8} />
-            <span className={MOBILE_ICON_LABEL}>مشروع جديد</span>
-          </Link>
-          {role !== "customer" && (
-            <Link to="/login?mode=signup" className={MOBILE_ICON_LINK}>
-              <UserPlus size={19} strokeWidth={1.8} />
-              <span className={MOBILE_ICON_LABEL}>عميل جديد</span>
-            </Link>
-          )}
           <Link to={role === "customer" ? "/account" : "/login"} className={`${MOBILE_ICON_LINK} relative`}>
             {role === "customer" ? <CircleUser size={19} strokeWidth={1.8} /> : <LogIn size={19} strokeWidth={1.8} />}
-            <span className={MOBILE_ICON_LABEL}>{role === "customer" ? "حسابي" : "دخول"}</span>
+            <span className={MOBILE_ICON_LABEL}>{role === "customer" ? "حسابي" : "دخول / تسجيل"}</span>
             {role === "customer" && hasUnseenReply && (
               <span className="absolute top-0.5 end-2 h-2 w-2 rounded-full bg-terracotta" aria-label="رد جديد" />
             )}
