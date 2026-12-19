@@ -45,3 +45,13 @@ test("converts Arabic-Indic and Persian digits", () => {
   assert.equal(toWesternDigits("٠١٢٣٤٥٦٧٨٩"), "0123456789");
   assert.equal(toWesternDigits("۰۱۲۳۴۵۶۷۸۹"), "0123456789");
 });
+
+import { toPriceInput } from "../src/lib/phone.ts";
+test("price inputs accept Arabic digits and decimal mark", () => {
+  assert.equal(toPriceInput("١٥"), "15");
+  assert.equal(toPriceInput("۲۰۰"), "200");
+  assert.equal(toPriceInput("١٥٫٥"), "15.5");
+  assert.equal(toPriceInput("15.5.5"), "15.55");
+  assert.equal(toPriceInput("85 ر.س"), "85.");
+  assert.equal(toPriceInput("abc"), "");
+});

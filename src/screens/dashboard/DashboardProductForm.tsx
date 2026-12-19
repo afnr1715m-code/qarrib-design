@@ -9,6 +9,7 @@ import type { ProductAvailability, ProductVariantGroup } from "../../types/domai
 import Button from "../../components/ui/Button";
 import PillTabs from "../../components/ui/PillTabs";
 import BackLink from "../../components/ui/BackLink";
+import { toPriceInput } from "../../lib/phone";
 
 function readAsDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -154,7 +155,8 @@ export default function DashboardProductForm() {
             <span className="text-body-sm font-semibold text-ink">السعر (اتركه فارغًا لعرض «السعر عند التواصل»)</span>
             <input
               value={price}
-              onChange={(e) => setPrice(e.target.value.replace(/[^\d.]/g, ""))}
+              onChange={(e) => setPrice(toPriceInput(e.target.value))}
+              inputMode="decimal"
               dir="ltr"
               placeholder="مثال: 85"
               className="text-body-sm mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 outline-none focus:border-primary-green"
@@ -164,7 +166,8 @@ export default function DashboardProductForm() {
             <span className="text-body-sm font-semibold text-ink">السعر بعد الخصم (اختياري)</span>
             <input
               value={salePrice}
-              onChange={(e) => setSalePrice(e.target.value.replace(/[^\d.]/g, ""))}
+              onChange={(e) => setSalePrice(toPriceInput(e.target.value))}
+              inputMode="decimal"
               dir="ltr"
               placeholder="مثال: 65"
               className="text-body-sm mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 outline-none focus:border-primary-green"

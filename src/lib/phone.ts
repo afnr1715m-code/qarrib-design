@@ -19,6 +19,15 @@ export function toWesternDigits(input: string): string {
   });
 }
 
+/** For price-like inputs: Arabic-Indic/Persian digits become Western, the
+ * Arabic decimal mark (٫) becomes ".", anything else is dropped, and only the
+ * first decimal point is kept. "١٥٫٥ ر.س" → "15.5". */
+export function toPriceInput(input: string): string {
+  const cleaned = toWesternDigits(input).replace(/[\u066B,]/g, ".").replace(/[^0-9.]/g, "");
+  const dot = cleaned.indexOf(".");
+  return dot === -1 ? cleaned : cleaned.slice(0, dot + 1) + cleaned.slice(dot + 1).replace(/\./g, "");
+}
+
 /** Returns the number as 05XXXXXXXX, or null when it isn't a valid Saudi mobile. */
 export function normalizeSaudiPhone(input: string): string | null {
   let digits = toWesternDigits(input).replace(/\D/g, "");
