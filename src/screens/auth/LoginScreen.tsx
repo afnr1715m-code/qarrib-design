@@ -21,7 +21,15 @@ export default function LoginScreen() {
   const requestPasswordReset = useAuthStore((s) => s.requestPasswordReset);
 
   const [role, setRole] = useState<Role>(showAdminTab ? "admin" : "customer");
-  const [customerMode, setCustomerMode] = useState<"signin" | "signup">("signin");
+  // /login?mode=signup opens straight on customer sign-up (the header's "عميل جديد" icon).
+  const modeParam = searchParams.get("mode") === "signup" ? "signup" : "signin";
+  const [customerMode, setCustomerMode] = useState<"signin" | "signup">(modeParam);
+  const [seenModeParam, setSeenModeParam] = useState(modeParam);
+  if (modeParam !== seenModeParam) {
+    setSeenModeParam(modeParam);
+    setCustomerMode(modeParam);
+    setRole("customer");
+  }
   const [forgotMode, setForgotMode] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");

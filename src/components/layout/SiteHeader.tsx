@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { ChevronDown, Menu, X, CircleUser } from "lucide-react";
+import { ChevronDown, Menu, X, CircleUser, Store, UserPlus, LogIn } from "lucide-react";
 import HorizontalLogo from "../HorizontalLogo";
 import Button from "../ui/Button";
 import { useCategoriesStore } from "../../store/categoriesStore";
@@ -75,6 +75,10 @@ function CategoriesMenu() {
   );
 }
 
+const MOBILE_ICON_LINK =
+  "flex flex-col items-center gap-0.5 rounded-xl px-1 py-1 text-deep-green transition-colors active:bg-warm-beige/60";
+const MOBILE_ICON_LABEL = "whitespace-nowrap text-[0.625rem] font-semibold leading-tight text-ink";
+
 export default function SiteHeader() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const role = useAuthStore((s) => s.role);
@@ -130,14 +134,34 @@ export default function SiteHeader() {
           </Link>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setMobileOpen((o) => !o)}
-          aria-label="القائمة"
-          className="flex h-10 w-10 items-center justify-center rounded-full text-ink md:hidden"
-        >
-          {mobileOpen ? <X size={22} /> : <Menu size={22} />}
-        </button>
+        {/* Phones: quick icons for the three main actions, next to the menu button. */}
+        <div className="flex items-center gap-1.5 md:hidden">
+          <Link to="/join" className={MOBILE_ICON_LINK}>
+            <Store size={19} strokeWidth={1.8} />
+            <span className={MOBILE_ICON_LABEL}>مشروع جديد</span>
+          </Link>
+          {role !== "customer" && (
+            <Link to="/login?mode=signup" className={MOBILE_ICON_LINK}>
+              <UserPlus size={19} strokeWidth={1.8} />
+              <span className={MOBILE_ICON_LABEL}>عميل جديد</span>
+            </Link>
+          )}
+          <Link to={role === "customer" ? "/account" : "/login"} className={`${MOBILE_ICON_LINK} relative`}>
+            {role === "customer" ? <CircleUser size={19} strokeWidth={1.8} /> : <LogIn size={19} strokeWidth={1.8} />}
+            <span className={MOBILE_ICON_LABEL}>{role === "customer" ? "حسابي" : "دخول"}</span>
+            {role === "customer" && hasUnseenReply && (
+              <span className="absolute top-0.5 end-2 h-2 w-2 rounded-full bg-terracotta" aria-label="رد جديد" />
+            )}
+          </Link>
+          <button
+            type="button"
+            onClick={() => setMobileOpen((o) => !o)}
+            aria-label="القائمة"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-ink"
+          >
+            {mobileOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
+        </div>
       </div>
 
       {mobileOpen && (
