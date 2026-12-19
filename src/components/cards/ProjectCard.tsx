@@ -12,9 +12,19 @@ import SafeImage from "../ui/SafeImage";
 
 /** Small card for horizontal rows on phones (below 768px): a square image a
  * little larger than the category tiles, with the name, city and rating. */
-function CompactProjectCard({ project, average, count }: { project: Project; average: number; count: number }) {
+function CompactProjectCard({
+  project,
+  average,
+  count,
+  className,
+}: {
+  project: Project;
+  average: number;
+  count: number;
+  className: string;
+}) {
   return (
-    <Link to={`/shop/${project.slug}`} className="block w-24 shrink-0 text-start md:hidden">
+    <Link to={`/shop/${project.slug}`} className={`block text-start md:hidden ${className}`}>
       <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-warm-beige shadow-card">
         <SafeImage
           src={project.coverImage || project.logoImage}
@@ -48,11 +58,14 @@ export default function ProjectCard({
   project,
   className = "w-56 shrink-0",
   compactOnMobile = false,
+  compactClassName = "w-24 shrink-0",
 }: {
   project: Project;
   className?: string;
   /** Horizontal rows: show the small card on phones, the full card from 768px. */
   compactOnMobile?: boolean;
+  /** Size of the small phone card: fixed 96px in rows, "w-full" in grids. */
+  compactClassName?: string;
 }) {
   const categoryLabel = useCategoriesStore((s) => s.categories.find((c) => c.id === project.category)?.label);
   const { average, count } = useReviewsStore((s) => s.projectRatings[project.id] ?? ZERO_RATING);
@@ -102,7 +115,7 @@ export default function ProjectCard({
   if (!compactOnMobile) return fullCard;
   return (
     <>
-      <CompactProjectCard project={project} average={average} count={count} />
+      <CompactProjectCard project={project} average={average} count={count} className={compactClassName} />
       {fullCard}
     </>
   );

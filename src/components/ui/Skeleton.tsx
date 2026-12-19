@@ -19,16 +19,18 @@ export function ProductCardSkeleton({ className = "" }: { className?: string }) 
 export function ProjectCardSkeleton({
   className = "w-56 shrink-0",
   compactOnMobile = false,
+  compactClassName = "w-24 shrink-0",
 }: {
   className?: string;
   compactOnMobile?: boolean;
+  compactClassName?: string;
 }) {
   return (
     <>
       {compactOnMobile && (
-        <div className="w-24 shrink-0 md:hidden">
+        <div className={`md:hidden ${compactClassName}`}>
           <Skeleton className="aspect-square w-full rounded-2xl" />
-          <Skeleton className="mt-2 h-3 w-20 rounded-full" />
+          <Skeleton className="mt-2 h-3 w-4/5 rounded-full" />
           <Skeleton className="mt-1.5 h-2.5 w-12 rounded-full" />
         </div>
       )}
@@ -57,7 +59,7 @@ export function ReviewCardSkeleton() {
   return (
     <div className="w-72 shrink-0 rounded-2xl border border-line bg-white p-4">
       <Skeleton className="h-4 w-24 rounded-full" />
-      <Skeleton className="mt-2 h-3 w-20 rounded-full" />
+      <Skeleton className="mt-2 h-3 w-4/5 rounded-full" />
       <Skeleton className="mt-3 h-3 w-full rounded-full" />
       <Skeleton className="mt-2 h-3 w-2/3 rounded-full" />
     </div>

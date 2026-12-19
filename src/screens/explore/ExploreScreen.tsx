@@ -331,15 +331,15 @@ export default function ExploreScreen() {
         <>
           <p className="text-body-sm text-ink-muted" aria-live="polite">جارٍ تحميل النتائج...</p>
           {mode === "products" ? (
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
+            <div className="grid grid-cols-3 gap-3 md:grid-cols-4 md:gap-4">
               {Array.from({ length: 8 }, (_, i) => (
                 <ProductCardSkeleton key={i} />
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
+            <div className="grid grid-cols-3 gap-3 md:gap-4">
               {Array.from({ length: 6 }, (_, i) => (
-                <ProjectCardSkeleton key={i} className="w-full" />
+                <ProjectCardSkeleton key={i} className="w-full" compactOnMobile compactClassName="w-full" />
               ))}
             </div>
           )}
@@ -352,15 +352,15 @@ export default function ExploreScreen() {
           {resultCount === 0 ? (
             <EmptyState icon={<Search size={26} />} title="لا توجد نتائج" body="جرّب تغيير كلمات البحث أو الفلاتر." />
           ) : mode === "products" ? (
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
+            <div className="grid grid-cols-3 gap-3 md:grid-cols-4 md:gap-4">
               {resultsProducts.map((p) => (
                 <ProductCard key={p.id} product={p} />
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
+            <div className="grid grid-cols-3 gap-3 md:gap-4">
               {resultsProjects.map((p) => (
-                <ProjectCard key={p.id} project={p} className="w-full" />
+                <ProjectCard key={p.id} project={p} className="w-full" compactOnMobile compactClassName="w-full" />
               ))}
             </div>
           )}
