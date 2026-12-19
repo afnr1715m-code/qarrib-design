@@ -60,7 +60,7 @@ function MyReviewRow({
         className="flex w-full flex-col gap-1 rounded-2xl border border-line bg-white px-4 py-3 text-start transition-colors hover:border-primary-green"
       >
         <span className="flex w-full items-center justify-between gap-2">
-          <span className="text-body-sm truncate font-semibold text-ink">{review.targetName}</span>
+          <span className="text-body-sm truncate font-semibold text-ink">{review.targetName || (review.kind === "project" ? "متجر غير متاح حاليًا" : "منتج غير متاح حاليًا")}</span>
           <span className="flex shrink-0 items-center gap-1.5">
             <StarRating value={review.rating} size={12} />
             <ChevronDown size={16} className="text-ink-muted" />
@@ -85,9 +85,15 @@ function MyReviewRow({
   return (
     <div className="flex flex-col gap-2 rounded-2xl border border-line bg-white p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Link to={review.href} className="text-body-sm font-semibold text-ink hover:text-deep-green">
-          {review.targetName}
-        </Link>
+        {review.href !== "#" ? (
+          <Link to={review.href} className="text-body-sm font-semibold text-ink hover:text-deep-green">
+            {review.targetName}
+          </Link>
+        ) : (
+          <span className="text-body-sm font-semibold text-ink-muted">
+            {review.targetName || (review.kind === "project" ? "متجر غير متاح حاليًا" : "منتج غير متاح حاليًا")}
+          </span>
+        )}
         <span className="flex items-center gap-1.5">
           {!editing && <StarRating value={review.rating} />}
           {!editing && (
@@ -203,8 +209,28 @@ export default function AccountScreen() {
   const [visibleReviews, setVisibleReviews] = useState(REVIEWS_PAGE_SIZE);
   const newReplyCount = useMemo(() => myReviews.filter((r) => unseenAtOpen.has(r.id)).length, [myReviews, unseenAtOpen]);
   const projectReviewCount = useMemo(() => myReviews.filter((r) => r.kind === "project").length, [myReviews]);
+  // The shop/product name sometimes comes back empty from the reviews query
+  // (the embedded project isn't returned), which left the card without a
+  // title. Fill it from the already-loaded catalog by id instead.
+  const namedReviews = useMemo(
+    () =>
+      myReviews.map((r) => {
+        if (r.targetName && r.href !== "#") return r;
+        if (r.kind === "project") {
+          const project = projects.find((p) => p.id === r.targetId);
+          return project ? { ...r, targetName: r.targetName || project.name, href: `/shop/${project.slug}` } : r;
+        }
+        const product = products.find((p) => p.id === r.targetId);
+        const project = product ? projects.find((p) => p.id === product.projectId) : undefined;
+        return product
+          ? { ...r, targetName: r.targetName || product.name, href: project ? `/shop/${project.slug}/product/${product.id}` : r.href }
+          : r;
+      }),
+    [myReviews, projects, products]
+  );
+
   const filteredReviews = useMemo(() => {
-    const list = myReviews.filter((r) =>
+    const list = namedReviews.filter((r) =>
       reviewFilter === "all"
         ? true
         : reviewFilter === "new-reply"
@@ -213,7 +239,7 @@ export default function AccountScreen() {
     );
     // Stable sort: unread replies first, otherwise keep the newest-first order.
     return [...list].sort((a, b) => Number(unseenAtOpen.has(b.id)) - Number(unseenAtOpen.has(a.id)));
-  }, [myReviews, reviewFilter, unseenAtOpen]);
+  }, [namedReviews, reviewFilter, unseenAtOpen]);
 
   const favoriteProjects = useMemo(
     () => projects.filter((p) => favoriteProjectIds.includes(p.id) && p.status === "accepted"),
