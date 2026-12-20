@@ -11,6 +11,11 @@ export function siteUrl(): string {
   return configured || window.location.origin;
 }
 
+/** "qarrib.lumen.com.sa" — for showing the address to people (no https://). */
+export function siteHost(): string {
+  return siteUrl().replace(/^https?:\/\//, "");
+}
+
 function absolute(url: string): string {
   if (!url) return `${siteUrl()}${DEFAULT_IMAGE_PATH}`;
   if (/^https?:\/\//.test(url)) return url;

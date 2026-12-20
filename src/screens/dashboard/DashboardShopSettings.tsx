@@ -6,6 +6,7 @@ import { slugify } from "../../lib/slug";
 import { isValidSaudiPhone, normalizeSaudiPhone, toWesternDigits, PHONE_ERROR_MESSAGE } from "../../lib/phone";
 import Button from "../../components/ui/Button";
 import InitialsAvatar from "../../components/ui/InitialsAvatar";
+import { siteHost } from "../../hooks/useSeo";
 
 function readAsDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -108,7 +109,7 @@ export default function DashboardShopSettings() {
         <label className="block">
           <span className="text-body-sm font-semibold text-ink">رابط المتجر</span>
           <div className="mt-1.5 flex items-center gap-1 rounded-xl border border-line bg-white px-3.5 py-2.5">
-            <span className="text-caption text-ink-muted" dir="ltr">qarrib.sa/shop/</span>
+            <span className="text-caption shrink-0 text-ink-muted" dir="ltr">{siteHost()}/shop/</span>
             <input value={slug} onChange={(e) => setSlug(e.target.value)} dir="ltr" className="text-body-sm w-full bg-transparent text-ink outline-none" />
           </div>
         </label>

@@ -7,6 +7,7 @@ import { useProductsStore } from "../../store/productsStore";
 import { arNum } from "../../lib/numerals";
 import Button from "../../components/ui/Button";
 import EmptyState from "../../components/ui/EmptyState";
+import { siteUrl } from "../../hooks/useSeo";
 
 const STATUS_SCREENS = {
   pending: {
@@ -59,7 +60,7 @@ export default function DashboardHome() {
     );
   }
 
-  const shopUrl = `${window.location.origin}/shop/${project.slug}`;
+  const shopUrl = `${siteUrl()}/shop/${project.slug}`;
   const topProducts = [...products].sort((a, b) => b.viewCount - a.viewCount).slice(0, 5);
 
   return (

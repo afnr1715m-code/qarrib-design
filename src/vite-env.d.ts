@@ -3,7 +3,7 @@
 interface ImportMetaEnv {
   readonly VITE_SUPABASE_URL: string;
   readonly VITE_SUPABASE_ANON_KEY: string;
-  /** The official public address, e.g. https://qarrib.sa — used for canonical
+  /** The official public address, e.g. https://qarrib.lumen.com.sa — used for canonical
    * URLs, Open Graph and the sitemap. Falls back to the current origin. */
   readonly VITE_SITE_URL?: string;
 }

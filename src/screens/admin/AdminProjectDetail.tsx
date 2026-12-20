@@ -12,6 +12,7 @@ import Badge from "../../components/ui/Badge";
 import Button from "../../components/ui/Button";
 import BackLink from "../../components/ui/BackLink";
 import NotFoundScreen from "../NotFoundScreen";
+import { siteHost } from "../../hooks/useSeo";
 
 export default function AdminProjectDetail() {
   const { id } = useParams<{ id: string }>();
@@ -81,7 +82,7 @@ export default function AdminProjectDetail() {
           <Mail size={13} /> {project.ownerEmail}
         </p>
         <p className="text-caption flex items-center gap-1.5 text-ink-muted">
-          <MapPin size={13} /> رابط المتجر: qarrib.sa/shop/{project.slug}
+          <MapPin size={13} /> رابط المتجر: <span dir="ltr">{siteHost()}/shop/{project.slug}</span>
         </p>
         {project.maroofNumber && (
           <p className="text-caption flex items-center gap-1.5 font-semibold text-deep-green">

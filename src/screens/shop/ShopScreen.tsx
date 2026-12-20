@@ -103,7 +103,7 @@ export default function ShopScreen() {
   if (!project && !ready) return <PageSkeleton />;
   if (!project || project.status !== "accepted") return <NotFoundScreen />;
 
-  const shopUrl = typeof window !== "undefined" ? window.location.href : `https://qarrib.sa/shop/${project.slug}`;
+  const shopUrl = typeof window !== "undefined" ? window.location.href : `${siteUrl()}/shop/${project.slug}`;
   const waLink = buildWhatsAppLink(project.social.whatsappNumber, shopInquiryMessage(project.name, shopUrl));
 
   function handleWhatsAppClick() {
