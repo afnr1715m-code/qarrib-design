@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { Heart, LogOut, Store, MessageCircle, Star, ChevronDown } from "lucide-react";
+import { Heart, LogOut, Store, MessageCircle, Star, ChevronDown, Settings } from "lucide-react";
 import { useAuthStore } from "../../store/authStore";
 import { useCustomersStore } from "../../store/customersStore";
 import { useProjectsStore } from "../../store/projectsStore";
@@ -311,16 +311,21 @@ export default function AccountScreen() {
           <h1 className="text-h1 text-ink">{displayName ? `أهلًا، ${displayName}` : "أهلًا بك"} 👋</h1>
           <p className="text-body-sm text-ink-muted">هذا حسابك ومفضّلتك على قَرِّب.</p>
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            logout();
-            navigate("/");
-          }}
-          className="text-body-sm flex items-center gap-1.5 font-semibold text-terracotta"
-        >
-          <LogOut size={15} /> تسجيل الخروج
-        </button>
+        <div className="flex items-center gap-4">
+          <Link to="/account/settings" className="text-body-sm flex items-center gap-1.5 font-semibold text-deep-green">
+            <Settings size={15} /> إعدادات الحساب
+          </Link>
+          <button
+            type="button"
+            onClick={() => {
+              logout();
+              navigate("/");
+            }}
+            className="text-body-sm flex items-center gap-1.5 font-semibold text-terracotta"
+          >
+            <LogOut size={15} /> تسجيل الخروج
+          </button>
+        </div>
       </div>
 
       <div className="flex flex-col gap-10">

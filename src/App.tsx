@@ -27,6 +27,7 @@ const FaqScreen = lazyWithReload(() => import("./screens/info/FaqScreen"));
 const ContactScreen = lazyWithReload(() => import("./screens/info/ContactScreen"));
 const ReportAbuseScreen = lazyWithReload(() => import("./screens/info/ReportAbuseScreen"));
 const AccountScreen = lazyWithReload(() => import("./screens/account/AccountScreen"));
+const AccountSettingsScreen = lazyWithReload(() => import("./screens/account/AccountSettingsScreen"));
 
 const DashboardHome = lazyWithReload(() => import("./screens/dashboard/DashboardHome"));
 const DashboardProducts = lazyWithReload(() => import("./screens/dashboard/DashboardProducts"));
@@ -34,6 +35,7 @@ const DashboardProductForm = lazyWithReload(() => import("./screens/dashboard/Da
 const DashboardReviews = lazyWithReload(() => import("./screens/dashboard/DashboardReviews"));
 const DashboardShopSettings = lazyWithReload(() => import("./screens/dashboard/DashboardShopSettings"));
 const DashboardStats = lazyWithReload(() => import("./screens/dashboard/DashboardStats"));
+const DashboardAccountSettings = lazyWithReload(() => import("./screens/dashboard/DashboardAccountSettings"));
 
 const AdminOverview = lazyWithReload(() => import("./screens/admin/AdminOverview"));
 const AdminProjects = lazyWithReload(() => import("./screens/admin/AdminProjects"));
@@ -76,6 +78,7 @@ export default function App() {
           <Route path="contact" element={<ContactScreen />} />
           <Route path="report" element={<ReportAbuseScreen />} />
           <Route path="account" element={<AccountScreen />} />
+          <Route path="account/settings" element={<AccountSettingsScreen />} />
           <Route path="*" element={<NotFoundScreen />} />
         </Route>
 
@@ -87,6 +90,7 @@ export default function App() {
           <Route path="reviews" element={<DashboardReviews />} />
           <Route path="shop" element={<DashboardShopSettings />} />
           <Route path="stats" element={<DashboardStats />} />
+          <Route path="account" element={<DashboardAccountSettings />} />
         </Route>
 
         <Route path="admin" element={<AdminLayout />}>

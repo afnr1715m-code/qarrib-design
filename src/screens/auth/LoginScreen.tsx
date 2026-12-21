@@ -230,6 +230,11 @@ export default function LoginScreen() {
         <Icon size={26} />
       </span>
       <div className="text-center">
+        {searchParams.get("email-changed") === "1" && (
+          <p role="status" className="text-caption mb-3 rounded-xl bg-light-sage/40 px-3 py-2 font-semibold text-deep-green">
+            تم تأكيد بريدك الإلكتروني الجديد ✓ إذا طُلب منك، سجّل الدخول بالبريد الجديد.
+          </p>
+        )}
         <h1 className="text-h1 text-ink">{isCustomerSignup ? "إنشاء حساب" : "تسجيل الدخول"}</h1>
         <p className="text-body-sm mt-1 text-ink-muted">
           {role === "customer"

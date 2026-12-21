@@ -50,6 +50,13 @@ interface AuthState {
    * reset-password link (via detectSessionInUrl) — called only from
    * ResetPasswordScreen, never during a normal logged-in session. */
   updatePassword: (newPassword: string) => Promise<void>;
+  /** In-account password change: re-checks the current password first, so a
+   * session left open on a shared device can't be used to lock the owner out. */
+  changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
+  /** Starts Supabase's email-change flow: confirmation links are emailed
+   * (to the new address, and to the old one when "Secure email change" is on);
+   * the email only changes once they are opened. */
+  changeEmail: (newEmail: string, currentPassword: string) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -201,6 +208,27 @@ export const useAuthStore = create<AuthState>()((set) => ({
 
   updatePassword: async (newPassword) => {
     const { error } = await supabase.auth.updateUser({ password: newPassword });
+    if (error) throw error;
+  },
+
+  changePassword: async (currentPassword, newPassword) => {
+    const email = (await supabase.auth.getUser()).data.user?.email;
+    if (!email) throw new Error("not_signed_in");
+    const { error: checkError } = await supabase.auth.signInWithPassword({ email, password: currentPassword });
+    if (checkError) throw new Error("wrong_current_password");
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    if (error) throw error;
+  },
+
+  changeEmail: async (newEmail, currentPassword) => {
+    const email = (await supabase.auth.getUser()).data.user?.email;
+    if (!email) throw new Error("not_signed_in");
+    const { error: checkError } = await supabase.auth.signInWithPassword({ email, password: currentPassword });
+    if (checkError) throw new Error("wrong_current_password");
+    const { error } = await supabase.auth.updateUser(
+      { email: newEmail },
+      { emailRedirectTo: `${window.location.origin}/login?email-changed=1` }
+    );
     if (error) throw error;
   },
 

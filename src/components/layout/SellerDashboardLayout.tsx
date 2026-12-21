@@ -1,4 +1,4 @@
-import { Home, Package, Store, BarChart3, Star, Flag } from "lucide-react";
+import { Home, Package, Store, BarChart3, Star, Flag, UserCog } from "lucide-react";
 import DashboardShell from "./DashboardShell";
 import { useAuthStore } from "../../store/authStore";
 import { PageSkeleton } from "../ui/Skeleton";
@@ -10,6 +10,7 @@ const NAV_ITEMS = [
   { to: "/dashboard/reviews", label: "التقييمات", icon: Star },
   { to: "/dashboard/shop", label: "إعدادات المتجر", icon: Store },
   { to: "/dashboard/stats", label: "الإحصائيات", icon: BarChart3 },
+  { to: "/dashboard/account", label: "إعدادات الحساب", icon: UserCog },
   { to: "/report", label: "الإبلاغ عن مشكلة", icon: Flag },
 ];
 
