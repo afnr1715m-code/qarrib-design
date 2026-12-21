@@ -336,7 +336,7 @@ export default function JoinWizardScreen() {
                 type={showPassword ? "text" : "password"}
                 autoComplete="new-password"
                 aria-invalid={!!showError("password", errors1.password)}
-                className={`${inputClass(!!showError("password", errors1.password))} pe-11`}
+                className={`${inputClass(!!showError("password", errors1.password))} pl-11`}
               />
               <button
                 type="button"

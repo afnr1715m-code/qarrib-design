@@ -9,9 +9,13 @@ const INPUT =
   "text-body-sm mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 outline-none focus:border-primary-green";
 
 function errorMessage(err: unknown): string {
+  console.error("Account settings error:", err);
   const reason =
     typeof err === "object" && err !== null && "message" in err ? String((err as { message: unknown }).message) : String(err);
   if (reason === "wrong_current_password") return "كلمة المرور الحالية غير صحيحة.";
+  if (/not authorized|error sending|sending .*email|smtp|email.*(provider|service)/i.test(reason)) {
+    return "تعذّر إرسال رسالة التأكيد إلى البريد الجديد حاليًا. حاول لاحقًا، أو تواصل معنا إذا تكرر ذلك.";
+  }
   if (/same.*password|different from the old/i.test(reason)) return "كلمة المرور الجديدة نفس الحالية، اختر كلمة مختلفة.";
   if (/already.*(registered|exists)|email.*taken/i.test(reason)) return "هذا البريد مستخدم في حساب آخر.";
   if (/rate limit|too many|security purposes/i.test(reason)) return "طلبات كثيرة خلال وقت قصير. انتظر دقيقة ثم حاول مرة أخرى.";
@@ -41,7 +45,7 @@ function PasswordInput({
         type={show ? "text" : "password"}
         dir="ltr"
         autoComplete={autoComplete}
-        className={`${INPUT} pe-11`}
+        className={`${INPUT} pl-11`}
       />
       <button
         type="button"
