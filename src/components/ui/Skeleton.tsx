@@ -19,7 +19,7 @@ export function ProductCardSkeleton({ className = "" }: { className?: string }) 
 export function ProjectCardSkeleton({
   className = "w-56 shrink-0",
   compactOnMobile = false,
-  compactClassName = "w-24 shrink-0",
+  compactClassName = "w-[calc((100vw-3.5rem)/3)] shrink-0",
 }: {
   className?: string;
   compactOnMobile?: boolean;

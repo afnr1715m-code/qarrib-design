@@ -136,7 +136,7 @@ export default function HomeScreen() {
         {featured.length > 0 && (
           <section>
             <SectionHeader title="مشاريع مميزة" onSeeAll={() => navigate("/explore?mode=projects&sort=featured")} />
-            <div className="scrollbar-none mt-4 flex gap-4 overflow-x-auto pb-1">
+            <div className="scrollbar-none mt-4 flex gap-3 overflow-x-auto pb-1 md:gap-4">
               {featured.map((p) => (
                 <ProjectCard key={p.id} project={p} compactOnMobile />
               ))}
@@ -147,7 +147,7 @@ export default function HomeScreen() {
         {selectedCity && nearYou.length > 0 && (
           <section>
             <SectionHeader title="مشاريع بالقرب منك" subtitle={`في ${selectedCity}`} />
-            <div className="scrollbar-none mt-4 flex gap-4 overflow-x-auto pb-1">
+            <div className="scrollbar-none mt-4 flex gap-3 overflow-x-auto pb-1 md:gap-4">
               {nearYou.map((p) => (
                 <ProjectCard key={p.id} project={p} compactOnMobile />
               ))}
@@ -159,7 +159,7 @@ export default function HomeScreen() {
 
         <section>
           <SectionHeader title="انضمت حديثًا" onSeeAll={() => navigate("/explore?mode=projects&sort=newest")} />
-          <div className="scrollbar-none mt-4 flex gap-4 overflow-x-auto pb-1">
+          <div className="scrollbar-none mt-4 flex gap-3 overflow-x-auto pb-1 md:gap-4">
             {ready
               ? newlyJoined.map((p) => <ProjectCard key={p.id} project={p} compactOnMobile />)
               : !failed && Array.from({ length: 4 }, (_, i) => <ProjectCardSkeleton key={i} compactOnMobile />)}

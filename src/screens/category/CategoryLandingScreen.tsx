@@ -105,7 +105,7 @@ export default function CategoryLandingScreen() {
           {failed ? (
             <ErrorState onRetry={retry} />
           ) : !ready ? (
-            <div className="scrollbar-none mt-4 flex gap-4 overflow-x-auto pb-1">
+            <div className="scrollbar-none mt-4 flex gap-3 overflow-x-auto pb-1 md:gap-4">
               {Array.from({ length: 3 }, (_, i) => (
                 <ProjectCardSkeleton key={i} compactOnMobile />
               ))}
@@ -115,7 +115,7 @@ export default function CategoryLandingScreen() {
               <EmptyState icon={<Search size={24} />} title="لا توجد مشاريع بعد في هذه الفئة" />
             </div>
           ) : (
-            <div className="scrollbar-none mt-4 flex gap-4 overflow-x-auto pb-1">
+            <div className="scrollbar-none mt-4 flex gap-3 overflow-x-auto pb-1 md:gap-4">
               {categoryProjects.map((p) => (
                 <ProjectCard key={p.id} project={p} compactOnMobile />
               ))}

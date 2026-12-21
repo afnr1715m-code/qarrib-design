@@ -33,7 +33,7 @@ function CompactProjectCard({
           loading="lazy"
           decoding="async"
         />
-        <FavoriteButton type="project" id={project.id} className="absolute top-1 end-1 h-6 w-6" size={11} />
+        <FavoriteButton type="project" id={project.id} className="absolute top-2 end-2 h-7 w-7" size={13} />
       </div>
       <div className="mt-1.5 flex items-center gap-1">
         <p className="text-caption truncate font-semibold text-ink">{project.name}</p>
@@ -58,13 +58,13 @@ export default function ProjectCard({
   project,
   className = "w-56 shrink-0",
   compactOnMobile = false,
-  compactClassName = "w-24 shrink-0",
+  compactClassName = "w-[calc((100vw-3.5rem)/3)] shrink-0",
 }: {
   project: Project;
   className?: string;
   /** Horizontal rows: show the small card on phones, the full card from 768px. */
   compactOnMobile?: boolean;
-  /** Size of the small phone card: fixed 96px in rows, "w-full" in grids. */
+  /** Size of the small phone card: a third of the phone width in rows (same as the 3-column product grids), "w-full" in grids. */
   compactClassName?: string;
 }) {
   const categoryLabel = useCategoriesStore((s) => s.categories.find((c) => c.id === project.category)?.label);
