@@ -9,6 +9,28 @@ import useSeo from "../../hooks/useSeo";
 
 type Role = "customer" | "seller" | "admin";
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/** A specific Arabic message for a malformed email, or "" when it looks fine. */
+function emailProblem(raw: string): string {
+  const value = raw.trim();
+  if (!value) return "";
+  if (!value.includes("@")) return "البريد الإلكتروني ناقص علامة @ — مثال: name@gmail.com";
+  if (/\s/.test(value)) return "البريد الإلكتروني فيه مسافة، احذفها.";
+  if (!EMAIL_PATTERN.test(value)) return "البريد الإلكتروني غير مكتمل — مثال: name@gmail.com";
+  return "";
+}
+
+/** Turns a Supabase auth error into a clear Arabic message. */
+function authErrorMessage(err: unknown, fallback: string): string {
+  const reason =
+    typeof err === "object" && err !== null && "message" in err ? String((err as { message: unknown }).message) : String(err);
+  if (/rate limit|too many|security purposes/i.test(reason)) return "طلبات كثيرة خلال وقت قصير. انتظر دقيقة ثم حاول مرة أخرى.";
+  if (/failed to fetch|network|load failed/i.test(reason)) return "تعذّر الاتصال بالخادم. تحقق من اتصالك بالإنترنت ثم حاول مرة أخرى.";
+  if (/invalid.*email|email.*invalid|unable to validate email/i.test(reason)) return "البريد الإلكتروني غير صحيح. تأكد من كتابته بالشكل الصحيح.";
+  return fallback;
+}
+
 const ROLE_ICON = { customer: Heart, seller: Store, admin: ShieldCheck } as const;
 
 export default function LoginScreen() {
@@ -44,19 +66,29 @@ export default function LoginScreen() {
 
   async function handleForgotSubmit() {
     if (!email.trim() || submitting) return;
+    const problem = emailProblem(email);
+    if (problem) {
+      setError(problem);
+      return;
+    }
     setError("");
     setSubmitting(true);
     try {
       await requestPasswordReset(email.trim());
       setResetSent(true);
-    } catch {
-      setError("حدث خطأ أثناء إرسال رابط إعادة التعيين، حاول مرة أخرى.");
+    } catch (err) {
+      setError(authErrorMessage(err, "حدث خطأ أثناء إرسال رابط إعادة التعيين، حاول مرة أخرى."));
     } finally {
       setSubmitting(false);
     }
   }
 
   async function handleSubmit() {
+    const problem = emailProblem(email);
+    if (problem) {
+      setError(problem);
+      return;
+    }
     setError("");
     setSubmitting(true);
     try {
@@ -85,7 +117,13 @@ export default function LoginScreen() {
       if (isCustomerSignup && /already registered|already exists/i.test(reason)) {
         setError("هذا البريد الإلكتروني مسجّل من قبل. جرّب تسجيل الدخول بدل إنشاء حساب جديد.");
       } else {
-        setError(isCustomerSignup ? "حدث خطأ أثناء إنشاء الحساب، حاول مرة أخرى." : "البريد الإلكتروني أو كلمة المرور غير صحيحة.");
+        setError(
+          /invalid login credentials/i.test(reason)
+            ? "البريد الإلكتروني أو كلمة المرور غير صحيحة."
+            : /email not confirmed/i.test(reason)
+              ? "لم يتم تأكيد بريدك الإلكتروني بعد. افتح رسالة التأكيد في بريدك ثم سجّل الدخول."
+              : authErrorMessage(err, isCustomerSignup ? "حدث خطأ أثناء إنشاء الحساب، حاول مرة أخرى." : "البريد الإلكتروني أو كلمة المرور غير صحيحة.")
+        );
       }
     } finally {
       setSubmitting(false);
