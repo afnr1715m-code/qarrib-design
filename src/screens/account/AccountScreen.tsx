@@ -331,9 +331,9 @@ export default function AccountScreen() {
               <EmptyState icon={<Store size={24} />} title="ما عندك مشاريع مفضّلة بعد" body="اضغط على القلب في أي متجر لحفظه هنا." />
             </div>
           ) : (
-            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
+            <div className="mt-4 grid grid-cols-3 gap-3 md:gap-4">
               {favoriteProjects.map((p) => (
-                <ProjectCard key={p.id} project={p} className="w-full" />
+                <ProjectCard key={p.id} project={p} className="w-full" compactOnMobile compactClassName="w-full" />
               ))}
             </div>
           )}
@@ -373,7 +373,7 @@ export default function AccountScreen() {
               <EmptyState icon={<Heart size={24} />} title="ما عندك منتجات مفضّلة بعد" body="اضغط على القلب في أي منتج لحفظه هنا." />
             </div>
           ) : (
-            <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
+            <div className="mt-4 grid grid-cols-3 gap-3 md:grid-cols-4 md:gap-4">
               {favoriteProducts.map((p) => (
                 <ProductCard key={p.id} product={p} />
               ))}
