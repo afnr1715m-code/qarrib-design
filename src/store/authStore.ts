@@ -32,6 +32,9 @@ interface AuthState {
     password: string;
     displayName: string;
     phone: string;
+    /** The join form's project, kept on the account until it can be created
+     * (see createPendingProject) — needed when email confirmation is on. */
+    pendingProject?: PendingProject;
   }) => Promise<{ needsEmailConfirmation: boolean; userId: string }>;
   signIn: (email: string, password: string) => Promise<void>;
   /** Called right after a freshly-signed-up seller's project is inserted —
@@ -58,6 +61,44 @@ interface AuthState {
    * the email only changes once they are opened. */
   changeEmail: (newEmail: string, currentPassword: string) => Promise<void>;
   logout: () => Promise<void>;
+}
+
+/** What the join form collects for the project, saved in the new account's
+ * metadata at signup. When Supabase requires email confirmation there is no
+ * session yet, so the project can't be inserted at signup time; it's created
+ * on the seller's first sign-in after confirming instead. */
+export type PendingProject = Parameters<ReturnType<typeof useProjectsStore.getState>["addProject"]>[1];
+
+// signUp/signIn and the onAuthStateChange listener can both reach this at
+// the same moment; share one in-flight attempt so the project is never
+// inserted twice.
+let pendingCreation: Promise<string | null> | null = null;
+
+function createPendingProject(userId: string): Promise<string | null> {
+  if (!pendingCreation) {
+    pendingCreation = createPendingProjectOnce(userId).finally(() => {
+      pendingCreation = null;
+    });
+  }
+  return pendingCreation;
+}
+
+async function createPendingProjectOnce(userId: string): Promise<string | null> {
+  // Another tab/listener may have created it in the meantime.
+  const { data: existing } = await supabase.from("projects").select("id").eq("owner_id", userId).limit(1).maybeSingle();
+  if (existing?.id) return existing.id;
+  const { data } = await supabase.auth.getUser();
+  const pending = data.user?.user_metadata?.pending_project as PendingProject | undefined;
+  if (!pending || data.user?.id !== userId) return null;
+  try {
+    const projectId = await useProjectsStore.getState().addProject(userId, pending);
+    // Clear it so a later sign-in can never create a second project.
+    await supabase.auth.updateUser({ data: { pending_project: null } });
+    return projectId;
+  } catch (err) {
+    console.error("Creating the project saved at signup failed:", err);
+    return null;
+  }
 }
 
 async function loadProfileAndProject(
@@ -99,6 +140,9 @@ async function loadProfileAndProject(
       .limit(1)
       .maybeSingle();
     currentProjectId = projectRow?.id ?? null;
+    // Signed up while email confirmation was required: create the project
+    // from the join form now that a confirmed session exists.
+    if (!currentProjectId) currentProjectId = await createPendingProject(userId);
   }
 
   // The global projects/products lists may have been fetched before this
@@ -152,11 +196,14 @@ export const useAuthStore = create<AuthState>()((set) => ({
     });
   },
 
-  signUpSeller: async ({ email, password, displayName, phone }) => {
+  signUpSeller: async ({ email, password, displayName, phone, pendingProject }) => {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { role: "seller", display_name: displayName, phone } },
+      options: {
+        data: { role: "seller", display_name: displayName, phone, pending_project: pendingProject ?? null },
+        emailRedirectTo: `${window.location.origin}/login?confirmed=1`,
+      },
     });
     if (error) throw error;
     if (!data.user) throw new Error("signup_failed");

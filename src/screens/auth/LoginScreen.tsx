@@ -230,6 +230,11 @@ export default function LoginScreen() {
         <Icon size={26} />
       </span>
       <div className="text-center">
+        {searchParams.get("confirmed") === "1" && (
+          <p role="status" className="text-caption mb-3 rounded-xl bg-light-sage/40 px-3 py-2 font-semibold text-deep-green">
+            تم تأكيد بريدك الإلكتروني ✓ سجّل دخولك الآن لإكمال تسجيلك.
+          </p>
+        )}
         {searchParams.get("email-changed") === "1" && (
           <p role="status" className="text-caption mb-3 rounded-xl bg-light-sage/40 px-3 py-2 font-semibold text-deep-green">
             تم تأكيد بريدك الإلكتروني الجديد ✓ إذا طُلب منك، سجّل الدخول بالبريد الجديد.

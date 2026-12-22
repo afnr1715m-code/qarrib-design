@@ -156,19 +156,7 @@ export default function JoinWizardScreen() {
     setSubmitError("");
     setEmailTaken(false);
     try {
-      const { needsEmailConfirmation, userId } = await signUpSeller({
-        email: email.trim(),
-        password,
-        displayName: ownerName.trim(),
-        phone: normalizeSaudiPhone(ownerPhone) ?? ownerPhone.trim(),
-      });
-
-      if (needsEmailConfirmation) {
-        setStep(4);
-        return;
-      }
-
-      const projectId = await addProject(userId, {
+      const projectDraft = {
         slug: slugify(projectName) || "my-shop",
         name: projectName.trim(),
         logoImage: "",
@@ -181,7 +169,25 @@ export default function JoinWizardScreen() {
         ownerName: ownerName.trim(),
         ownerEmail: email.trim(),
         ownerPhone: normalizeSaudiPhone(ownerPhone) ?? ownerPhone.trim(),
+      };
+      const { needsEmailConfirmation, userId } = await signUpSeller({
+        email: email.trim(),
+        password,
+        displayName: ownerName.trim(),
+        phone: normalizeSaudiPhone(ownerPhone) ?? ownerPhone.trim(),
+        pendingProject: projectDraft,
       });
+
+      if (needsEmailConfirmation) {
+        // The project is created from projectDraft on the first sign-in after
+        // the email is confirmed (authStore.createPendingProject).
+        setStep(4);
+        return;
+      }
+
+      // Signed in straight away: signUpSeller has usually created the project
+      // from the saved draft already — only insert it here if it hasn't.
+      const projectId = useAuthStore.getState().currentProjectId ?? (await addProject(userId, projectDraft));
       setCurrentProjectId(projectId);
       setStep(3);
     } catch (err) {
