@@ -344,7 +344,7 @@ export default function JoinWizardScreen() {
                 aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
                 className="absolute inset-y-0 mt-1.5 flex items-center px-3.5 text-ink-muted end-0"
               >
-                {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                {showPassword ? <Eye size={17} /> : <EyeOff size={17} />}
               </button>
             </div>
           </Field>
