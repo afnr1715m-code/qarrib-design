@@ -1,6 +1,6 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { FolderKanban, Clock, Package, Eye, MousePointerClick, MapPin, Tags } from "lucide-react";
+import { FolderKanban, Clock, Package, Eye, MousePointerClick, MapPin, Tags, Users, Store, TrendingUp } from "lucide-react";
 import { useProjectsStore } from "../../store/projectsStore";
 import { useProductsStore } from "../../store/productsStore";
 import { useCategoriesStore } from "../../store/categoriesStore";
@@ -9,6 +9,35 @@ import { arNum } from "../../lib/numerals";
 import Badge from "../../components/ui/Badge";
 import { PROJECT_STATUS_LABEL } from "../../lib/projectStatus";
 import InitialsAvatar from "../../components/ui/InitialsAvatar";
+import Skeleton from "../../components/ui/Skeleton";
+import { supabase } from "../../lib/supabaseClient";
+
+interface GrowthCounts {
+  customers: number;
+  customersLast30: number;
+  sellers: number;
+  sellersLast30: number;
+}
+
+/** Registered accounts by role, all-time and last 30 days. Admins can read
+ * every profile (profiles_select_own_or_admin), so these are plain counts. */
+async function fetchGrowthCounts(): Promise<GrowthCounts> {
+  const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+  const count = async (role: "customer" | "seller", recent: boolean) => {
+    let q = supabase.from("profiles").select("id", { count: "exact", head: true }).eq("role", role);
+    if (recent) q = q.gte("created_at", since);
+    const { count: n, error } = await q;
+    if (error) throw error;
+    return n ?? 0;
+  };
+  const [customers, customersLast30, sellers, sellersLast30] = await Promise.all([
+    count("customer", false),
+    count("customer", true),
+    count("seller", false),
+    count("seller", true),
+  ]);
+  return { customers, customersLast30, sellers, sellersLast30 };
+}
 
 export default function AdminOverview() {
   const projects = useProjectsStore((s) => s.projects);
@@ -27,9 +56,58 @@ export default function AdminOverview() {
   }, [fetchProjects, fetchProducts]);
   const categoryLabel = (id: string) => categories.find((c) => c.id === id)?.label ?? id;
 
+  const [growth, setGrowth] = useState<GrowthCounts | null>(null);
+  const [growthError, setGrowthError] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    fetchGrowthCounts().then(
+      (g) => !cancelled && setGrowth(g),
+      () => !cancelled && setGrowthError(true)
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-h1 text-ink">نظرة عامة</h1>
+
+      <section className="rounded-2xl border border-line bg-white p-4 md:p-5">
+        <p className="text-body-sm mb-3 flex items-center gap-1.5 font-semibold text-ink">
+          <TrendingUp size={15} className="text-deep-green" /> نمو قَرِّب
+        </p>
+        {growthError ? (
+          <p className="text-body-sm text-terracotta">تعذّر تحميل الأعداد، حدّث الصفحة للمحاولة مرة أخرى.</p>
+        ) : (
+          <div className="grid grid-cols-2 gap-3">
+            {[
+              { icon: Users, label: "العملاء المسجّلون", total: growth?.customers, recent: growth?.customersLast30 },
+              { icon: Store, label: "الأسر وأصحاب المشاريع المسجّلون", total: growth?.sellers, recent: growth?.sellersLast30 },
+            ].map((g) => (
+              <div key={g.label} className="flex flex-col gap-1.5 rounded-xl bg-warm-cream p-3.5">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-deep-green">
+                  <g.icon size={16} />
+                </span>
+                {g.total === undefined ? (
+                  <>
+                    <Skeleton className="h-7 w-14 rounded-lg" />
+                    <Skeleton className="h-3 w-24 rounded-full" />
+                  </>
+                ) : (
+                  <>
+                    <p className="text-[1.75rem] font-bold leading-none text-deep-green">{arNum(g.total)}</p>
+                    <p className="text-caption text-ink-muted">{g.label}</p>
+                    <p className="text-caption font-semibold text-deep-green">
+                      {g.recent ? `${arNum(g.recent)} جدد خلال آخر ٣٠ يومًا` : "لا تسجيلات جديدة خلال آخر ٣٠ يومًا"}
+                    </p>
+                  </>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {[
