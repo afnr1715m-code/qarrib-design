@@ -26,8 +26,24 @@ export default function ResetPasswordScreen() {
     try {
       await updatePassword(password);
       setDone(true);
-    } catch {
-      setError("حدث خطأ أثناء تحديث كلمة المرور. جرّب فتح رابط إعادة التعيين من جديد.");
+    } catch (err) {
+      console.error("Password reset failed:", err);
+      const reason =
+        typeof err === "object" && err !== null && "message" in err ? String((err as { message: unknown }).message) : String(err);
+      const code = typeof err === "object" && err !== null && "code" in err ? String((err as { code: unknown }).code) : "";
+      if (code === "same_password" || /different from the old|same.*password/i.test(reason)) {
+        setError("كلمة المرور الجديدة نفس كلمة المرور الحالية. اختر كلمة مرور مختلفة.");
+      } else if (code === "weak_password" || /password should|weak/i.test(reason)) {
+        setError("كلمة المرور ضعيفة. استخدم ٦ أحرف أو أرقام على الأقل.");
+      } else if (/session|expired|invalid.*(jwt|token)|not authenticated/i.test(reason)) {
+        setError("انتهت صلاحية رابط إعادة التعيين أو استُخدم من قبل. اطلب رابطًا جديدًا من صفحة الدخول.");
+      } else if (/rate limit|too many|security purposes/i.test(reason)) {
+        setError("طلبات كثيرة خلال وقت قصير. انتظر دقيقة ثم حاول مرة أخرى.");
+      } else if (/failed to fetch|network|load failed/i.test(reason)) {
+        setError("تعذّر الاتصال بالخادم. تحقق من اتصالك بالإنترنت ثم حاول مرة أخرى.");
+      } else {
+        setError("حدث خطأ أثناء تحديث كلمة المرور. جرّب فتح رابط إعادة التعيين من جديد.");
+      }
     } finally {
       setSubmitting(false);
     }
